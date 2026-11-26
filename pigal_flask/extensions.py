@@ -56,7 +56,7 @@ class ProjectManager:
 
     def _setup_authenticator(self, app):
         auth_path = app.config.get("PIGAL_AUTHENTICATOR_PATH")
-        if auth_path is not None:    
+        if auth_path is not None:
             module_name, class_name = auth_path.rsplit(".", 1)
             module = importlib.import_module(module_name)
             auth_cls = getattr(module, class_name)

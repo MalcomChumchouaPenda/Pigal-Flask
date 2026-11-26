@@ -16,7 +16,6 @@ def demo_dir(tmp_path, monkeypatch):
     project_dir = tmp_path / "fake"
     monkeypatch.syspath_prepend(str(project_dir))
     demo_dir = project_dir / "modules/demo"
-    demo_dir.mkdir(parents=True)
     contents_dir = demo_dir / "templates/demo"
     contents_dir.mkdir(parents=True)
     return demo_dir

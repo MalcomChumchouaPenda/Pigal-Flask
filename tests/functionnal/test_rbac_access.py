@@ -1,232 +1,166 @@
-# tests/functional/test_access_rbac.py
-
-# import pytest
-# from collections import defaultdict
-# from flask import Flask
-# from pigal_flask.extensions import AccessManager
-# from pigal_flask.security import AccessStore
-# from pigal_flask.security import AccessProvider
-
-
-# class MemoryAccessProvider(AccessProvider):
-
-#     def __init__(self, store):
-#         super().__init__(store)
-#         self._identity = None
-
-#     # ------------------------------------------------------------------
-#     # Authentication
-#     # ------------------------------------------------------------------
-
-#     def authenticate(self, user):
-#         if self.store.find_user(user) is None:
-#             raise ValueError(f"Unknown user: {user}")
-#         self._identity = user
+import sys
+import pytest
+from flask import Flask
+from pigal_flask.interfaces import Ui
+from pigal_flask.utils import Authenticator
 
-#     def logout(self):
-#         self._identity = None
-
-#     def identity(self):
-#         return self._identity
 
-#     def is_authenticated(self):
-#         return self._identity is not None
+class FakeAuthenticator(Authenticator):
 
-#     # ------------------------------------------------------------------
-#     # Authorization
-#     # ------------------------------------------------------------------
+    def __init__(self):
+        super().__init__()
+        self._identity = None
 
-#     def has_role(self, role):
-#         if not self.is_authenticated():
-#             return False
-#         return role in self.store.roles(self._identity)
+    def login(self, user):
+        self._identity = user
 
-#     def has_permission(self, permission):
-#         if not self.is_authenticated():
-#             return False
-#         for role in self.store.roles(self._identity):
-#             if permission in self.store.permissions(role):
-#                 return True
-#         return False
+    def logout(self):
+        self._identity = None
 
-# # ----------------------------------------------------------------------
-# # Fixtures
-# # ----------------------------------------------------------------------
+    def is_authenticated(self):
+        return self._identity is not None
 
-# @pytest.fixture
-# def store():
-#     store = MemoryAccessStore()
+    def has_roles(self, *roles):
+        if not self.is_authenticated():
+            return False
+        user = self._identity
+        for role in roles:
+            if role in user["roles"]:
+                return True
 
-#     # Roles
-#     store.create_role("admin")
-#     store.create_role("editor")
-#     store.create_role("visitor")
+    def on_unauthenticated(self):
+        return "please login"
 
-#     # Permissions
-#     store.grant_permission("admin", "users.read")
-#     store.grant_permission("admin", "users.write")
-#     store.grant_permission("admin", "users.delete")
-#     store.grant_permission("editor", "users.read")
-#     store.grant_permission("editor", "users.write")
-#     store.grant_permission("visitor", "users.read")
+    def on_unauthorized(self):
+        return "insufficient privileges"
 
-#     # Users
-#     store.create_user("alice")
-#     store.create_user("bob")
-#     store.create_user("charlie")
 
-#     # Role assignments
-#     store.assign_role("alice", "admin")
-#     store.assign_role("bob", "editor")
-#     store.assign_role("charlie", "visitor")
-#     return store
+@pytest.fixture
+def app(tmp_path):
+    return Flask(
+        __name__,
+        instance_path=str(tmp_path),
+        instance_relative_config=True,
+    )
 
 
-# @pytest.fixture
-# def provider(store):
-#     return MemoryAccessProvider(store)
+@pytest.fixture
+def demo_dir(tmp_path, monkeypatch):
+    project_dir = tmp_path / "fake"
+    monkeypatch.syspath_prepend(str(project_dir))
+    demo_dir = project_dir / "modules/demo"
+    contents_dir = demo_dir / "templates/demo"
+    contents_dir.mkdir(parents=True)
+    return demo_dir
 
 
-# @pytest.fixture
-# def app(provider):
-#     app = Flask(__name__)
-#     access = AccessManager()
-#     access.provider = provider
-#     app.extensions["access"] = access
+@pytest.fixture
+def demo_name(demo_dir):
+    routes_file = demo_dir / "views.py"
+    routes_file.touch()
+    import_name = "modules.demo.views"
+    yield import_name
+    sys.modules.pop(import_name, None)
 
-#     @app.get("/profile")
-#     @access.require_login
-#     def profile():
-#         return "profile"
 
-#     @app.get("/admin")
-#     @access.require_role("admin")
-#     def admin():
-#         return "admin"
+@pytest.fixture
+def ui(demo_name):
+    ui = Ui(demo_name)
+    ui.authenticator = FakeAuthenticator()
+    return ui
 
-#     @app.get("/users")
-#     @access.require_permission("users.read")
-#     def users():
-#         return "users"
 
-#     @app.delete("/users")
-#     @access.require_permission("users.delete")
-#     def delete_users():
-#         return "deleted"
+@pytest.fixture
+def user():
+    return {
+        "name":"user_1",
+        "roles":["role_a", "role_b"],
+    }
 
-#     return app
 
+def test_route_view_function(app, ui):
+    @ui.route("/hello")
+    def hello():
+        return "Hello World"
 
-# @pytest.fixture
-# def client(app):
-#     return app.test_client()
+    app.register_blueprint(ui, url_prefix="/demo")
+    client = app.test_client()
+    response = client.get("/demo/hello")
 
+    assert response.status_code == 200
+    assert response.data == b"Hello World"
 
-# # ----------------------------------------------------------------------
-# # require_login
-# # ----------------------------------------------------------------------
 
-# def test_require_login_accepts_authenticated(provider, client):
+def test_accepts_authenticated_when_login_required(app, ui, user):
+    @ui.route("/hello")
+    @ui.login_required
+    def hello():
+        return "Hello World"
 
-#     provider.authenticate("alice")
+    app.register_blueprint(ui, url_prefix="/demo")
+    ui.authenticator.login(user)
+    client = app.test_client()
+    response = client.get("/demo/hello")
 
-#     response = client.get("/profile")
+    assert response.status_code == 200
+    assert response.data == b"Hello World"
 
-#     assert response.status_code == 200
 
+def test_rejects_anonymous_when_login_required(app, ui):
+    @ui.route("/hello")
+    @ui.login_required
+    def hello():
+        return "Hello World"
 
-# def test_require_login_rejects_anonymous(client):
+    app.register_blueprint(ui, url_prefix="/demo")
+    client = app.test_client()
+    response = client.get("/demo/hello")
 
-#     response = client.get("/profile")
+    assert response.status_code == 200
+    assert response.data == b"please login"
 
-#     assert response.status_code == 401
 
 
-# # ----------------------------------------------------------------------
-# # require_role
-# # ----------------------------------------------------------------------
+def test_accepts_authorized_with_roles_accepted(app, ui, user):
+    @ui.route("/hello")
+    @ui.roles_accepted("role_a")
+    def hello():
+        return "Hello World"
 
-# def test_require_role_accepts(provider, client):
+    app.register_blueprint(ui, url_prefix="/demo")
+    ui.authenticator.login(user)
+    client = app.test_client()
+    response = client.get("/demo/hello")
 
-#     provider.authenticate("alice")
+    assert response.status_code == 200
+    assert response.data == b"Hello World"
 
-#     response = client.get("/admin")
 
-#     assert response.status_code == 200
+def test_rejects_unauthorized_with_roles_accepted(app, ui, user):
+    @ui.route("/hello")
+    @ui.roles_accepted("role_c")
+    def hello():
+        return "Hello World"
 
+    app.register_blueprint(ui, url_prefix="/demo")
+    ui.authenticator.login(user)
+    client = app.test_client()
+    response = client.get("/demo/hello")
 
-# def test_require_role_rejects(provider, client):
+    assert response.status_code == 200
+    assert response.data == b"insufficient privileges"
 
-#     provider.authenticate("bob")
 
-#     response = client.get("/admin")
+def test_rejects_anonymous_with_roles_accepted(app, ui):
+    @ui.route("/hello")
+    @ui.roles_accepted("role_b")
+    def hello():
+        return "Hello World"
 
-#     assert response.status_code == 403
+    app.register_blueprint(ui, url_prefix="/demo")
+    client = app.test_client()
+    response = client.get("/demo/hello")
 
+    assert response.status_code == 200
+    assert response.data == b"please login"
 
-# # ----------------------------------------------------------------------
-# # require_permission
-# # ----------------------------------------------------------------------
-
-# def test_require_permission_accepts(provider, client):
-
-#     provider.authenticate("bob")
-
-#     response = client.get("/users")
-
-#     assert response.status_code == 200
-
-
-# def test_require_permission_rejects(provider, client):
-
-#     provider.authenticate("charlie")
-
-#     response = client.delete("/users")
-
-#     assert response.status_code == 403
-
-
-# # ----------------------------------------------------------------------
-# # Dynamic RBAC
-# # ----------------------------------------------------------------------
-
-# def test_assign_role_updates_permissions(store, provider, client):
-
-#     provider.authenticate("bob")
-
-#     response = client.delete("/users")
-#     assert response.status_code == 403
-
-#     store.assign_role("bob", "admin")
-
-#     response = client.delete("/users")
-#     assert response.status_code == 200
-
-
-# def test_revoke_role_updates_permissions(store, provider, client):
-
-#     provider.authenticate("alice")
-
-#     response = client.delete("/users")
-#     assert response.status_code == 200
-
-#     store.revoke_role("alice", "admin")
-
-#     response = client.delete("/users")
-#     assert response.status_code == 403
-
-
-# # ----------------------------------------------------------------------
-# # Logout
-# # ----------------------------------------------------------------------
-
-# def test_logout(provider, client):
-#     provider.authenticate("alice")
-
-#     response = client.get("/profile")
-#     assert response.status_code == 200
-
-#     provider.logout()
-
-#     response = client.get("/profile")
-#     assert response.status_code == 401
