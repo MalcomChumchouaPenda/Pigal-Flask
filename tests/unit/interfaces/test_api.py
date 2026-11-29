@@ -7,7 +7,7 @@ import pigal_flask.interfaces as pkg
 
 
 def test_is_flask_rest_namespace():
-    assert issubclass(pkg.Api, Namespace)
+    assert issubclass(pkg.API, Namespace)
 
 
 @pytest.fixture
@@ -29,21 +29,21 @@ def import_name(module_dir):
 
 
 def test_is_configured_with_import_name(import_name):
-    api = pkg.Api(import_name)
+    api = pkg.API(import_name)
     assert api.import_name == import_name
 
 
 def test_has_generated_name(import_name):
-    api = pkg.Api(import_name)
+    api = pkg.API(import_name)
     assert api.name == "demo_v0"
 
 
 def test_has_generated_descr(import_name):
-    api = pkg.Api(import_name)
+    api = pkg.API(import_name)
     assert api.description == "demo_v0 Rest-Full API"
 
 
 def test_model_by_adding_specific_prefix(import_name):
-    api = pkg.Api(import_name)
+    api = pkg.API(import_name)
     model = api.model("Any", {})
     assert model.name == "demo_v0.Any"

@@ -113,7 +113,7 @@ class UI(Blueprint):
         return decorator
 
 
-class Api(Namespace):
+class API(Namespace):
 
     def __init__(self, import_name):
         name = re.findall(r"\.([A-Za-z0-9_]+)\.resources$", import_name)[-1]

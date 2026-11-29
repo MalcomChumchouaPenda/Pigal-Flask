@@ -37,9 +37,9 @@ def test_route_default_api_doc(app):
 
 REST_CODE = """
     \nfrom flask_restx import Resource
-    \nfrom pigal_flask import Api
+    \nfrom pigal_flask import API
 
-    \napi = Api(__name__)
+    \napi = API(__name__)
 
     \n@api.route('/hello')
     \nclass HelloWorld(Resource):

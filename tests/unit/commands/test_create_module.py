@@ -58,8 +58,8 @@ def test_create_module_api(project_dir):
         code = file.read()
 
     # Then
-    assert "from pigal_flask import Api" in code
-    assert "api = Api(__name__)" in code
+    assert "from pigal_flask import API" in code
+    assert "api = API(__name__)" in code
 
 
 

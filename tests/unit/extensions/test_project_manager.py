@@ -11,9 +11,9 @@ from pigal_flask import exceptions as exc
 @pytest.fixture
 def project_manager(monkeypatch):
     MockUI = MagicMock(return_value=MagicMock(spec=pkg.UI))
-    MockApi = MagicMock(return_value=MagicMock(spec=pkg.Api))
+    MockAPI = MagicMock(return_value=MagicMock(spec=pkg.API))
     monkeypatch.setattr(pkg, "UI", MockUI)
-    monkeypatch.setattr(pkg, "Api", MockApi)
+    monkeypatch.setattr(pkg, "API", MockAPI)
     monkeypatch.setattr(ext, "RestXApi", MagicMock())
     monkeypatch.setattr(ext, "Blueprint", MagicMock())
     project_manager = ext.ProjectManager()
@@ -89,7 +89,7 @@ def test_require_project_version_in_config(app1, project_manager):
 
 AUTH_CODE = """
     \nclass TestAuth:
-    \napi = Api(__file__)
+    \napi = API(__file__)
     """
 
 
@@ -223,8 +223,8 @@ def project4(project2):
 
 
 API_CODE = """
-    \nfrom pigal_flask import Api
-    \napi = Api(__file__)
+    \nfrom pigal_flask import API
+    \napi = API(__file__)
     """
 
 
@@ -234,7 +234,7 @@ def test_register_module_api_as_namespace(app2, project4, project_manager):
     project_manager.init_app(app2)
 
     path = "/demo/v0"
-    module_api = pkg.Api.return_value
+    module_api = pkg.API.return_value
     main_api = ext.RestXApi.return_value
     main_api.add_namespace.assert_any_call(module_api, path=path)
 
@@ -247,7 +247,7 @@ def test_ignore_private_module_api(app2, project4, project_manager):
     with pytest.raises(AssertionError):
         path = "/_demo/v0"
         main_api = ext.RestXApi.return_value
-        module_api = pkg.Api.return_value
+        module_api = pkg.API.return_value
         print("testing", main_api, module_api, path)
         main_api.add_namespace.assert_any_call(module_api, path=path)
 
@@ -259,5 +259,5 @@ def test_ignore_invalid_module_api(app2, project4, project_manager):
     with pytest.raises(exc.InvalidApi) as exc_info:
         project_manager.init_app(app2)
     err_msg = "modules.demo.resources.api "
-    err_msg += "is not an instance of Api"
+    err_msg += "is not an instance of API"
     assert str(exc_info.value) == err_msg

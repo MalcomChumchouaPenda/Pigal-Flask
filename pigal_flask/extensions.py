@@ -9,7 +9,7 @@ from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
 from . import utils
-from .interfaces import UI, Api
+from .interfaces import UI, API
 
 
 class ProjectManager:
@@ -107,8 +107,8 @@ class ProjectManager:
             app.logger.warning(e)
             return False
 
-        if not isinstance(module_api, Api):
-            msg = f"{root}.api is not an instance of Api"
+        if not isinstance(module_api, API):
+            msg = f"{root}.api is not an instance of API"
             raise exc.InvalidApi(msg)
 
         self.project_api.add_namespace(module_api, path=f"/{name}/v0")

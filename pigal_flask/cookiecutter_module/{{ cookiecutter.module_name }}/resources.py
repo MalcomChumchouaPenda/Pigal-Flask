@@ -1,4 +1,4 @@
-from pigal_flask import Api
+from pigal_flask import API
 
 
-api = Api(__name__)
+api = API(__name__)
