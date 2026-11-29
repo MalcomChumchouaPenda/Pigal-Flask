@@ -1,6 +1,6 @@
-<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" style="background: transparent; background-color: transparent; color-scheme: light;" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="320px" height="152px" viewBox="0 0 320 152" id="ge-svg-btwBRTyDhM_DC348aTMT" content="&lt;mxfile pages=&quot;6&quot; scale=&quot;1&quot; border=&quot;0&quot;&gt;&lt;diagram id=&quot;MBzIz4SFfKtPcn2xvrDM&quot; name=&quot;Architecture Synoptique&quot;&gt;7Vhtk5o6FP41fqRDiPjyccV123rb7dbuvXq/dFI4AgrEhqDir79BghDBrru67fRO15kdzpOcQ/I85+SFFrbC7R0jK+8DdSBoGbqzbeFhyzD6XUP8z4A0B9q6ngMu850cQiUw8XcgwaJb4jsQKx05pQH3Vypo0ygCmysYYYxu1G5zGqhvXREXasDEJkEd/cd3uJejnWIWGf4WfNeTb8ZFQ0iKvhKIPeLQTQXCty1sMUp5/hRuLQgy6gpacr/RidbDuBhE/ByHMVgwJO82053ffXQfrM8fR0sNdethZOSYpwUHjCaRA1kcvYUHG8/nMFkRO2vdCNEF5vEwEBYSj3M/CCwaULb3xQ6B3tzOcBrxiYyJCjuXGwkyBjFndAkVz143+4mWfDxrEiRyPBIAxmFbGbOc9x3QEDhLRRevogwypRCbUkbUkVgRpi9tmayFC5FJ5B5Cl0SLB8l1M+/We83eaXo/DdF4Ofk4CtcPQ804h3YxO65yq3IU0QiOCJcQCXw3EqYtooPABxlXvkjqG9kQ+o6TvaZRTFXup3SrqcM9COFFEuG6QkcCGbivCtS9XKDeYIzwdD3+Nn9Mx8ubEYs+xZr52nUxn88N+7gu8BG/elNddPZ/h5ZiVUJNWoTUSQKxfL5EDcOsq9FT1MCGIgZC+HI1SJg+/D36an0Z7tqR9Rjfp1vQGha7X7BKNaox2P/OVIPYjF5NDNNUS6PTe2OqephX0OOewfoOFl/id5himK/6o/up1u7/PwQJSEoT/oqKXL8+3J3ufNeH0WCZ9ELOZ7vvzmcNSfLBqR1m6gLRhNnw9NJ3UkjKuEddGpHgL0pXktoFcJ5KXUjCqSquQ2Jv758ZEDk32cFMmHQFUY6M/GzG5YajHAwI44WH3OD2WMUHtj6fZs+iBHJrVrxNPA+3lW7DtDAiQf20aszKCJlZuu2tg58gucjIkovbEv3Bkp1TKwbvglSFBF28ni0W/76H3XA0mz2YXxdanij1/GMQEO6vVY1ltmli5KZunM4wGe4T9UVGHNw66ppxOK4WEfJ0kU7V4+VRHFONg42jnTmfcy3OPt0PMzxvh2hirPenAPYFgCrpXxbDdQvg8vQ2npHeJ1NZMELSSodVllvxc5JUQy9MdtRXV3bc+6nJjs66Plyy/d52st+Pt9/+pbvvt4Day6ttvu2jzdfAr3A4Pb1Y//ZqiME7wIBd77JwdHXT1avbVU6nzYKcdXmr366bRLn+jbvhdl05zlYVNmoaJfHLLtboyXJBhvrlA+md11Kn80edi9VpP792hFl+bMx3ovKDLb79Dw==&lt;/diagram&gt;&lt;/mxfile&gt;">
+<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" style="background: transparent; background-color: transparent; color-scheme: light;" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="312px" height="136px" viewBox="0 0 312 136" id="ge-svg-E9Iqu7lffLRdWimafn6d" content="&lt;mxfile pages=&quot;6&quot; scale=&quot;1&quot; border=&quot;0&quot;&gt;&lt;diagram id=&quot;MBzIz4SFfKtPcn2xvrDM&quot; name=&quot;Architecture Synoptique&quot;&gt;7VhRc5s4EP41fuQGIePAY4zjtPVd09RJz76XjAprwAZEQdjGv77CCIMMSRzHvZu5qZnxaD9pF2m/3ZVED1vh9jYhsfcXdSDoaaqz7eFRT9N0dcD/CyAvAazhEnAT3ykhVANTfwcCVAWa+Q6k0kBGacD8WAZtGkVgMwkjSUI38rAFDeS3xsSFFjC1SdBG//Yd5pXoQFVr/AP4rifejKuOkFRjBZB6xKGbBoRvethKKGVlK9xaEBSuq9xS6o2f6T3MK4GInaIwAQtG5ONmtvOvHt176+vn8UpBV20zwnLK8soHCc0iBwo7ag8PN57PYBoTu+jdcNI55rEw4BLizYUfBBYNaLLXxQ4BY2EXOI3YVNhElVzSjbgzhilL6AoamsZV8fCecj5rEmRiPgKAhMG2MWex7lugIbAk50O8BjMI90u9TU0jwoIcYeZAlgjWvhCJCCL3YLp2NG8IX3f73fqk2DtFNfMQTVbTz+NwfT9StFPczlfHZN/KPopoBEcOFxAJfDfios2tA8eHha98HtTXoiP0Had4TSeZMt2v8dZih3kQwlkUVWxsmokmE6TrMkGD9xNkDCcIz9aT74vHfLK6HifRl1TRf3VeLBYLzT7OC3zkX7UrLwb736Gnqkqoi4uQOlnAy2dZqNKzWNH0FiumIbHSl7PG1N5PCgnz+2/jJ+thtOtH1mN6l29B6ah5/0Gx6iRluH9OI8WmYczzNGIX48M4zhLtDzlPEL4AJ3cJrG9h+ZB+xBTDIjbHdzOlb/4/SAlITrNfycjFU8Tdqc4PdRQNV5kRMjbf/XC+Kkj4HpzWsabND80SG14vgs/ySBPmUZdGJPiT0lh4dgmM5YIWkjEqc+uQ1NvrFwJEznVxROMijSEqkbFfrLjeeqQjAklYpSG2uj3W0IGtz2ZFm2dAKc2rt/H2aNsYNsorIeKunzWFeW2hEGu1vXTQ406uArL2xU2NvlC8S9fyybvAXit57ehLICDMX8sUi1hT+MR19YUAE+a+UJ8HxEHNPKoYpilbKKNFKDXPmUd2NGzKhvr9qhhVpspVt0ztA/6wyNO2ieAKr+fL5T+fYDcaz+f3+tNSMX6nwD4FUCMB6nS4bAq8JcBf2D9OjPBno5l7hOSNAXERW+mLcWrI8a5gdGa861iOd/Xfjnd00mG1fZvo2oYvf8PouE009uzmnl7d6+pNOUvPu0ig9obc16UiiXT5zGocUXbWmbWTnMFvct5LDqqu/G9gh4v1t5Uy0+rvU/jmJw==&lt;/diagram&gt;&lt;/mxfile&gt;">
     <style type="text/css">
-        @supports (color: light-dark(#000, #fff)) { #ge-svg-btwBRTyDhM_DC348aTMT { --ge-adaptive-fg: light-dark(#000000, var(--ge-light-color, #ffffff)); } }
+        @supports (color: light-dark(#000, #fff)) { #ge-svg-E9Iqu7lffLRdWimafn6d { --ge-adaptive-fg: light-dark(#000000, var(--ge-light-color, #ffffff)); } }
     </style>
     <defs/>
     <g>
@@ -8,18 +8,18 @@
             <g data-cell-id="1">
                 <g data-cell-id="KeCeDaIwXzi7UgQCRNFk-17">
                     <g transform="translate(0.5,0.5)">
-                        <rect x="158" y="0" width="160" height="150" fill="#dae8fc" stroke="#878787" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(135, 135, 135), rgb(121, 121, 121));"/>
+                        <rect x="180" y="0" width="130" height="134" fill="#dae8fc" stroke="#878787" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(135, 135, 135), rgb(121, 121, 121));"/>
                     </g>
                 </g>
                 <g data-cell-id="CJ-cz-09ym1KkSNFmvQD-2">
                     <g>
-                        <rect x="207" y="7" width="60" height="30" fill="none" stroke="none" pointer-events="all"/>
+                        <rect x="215" y="6" width="60" height="30" fill="none" stroke="none" pointer-events="all"/>
                     </g>
                     <g>
                         <g>
                             <switch>
                                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 58px; height: 1px; padding-top: 22px; margin-left: 208px;">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 58px; height: 1px; padding-top: 21px; margin-left: 216px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
                                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
                                                 theme
@@ -27,7 +27,7 @@
                                         </div>
                                     </div>
                                 </foreignObject>
-                                <text x="237" y="26" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
+                                <text x="245" y="25" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
                                     theme
                                 </text>
                             </switch>
@@ -36,22 +36,22 @@
                 </g>
                 <g data-cell-id="8BK13XvKbfUyKkAFrnPs-5">
                     <g transform="translate(0.5,0.5)">
-                        <rect x="0" y="63" width="68" height="25" fill="#fff2cc" stroke="#666666" pointer-events="all" style="fill: light-dark(rgb(255, 242, 204), rgb(40, 29, 0)); stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
+                        <rect x="0" y="52" width="98" height="25" fill="#fff2cc" stroke="#666666" pointer-events="all" style="fill: light-dark(rgb(255, 242, 204), rgb(40, 29, 0)); stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
                     </g>
                     <g>
                         <g>
                             <switch>
                                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 66px; height: 1px; padding-top: 76px; margin-left: 1px;">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 96px; height: 1px; padding-top: 65px; margin-left: 1px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
                                             <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; font-style: italic; white-space: normal; word-wrap: normal; ">
-                                                modules
+                                                modules pages
                                             </div>
                                         </div>
                                     </div>
                                 </foreignObject>
-                                <text x="34" y="79" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-weight="bold" font-style="italic" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    modules
+                                <text x="49" y="68" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-weight="bold" font-style="italic" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    modules pages
                                 </text>
                             </switch>
                         </g>
@@ -59,22 +59,22 @@
                 </g>
                 <g data-cell-id="amyQVF_CTDz4nCUsOyxe-1">
                     <g transform="translate(0.5,0.5)">
-                        <rect x="236.5" y="103" width="55" height="25" fill="#dae8fc" stroke="#b3b3b3" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(179, 179, 179), rgb(83, 83, 83));"/>
+                        <rect x="212.5" y="92" width="80" height="25" fill="#dae8fc" stroke="#b3b3b3" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(179, 179, 179), rgb(83, 83, 83));"/>
                     </g>
                     <g>
                         <g>
                             <switch>
                                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 53px; height: 1px; padding-top: 116px; margin-left: 238px;">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 105px; margin-left: 214px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
                                             <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
-                                                macros
+                                                components
                                             </div>
                                         </div>
                                     </div>
                                 </foreignObject>
-                                <text x="264" y="119" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    macros
+                                <text x="253" y="108" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    components
                                 </text>
                             </switch>
                         </g>
@@ -82,13 +82,13 @@
                 </g>
                 <g data-cell-id="OrevGejTsI3o3efp9FOX-49">
                     <g transform="translate(0.5,0.5)">
-                        <rect x="236" y="63" width="55" height="25" fill="#dae8fc" stroke="#b3b3b3" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(179, 179, 179), rgb(83, 83, 83));"/>
+                        <rect x="212" y="52" width="80" height="25" fill="#dae8fc" stroke="#b3b3b3" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(179, 179, 179), rgb(83, 83, 83));"/>
                     </g>
                     <g>
                         <g>
                             <switch>
                                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 53px; height: 1px; padding-top: 76px; margin-left: 237px;">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 65px; margin-left: 213px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
                                             <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
                                                 layouts
@@ -96,7 +96,7 @@
                                         </div>
                                     </div>
                                 </foreignObject>
-                                <text x="264" y="79" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
+                                <text x="252" y="68" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
                                     layouts
                                 </text>
                             </switch>
@@ -105,71 +105,25 @@
                 </g>
                 <g data-cell-id="gz0dq0DnBku8mttYzqdR-11">
                     <g transform="translate(0.5,0.5)">
-                        <path d="M 34 88 L 34 115.5 L 174.76 115.5" fill="none" stroke="#666666" stroke-miterlimit="10" stroke-dasharray="3 3" pointer-events="stroke" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
-                        <path d="M 168.88 119 L 175.88 115.5 L 168.88 112" fill="none" stroke="#666666" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
+                        <path d="M 49 77 L 49 104.5 L 210.26 104.5" fill="none" stroke="#666666" stroke-miterlimit="10" stroke-dasharray="3 3" pointer-events="stroke" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
+                        <path d="M 204.38 108 L 211.38 104.5 L 204.38 101" fill="none" stroke="#666666" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
                     </g>
                 </g>
                 <g data-cell-id="al73vYjjZJezDFYYQ5_j-8">
                     <g transform="translate(0.5,0.5)">
-                        <path d="M 68 75.5 L 188.76 75.5" fill="none" stroke="#666666" stroke-miterlimit="10" stroke-dasharray="3 3" pointer-events="stroke" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
-                        <path d="M 182.88 79 L 189.88 75.5 L 182.88 72" fill="none" stroke="#666666" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
-                    </g>
-                </g>
-                <g data-cell-id="al73vYjjZJezDFYYQ5_j-12">
-                    <g transform="translate(0.5,0.5)">
-                        <rect x="191" y="63" width="45" height="25" fill="#e6e6e6" stroke="#b3b3b3" pointer-events="all" style="fill: light-dark(rgb(230, 230, 230), rgb(39, 39, 39)); stroke: light-dark(rgb(179, 179, 179), rgb(83, 83, 83));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 43px; height: 1px; padding-top: 76px; margin-left: 192px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 9px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
-                                                blocks
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="214" y="78" fill="#000000" font-family="Helvetica" font-size="9px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    blocks
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="al73vYjjZJezDFYYQ5_j-13">
-                    <g transform="translate(0.5,0.5)">
-                        <rect x="177" y="103" width="60" height="25" fill="#e6e6e6" stroke="#b3b3b3" pointer-events="all" style="fill: light-dark(rgb(230, 230, 230), rgb(39, 39, 39)); stroke: light-dark(rgb(179, 179, 179), rgb(83, 83, 83));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 58px; height: 1px; padding-top: 116px; margin-left: 178px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 9px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
-                                                renderers
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="207" y="118" fill="#000000" font-family="Helvetica" font-size="9px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    renderers
-                                </text>
-                            </switch>
-                        </g>
+                        <path d="M 98 64.5 L 209.76 64.5" fill="none" stroke="#666666" stroke-miterlimit="10" stroke-dasharray="3 3" pointer-events="stroke" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
+                        <path d="M 203.88 68 L 210.88 64.5 L 203.88 61" fill="none" stroke="#666666" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(102, 102, 102), rgb(149, 149, 149));"/>
                     </g>
                 </g>
                 <g data-cell-id="al73vYjjZJezDFYYQ5_j-15">
                     <g>
-                        <rect x="88" y="56" width="45" height="15" fill="none" stroke="none" pointer-events="all"/>
+                        <rect x="110" y="45" width="45" height="15" fill="none" stroke="none" pointer-events="all"/>
                     </g>
                     <g>
                         <g>
                             <switch>
                                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 43px; height: 1px; padding-top: 64px; margin-left: 89px;">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 43px; height: 1px; padding-top: 53px; margin-left: 111px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
                                             <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-style: italic; white-space: normal; word-wrap: normal; ">
                                                 use
@@ -177,7 +131,7 @@
                                         </div>
                                     </div>
                                 </foreignObject>
-                                <text x="111" y="67" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-style="italic" style="fill: var(--ge-adaptive-fg, #000000);">
+                                <text x="133" y="56" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-style="italic" style="fill: var(--ge-adaptive-fg, #000000);">
                                     use
                                 </text>
                             </switch>
@@ -186,13 +140,13 @@
                 </g>
                 <g data-cell-id="al73vYjjZJezDFYYQ5_j-16">
                     <g>
-                        <rect x="88" y="93" width="45" height="15" fill="none" stroke="none" pointer-events="all"/>
+                        <rect x="110" y="82" width="45" height="15" fill="none" stroke="none" pointer-events="all"/>
                     </g>
                     <g>
                         <g>
                             <switch>
                                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 43px; height: 1px; padding-top: 101px; margin-left: 89px;">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 43px; height: 1px; padding-top: 90px; margin-left: 111px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
                                             <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-style: italic; white-space: normal; word-wrap: normal; ">
                                                 use
@@ -200,7 +154,7 @@
                                         </div>
                                     </div>
                                 </foreignObject>
-                                <text x="111" y="104" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-style="italic" style="fill: var(--ge-adaptive-fg, #000000);">
+                                <text x="133" y="93" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-style="italic" style="fill: var(--ge-adaptive-fg, #000000);">
                                     use
                                 </text>
                             </switch>

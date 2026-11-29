@@ -16,9 +16,10 @@ A **project** follow a modular architecture based on 02 components as shown abov
 
 A **module** is composed of :
 
-- **views** which provides a User Interfaces (*UI*) to browser
-- **resources** which provides a Rest API (*RestApi*) to browser
-- **services** which provides a Public Interface (*PublicAPI*) for other modules
+- **pages** which provides a Web User Interface exposed by App
+- **resources** which provides a RestFul API exposed by App
+- **services** which provides a public interface for other modules
+- **models** which provides a data models stored in SQL Database
 
 
 ![SVG Image](docs/diagrams/pigal_theme_structure.drawio.svg)
@@ -26,7 +27,7 @@ A **module** is composed of :
 A **theme** is composed of:
 
 - **layouts** wihch provides *blocks* to extend by module jinja templates
-- **macros** which contains *renderer* functions to render html components of pages
+- **components** which contains jinja *macros* to render html components of pages
 
 
 ## Installation
@@ -63,20 +64,14 @@ This will create a pigal project with the following structure:
 |   |-- /auth             # authentification and authorization module
 |   |   |-- /static       # auth static files
 |   |   |-- /templates    # auth page templates
-|   |   |-- config.py     # auth configuration
-|   |   |-- models.py     # auth db models
+|   |   |-- pages.py      # auth page routes
 |   |   |-- resources.py  # auth resources and Rest API
 |   |   |-- services.py   # auth services and Public API
-|   |   |-- views.py      # auth view routes and User Interface
 |   |
 |   |-- /home             # home and default module
 |   |   |-- /static       # home static files
 |   |   |-- /templates    # home page templates
-|   |   |-- config.py     # home configuration
-|   |   |-- models.py     # home db models
-|   |   |-- resources.py  # home resources and Rest API
-|   |   |-- services.py   # home services and Public API
-|   |   |-- views.py      # home view routes and User Interface
+|   |   |-- pages.py      # home page routes
 |   
 |-- /migrations           # databases migration files
 |-- /tests                # project tests  
@@ -126,11 +121,11 @@ This will create the following structure:
 |-- /my_module            # CREATED MODULE DIRECTORY
 |   |-- /static           # static files
 |   |-- /templates        # page templates
-|   |-- config.py         # configuration
 |   |-- models.py         # db models
+|   |-- pages.py          # page routes
 |   |-- resources.py      # resources and Rest API
 |   |-- services.py       # services and Public API
-|   |-- views.py          # view routes and User Interface
+|
 
 ```
 
