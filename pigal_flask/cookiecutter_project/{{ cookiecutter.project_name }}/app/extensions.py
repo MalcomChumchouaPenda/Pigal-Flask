@@ -1,5 +1,5 @@
-from pigal_flask import ProjectManager, ProjectDb
+from pigal_flask import ProjectManager, ProjectDB
 
 
-db = ProjectDb()
+db = ProjectDB()
 project_manager = ProjectManager()

@@ -124,7 +124,7 @@ warnings.filterwarnings(
 )
 
 
-class ProjectDb(SQLAlchemy):
+class ProjectDB(SQLAlchemy):
 
     def __init__(self, *args, **kwargs):
         kwargs["disable_autonaming"] = True
