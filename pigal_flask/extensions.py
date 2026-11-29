@@ -13,7 +13,7 @@ from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
 from . import utils
-from .interfaces import Ui, PublicApi, RestApi
+from .interfaces import Ui, RestApi
 
 
 class ProjectManager:

@@ -17,10 +17,6 @@ class InvalidRestApi(Exception):
     pass
 
 
-class InvalidPublicApi(Exception):
-    pass
-
-
 class InvalidAppConfig(Exception):
     pass
 

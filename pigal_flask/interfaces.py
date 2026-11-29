@@ -121,10 +121,6 @@ class Ui(Blueprint):
         return decorator
 
 
-class PublicApi:
-    pass
-
-
 class RestApi(Namespace):
 
     def __init__(self, import_name):
