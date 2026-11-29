@@ -63,7 +63,7 @@ These parameters allow to:
         :align: left
 
         +------------+---------------+------------------------+
-        | Theme name | Ui System     | Zip file name          |
+        | Theme name | UI System     | Zip file name          |
         +============+===============+========================+
         | MyTheme    | xy            | ``MyTheme_xy.zip``     |
         +------------+---------------+------------------------+

@@ -1,7 +1,7 @@
 import sys
 import pytest
 from flask import Flask
-from pigal_flask.interfaces import Ui
+from pigal_flask.interfaces import UI
 from pigal_flask.utils import Authenticator
 
 
@@ -65,7 +65,7 @@ def demo_name(demo_dir):
 
 @pytest.fixture
 def ui(demo_name):
-    ui = Ui(demo_name)
+    ui = UI(demo_name)
     ui.authenticator = FakeAuthenticator()
     return ui
 

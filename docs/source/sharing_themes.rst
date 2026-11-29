@@ -11,7 +11,7 @@ Before creating a new project, you must download a theme (``MyTheme_xy.zip`` for
         :align: left
 
         +------------+---------------+------------------------+
-        | Theme name | Ui System     | Zip file name          |
+        | Theme name | UI System     | Zip file name          |
         +============+===============+========================+
         | MyTheme    | xy            | ``MyTheme_xy.zip``     |
         +------------+---------------+------------------------+

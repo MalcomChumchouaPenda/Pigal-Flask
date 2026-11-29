@@ -7,7 +7,7 @@ import pigal_flask.interfaces as pkg
 
 
 def test_is_flask_blueprint_sub_class():
-    assert issubclass(pkg.Ui, Blueprint)
+    assert issubclass(pkg.UI, Blueprint)
 
 
 @pytest.fixture
@@ -37,45 +37,45 @@ def import_name(demo_dir):
 
 
 def test_is_configured_with_import_name(import_name):
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     assert ui.import_name == import_name
 
 
 def test_has_generated_name(import_name):
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     assert ui.name == "demo"
 
 
 def test_has_generated_template_folder(import_name, modules_dir):
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     assert ui.template_folder == str(modules_dir / "demo/templates")
 
 
 def test_has_generated_static_paths(import_name, modules_dir):
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     assert ui.static_url_path == "../static"
     assert ui.static_folder == str(modules_dir / "demo/static")
 
 
 def test_has_default_jinja_extensions(import_name):
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     assert ui.jinja_extensions == [".html", ".jinja"]
 
 
 def test_can_be_configured_by_extensions(import_name):
-    ui = pkg.Ui(import_name, jinja_extensions=[".j2", ".j3"])
+    ui = pkg.UI(import_name, jinja_extensions=[".j2", ".j3"])
     assert ui.jinja_extensions == [".j2", ".j3"]
 
 
 def test_has_no_default_authenticator(import_name):
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     assert ui.authenticator is None
 
 
 @pytest.fixture
 def ui_without_url_rules(import_name):
     """ui with mocked add_url_rule"""
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     ui.add_url_rule = MagicMock()
     return ui
 
@@ -288,7 +288,7 @@ def authenticator():
 @pytest.fixture
 def ui_with_rbac(import_name, authenticator):
     """ui with mocked add_url_rule"""
-    ui = pkg.Ui(import_name)
+    ui = pkg.UI(import_name)
     ui.authenticator = authenticator
     return ui
 

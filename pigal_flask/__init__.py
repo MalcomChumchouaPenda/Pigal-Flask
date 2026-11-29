@@ -1,4 +1,4 @@
 from .extensions import ProjectManager, ProjectDb
-from .interfaces import Ui, Api
+from .interfaces import UI, Api
 
 __version__ = "0.0.1"

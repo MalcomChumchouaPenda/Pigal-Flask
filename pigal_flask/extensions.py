@@ -9,7 +9,7 @@ from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
 from . import utils
-from .interfaces import Ui, Api
+from .interfaces import UI, Api
 
 
 class ProjectManager:
@@ -87,8 +87,8 @@ class ProjectManager:
             app.logger.warning(e)
             return
 
-        if not isinstance(ui, Ui):
-            msg = f"{root}.ui is not an instance of Ui"
+        if not isinstance(ui, UI):
+            msg = f"{root}.ui is not an instance of UI"
             raise exc.InvalidUi(msg)
 
         ui.authenticator = self.authenticator

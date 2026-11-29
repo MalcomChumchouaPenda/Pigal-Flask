@@ -50,12 +50,12 @@ By default, ``home/routes.py`` provides this roles and routes:
 
     from flask import render_template, redirect, url_for
     from flask_login import login_user, logout_user
-    from pigal_flask import Ui
+    from pigal_flask import UI
     from .forms import LoginForm
     from backends.auth.models import User
 
 
-    ui = Ui(__file__)
+    ui = UI(__file__)
 
 
     @ui.route('/')

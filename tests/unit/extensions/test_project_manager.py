@@ -10,9 +10,9 @@ from pigal_flask import exceptions as exc
 
 @pytest.fixture
 def project_manager(monkeypatch):
-    MockUi = MagicMock(return_value=MagicMock(spec=pkg.Ui))
+    MockUI = MagicMock(return_value=MagicMock(spec=pkg.UI))
     MockApi = MagicMock(return_value=MagicMock(spec=pkg.Api))
-    monkeypatch.setattr(pkg, "Ui", MockUi)
+    monkeypatch.setattr(pkg, "UI", MockUI)
     monkeypatch.setattr(pkg, "Api", MockApi)
     monkeypatch.setattr(ext, "RestXApi", MagicMock())
     monkeypatch.setattr(ext, "Blueprint", MagicMock())
@@ -152,8 +152,8 @@ def project3(project2):
 
 
 UI_CODE = """
-    \nfrom pigal_flask import Ui
-    \nui = Ui(__name__)
+    \nfrom pigal_flask import UI
+    \nui = UI(__name__)
     """
 
 
@@ -162,7 +162,7 @@ def test_register_module_ui_as_blueprint(app2, project3, project_manager):
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
-    ui = pkg.Ui.return_value
+    ui = pkg.UI.return_value
     app2.register_blueprint.assert_any_call(ui, url_prefix="/demo")
 
 
@@ -172,7 +172,7 @@ def test_register_home_ui_with_no_prefix(app2, project3, project_manager):
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
-    ui = pkg.Ui.return_value
+    ui = pkg.UI.return_value
     app2.register_blueprint.assert_any_call(ui, url_prefix="/")
 
 
@@ -181,7 +181,7 @@ def test_call_module_ui_for_scanning(app2, project3, project_manager):
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
-    ui = pkg.Ui.return_value
+    ui = pkg.UI.return_value
     ui.scan_pages.assert_any_call()
 
 
@@ -191,7 +191,7 @@ def test_ignore_private_module_ui(app2, project3, project_manager):
     project_manager.init_app(app2)
 
     with pytest.raises(AssertionError):
-        ui = pkg.Ui.return_value
+        ui = pkg.UI.return_value
         app2.register_blueprint.assert_any_call(ui, url_prefix="/_demo")
 
 
@@ -201,7 +201,7 @@ def test_ignore_invalid_module_ui(app2, project3, project_manager):
 
     with pytest.raises(exc.InvalidUi) as exc_info:
         project_manager.init_app(app2)
-    err_msg = "modules.demo.views.ui is not an instance of Ui"
+    err_msg = "modules.demo.views.ui is not an instance of UI"
     assert str(exc_info.value) == err_msg
 
 
@@ -210,7 +210,7 @@ def test_set_module_ui_authenticator(app2, project3, project_manager):
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
-    ui = pkg.Ui.return_value
+    ui = pkg.UI.return_value
     assert ui.authenticator is project_manager.authenticator
 
 

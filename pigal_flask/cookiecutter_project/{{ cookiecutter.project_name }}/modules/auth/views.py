@@ -1,3 +1,3 @@
-from pigal_flask import Ui
+from pigal_flask import UI
 
-ui = Ui(__name__)
+ui = UI(__name__)

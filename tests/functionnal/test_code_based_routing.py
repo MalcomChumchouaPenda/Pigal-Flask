@@ -3,7 +3,7 @@ import sys
 import pytest
 from flask import Flask
 from flask.views import View, MethodView
-from pigal_flask import Ui
+from pigal_flask import UI
 
 
 @pytest.fixture
@@ -32,7 +32,7 @@ def demo_name(demo_dir):
 
 @pytest.fixture
 def ui(demo_name):
-    return Ui(demo_name)
+    return UI(demo_name)
 
 
 def test_route_view_function(app, ui):
