@@ -1,11 +1,10 @@
 import sys
 import pytest
 from flask import Flask
-from pigal_flask.interfaces import UI
-from pigal_flask.utils import Authenticator
+from pigal_flask.interfaces import UI, RBAC
 
 
-class FakeAuthenticator(Authenticator):
+class FakeRBAC(RBAC):
 
     def __init__(self):
         super().__init__()
@@ -66,7 +65,7 @@ def demo_name(demo_dir):
 @pytest.fixture
 def ui(demo_name):
     ui = UI(demo_name)
-    ui.authenticator = FakeAuthenticator()
+    ui.rbac = FakeRBAC()
     return ui
 
 
@@ -98,7 +97,7 @@ def test_accepts_authenticated_when_login_required(app, ui, user):
         return "Hello World"
 
     app.register_blueprint(ui, url_prefix="/demo")
-    ui.authenticator.login(user)
+    ui.rbac.login(user)
     client = app.test_client()
     response = client.get("/demo/hello")
 
@@ -128,7 +127,7 @@ def test_accepts_authorized_with_roles_accepted(app, ui, user):
         return "Hello World"
 
     app.register_blueprint(ui, url_prefix="/demo")
-    ui.authenticator.login(user)
+    ui.rbac.login(user)
     client = app.test_client()
     response = client.get("/demo/hello")
 
@@ -143,7 +142,7 @@ def test_rejects_unauthorized_with_roles_accepted(app, ui, user):
         return "Hello World"
 
     app.register_blueprint(ui, url_prefix="/demo")
-    ui.authenticator.login(user)
+    ui.rbac.login(user)
     client = app.test_client()
     response = client.get("/demo/hello")
 

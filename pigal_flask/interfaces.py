@@ -4,6 +4,7 @@ import inspect
 import importlib
 from pathlib import Path
 from functools import partial, wraps
+from abc import ABC, abstractmethod
 
 from flask import Blueprint, render_template
 from flask_restx import Namespace
@@ -25,7 +26,7 @@ class UI(Blueprint):
         template_dir, static_dir = self._generate_assets_dirs(import_name)
         self.jinja_extensions = jinja_extensions
         self.deferred_rules = []
-        self.authenticator = None
+        self.rbac = None
         super().__init__(
             name,
             import_name,
@@ -95,8 +96,8 @@ class UI(Blueprint):
     def login_required(self, func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            if not self.authenticator.is_authenticated():
-                return self.authenticator.on_unauthenticated()
+            if not self.rbac.is_authenticated():
+                return self.rbac.on_unauthenticated()
             return func(*args, **kwargs)
         return wrapper
 
@@ -104,10 +105,10 @@ class UI(Blueprint):
         def decorator(func):
             @wraps(func)
             def wrapper(*args, **kwargs):
-                if not self.authenticator.is_authenticated():
-                    return self.authenticator.on_unauthenticated()
-                if not self.authenticator.has_roles(*roles):
-                    return self.authenticator.on_unauthorized()
+                if not self.rbac.is_authenticated():
+                    return self.rbac.on_unauthenticated()
+                if not self.rbac.has_roles(*roles):
+                    return self.rbac.on_unauthorized()
                 return func(*args, **kwargs)
             return wrapper
         return decorator
@@ -125,3 +126,21 @@ class API(Namespace):
         args = list(args)
         args.insert(0, f"{self.name}.{name}")
         return super().model(*args, **kwargs)
+
+class RBAC(ABC):
+
+    @abstractmethod
+    def is_authenticated(self):
+        """Determine whether the current user is authenticated."""
+
+    @abstractmethod
+    def has_roles(self, *roles):
+        """Determine whether the current user has at least one role."""
+
+    @abstractmethod
+    def on_unauthenticated(self):
+        """Handle an unauthorized access attempt (authentification required)."""
+
+    @abstractmethod
+    def on_unauthorized(self):
+        """Handle an unauthorized access attempt (insufficient permissions)."""

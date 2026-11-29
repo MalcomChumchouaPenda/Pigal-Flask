@@ -67,9 +67,9 @@ def test_can_be_configured_by_extensions(import_name):
     assert ui.jinja_extensions == [".j2", ".j3"]
 
 
-def test_has_no_default_authenticator(import_name):
+def test_has_no_default_rbac(import_name):
     ui = pkg.UI(import_name)
-    assert ui.authenticator is None
+    assert ui.rbac is None
 
 
 @pytest.fixture
@@ -281,20 +281,20 @@ def test_show_dynamic_page(ui_without_url_rules, render_template):
 
 
 @pytest.fixture
-def authenticator():
+def rbac():
     return MagicMock()
 
 
 @pytest.fixture
-def ui_with_rbac(import_name, authenticator):
+def ui_with_rbac(import_name, rbac):
     """ui with mocked add_url_rule"""
     ui = pkg.UI(import_name)
-    ui.authenticator = authenticator
+    ui.rbac = rbac
     return ui
 
 
-def test_login_required_allows_authenticated_user(ui_with_rbac, authenticator):
-    authenticator.is_authenticated.return_value = True
+def test_login_required_allows_authenticated_user(ui_with_rbac, rbac):
+    rbac.is_authenticated.return_value = True
     ui = ui_with_rbac
 
     @ui.login_required
@@ -304,9 +304,9 @@ def test_login_required_allows_authenticated_user(ui_with_rbac, authenticator):
     assert view() == "Hello"
 
 
-def test_login_required_rejects_anonymous(ui_with_rbac, authenticator):
-    authenticator.is_authenticated.return_value = False
-    authenticator.on_unauthenticated.return_value = "Login please"
+def test_login_required_rejects_anonymous(ui_with_rbac, rbac):
+    rbac.is_authenticated.return_value = False
+    rbac.on_unauthenticated.return_value = "Login please"
     ui = ui_with_rbac
 
     @ui.login_required
@@ -316,10 +316,10 @@ def test_login_required_rejects_anonymous(ui_with_rbac, authenticator):
     assert view() == "Login please"
 
 
-def test_roles_accepted_allows_authorized_user(ui_with_rbac, authenticator):
-    authenticator.is_authenticated.return_value = True
-    authenticator.has_roles.return_value = True
-    authenticator.on_unauthorized.return_value = "No permission"
+def test_roles_accepted_allows_authorized_user(ui_with_rbac, rbac):
+    rbac.is_authenticated.return_value = True
+    rbac.has_roles.return_value = True
+    rbac.on_unauthorized.return_value = "No permission"
     ui = ui_with_rbac
 
     @ui.roles_accepted("admin")
@@ -329,10 +329,10 @@ def test_roles_accepted_allows_authorized_user(ui_with_rbac, authenticator):
     assert view() == "Hi"
 
 
-def test_roles_accepted_rejects_missing_role(ui_with_rbac, authenticator):
-    authenticator.is_authenticated.return_value = True
-    authenticator.has_roles.return_value = False
-    authenticator.on_unauthorized.return_value = "No permission"
+def test_roles_accepted_rejects_missing_role(ui_with_rbac, rbac):
+    rbac.is_authenticated.return_value = True
+    rbac.has_roles.return_value = False
+    rbac.on_unauthorized.return_value = "No permission"
     ui = ui_with_rbac
 
     @ui.roles_accepted("admin")
@@ -342,9 +342,9 @@ def test_roles_accepted_rejects_missing_role(ui_with_rbac, authenticator):
     assert view() == "No permission"
 
 
-def test_roles_accepted_rejects_anonymous(ui_with_rbac, authenticator):
-    authenticator.is_authenticated.return_value = False
-    authenticator.on_unauthenticated.return_value = "Login please"
+def test_roles_accepted_rejects_anonymous(ui_with_rbac, rbac):
+    rbac.is_authenticated.return_value = False
+    rbac.on_unauthenticated.return_value = "Login please"
     ui = ui_with_rbac
 
     @ui.roles_accepted("admin")

@@ -17,7 +17,7 @@ class ProjectManager:
     def __init__(self, app=None):
         super().__init__()
         self._project_dir = None
-        self.authenticator = None
+        self.rbac = None
         if app is not None:
             self.init_app(app)
 
@@ -26,7 +26,7 @@ class ProjectManager:
         self._find_project_dir(app)
         self._check_project_structure()
         self._check_project_config(app)
-        self._setup_authenticator(app)
+        self._setup_rbac(app)
         self._setup_rest_api(app)
         self._register_modules(app)
 
@@ -50,13 +50,13 @@ class ProjectManager:
                 msg = f"Configuration parameter '{name}' is missing"
                 raise exc.InvalidProjectConfig(msg)
 
-    def _setup_authenticator(self, app):
+    def _setup_rbac(self, app):
         auth_path = app.config.get("PIGAL_AUTHENTICATOR_PATH")
         if auth_path is not None:
             module_name, class_name = auth_path.rsplit(".", 1)
             module = importlib.import_module(module_name)
-            auth_cls = getattr(module, class_name)
-            self.authenticator = auth_cls()
+            rbac_cls = getattr(module, class_name)
+            self.rbac = rbac_cls()
 
     def _setup_rest_api(self, app):
         config = app.config
@@ -91,7 +91,7 @@ class ProjectManager:
             msg = f"{root}.ui is not an instance of UI"
             raise exc.InvalidUi(msg)
 
-        ui.authenticator = self.authenticator
+        ui.rbac = self.rbac
         ui.scan_pages()
         url_prefix = "/" if name == "home" else f"/{name}"
         app.register_blueprint(ui, url_prefix=url_prefix)
