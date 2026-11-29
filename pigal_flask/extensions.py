@@ -1,19 +1,15 @@
 import os
-import re
-import sys
-import inspect
 import warnings
 import importlib
-from functools import wraps
 
-from flask import Blueprint, abort
-from flask_restx import Api
+from flask import Blueprint
+from flask_restx import Api as RestXApi
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
 from . import utils
-from .interfaces import Ui, RestApi
+from .interfaces import Ui, Api
 
 
 class ProjectManager:
@@ -67,9 +63,9 @@ class ProjectManager:
         title = config["PIGAL_PROJECT_NAME"] + " API"
         version = config["PIGAL_PROJECT_VERSION"]
         api_bp = Blueprint("api", __name__, url_prefix="/api")
-        api = Api(api_bp, title=title, version=version)
+        proj_api = RestXApi(api_bp, title=title, version=version)
         app.register_blueprint(api_bp)
-        self.api = api
+        self.project_api = proj_api
 
     def _register_modules(self, app):
         app.logger.debug("looking for modules...")
@@ -79,7 +75,7 @@ class ProjectManager:
                 if name.startswith("_"):
                     continue
                 # module_dir = os.path.join(modules_dir, name)
-                self._register_rest_api(app, name)
+                self._register_api(app, name)
                 self._register_ui(app, name)
 
     def _register_ui(self, app, name):
@@ -102,34 +98,21 @@ class ProjectManager:
         app.logger.info(f"Register ui: {root} => {url_prefix}")
         return True
 
-    # def _search_apis(self, app, resources_dir):
-    #     if not os.path.isdir(resources_dir):
-    #         return
-
-    #     for filename in os.listdir(resources_dir):
-    #         if filename.startswith("_"):
-    #             continue
-    #         found = re.findall(r"(\S+)_(v\d+)", filename)
-    #         if len(found):
-    #             name, version = found[0]
-    #             self._register_api(app, name, version)
-
-    def _register_rest_api(self, app, name):
+    def _register_api(self, app, name):
         try:
             root = f"modules.{name}.resources"
             module = importlib.import_module(root)
-            api = module.rest_api
+            module_api = module.api
         except (ModuleNotFoundError, AttributeError) as e:
             app.logger.warning(e)
             return False
 
-        if not isinstance(api, RestApi):
-            msg = f"{root}.rest_api is not an instance of RestApi"
-            raise exc.InvalidRestApi(msg)
+        if not isinstance(module_api, Api):
+            msg = f"{root}.api is not an instance of Api"
+            raise exc.InvalidApi(msg)
 
-        print("adding", self.api, api, f"/{name}/v0")
-        self.api.add_namespace(api, path=f"/{name}/v0")
-        app.logger.info(f"Register api: {root} => {api.path}")
+        self.project_api.add_namespace(module_api, path=f"/{name}/v0")
+        app.logger.info(f"Register api: {root} => {module_api.path}")
         return True
 
 

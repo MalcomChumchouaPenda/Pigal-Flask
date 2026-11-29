@@ -51,20 +51,15 @@ class Ui(Blueprint):
     def route(self, rule, **options):
         def decorator(wrapped):
             if inspect.isclass(wrapped):
-                self._wrap_view_cls(wrapped, rule, options)
+                view_func = wrapped.as_view(wrapped.__name__)
+                self.add_url_rule(rule, view_func=view_func, **options)
             else:
-                self._wrap_view_func(wrapped, rule, options)
+                self.add_url_rule(rule, view_func=wrapped, **options)
             self.deferred_rules.append(rule)
             return wrapped
 
         return decorator
 
-    def _wrap_view_cls(self, view_cls, rule, options):
-        view_func = view_cls.as_view(view_cls.__name__)
-        self.add_url_rule(rule, view_func=view_func, **options)
-
-    def _wrap_view_func(self, view_func, rule, options):
-        self.add_url_rule(rule, view_func=view_func, **options)
 
     def scan_pages(self):
         root_dir = os.path.dirname(self.static_folder)
@@ -103,7 +98,6 @@ class Ui(Blueprint):
             if not self.authenticator.is_authenticated():
                 return self.authenticator.on_unauthenticated()
             return func(*args, **kwargs)
-
         return wrapper
 
     def roles_accepted(self, *roles):
@@ -115,16 +109,13 @@ class Ui(Blueprint):
                 if not self.authenticator.has_roles(*roles):
                     return self.authenticator.on_unauthorized()
                 return func(*args, **kwargs)
-
             return wrapper
-
         return decorator
 
 
-class RestApi(Namespace):
+class Api(Namespace):
 
     def __init__(self, import_name):
-        # name = re.findall(r"\.([A-Za-z0-9_]+_v\d+)$", import_name)[0]
         name = re.findall(r"\.([A-Za-z0-9_]+)\.resources$", import_name)[-1]
         name += "_v0"
         super().__init__(name, description=f"{name} Rest-Full API")

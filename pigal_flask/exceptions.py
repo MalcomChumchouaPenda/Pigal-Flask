@@ -13,7 +13,7 @@ class InvalidUi(Exception):
     pass
 
 
-class InvalidRestApi(Exception):
+class InvalidApi(Exception):
     pass
 
 

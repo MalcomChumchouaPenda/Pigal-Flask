@@ -1,4 +1,4 @@
-from pigal_flask import RestApi
+from pigal_flask import Api
 
 
-rest_api = RestApi(__name__)
+api = Api(__name__)

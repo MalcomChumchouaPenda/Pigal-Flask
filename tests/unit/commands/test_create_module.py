@@ -47,7 +47,7 @@ def test_create_module_ui(project_dir):
     assert "ui = Ui(__name__)" in code
 
 
-def test_create_module_rest_api(project_dir):
+def test_create_module_api(project_dir):
     # Given
     runner = CliRunner()
     file_name = project_dir / "my_module/resources.py"
@@ -58,8 +58,8 @@ def test_create_module_rest_api(project_dir):
         code = file.read()
 
     # Then
-    assert "from pigal_flask import RestApi" in code
-    assert "rest_api = RestApi(__name__)" in code
+    assert "from pigal_flask import Api" in code
+    assert "api = Api(__name__)" in code
 
 
 

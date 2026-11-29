@@ -37,18 +37,18 @@ def test_route_default_api_doc(app):
 
 REST_CODE = """
     \nfrom flask_restx import Resource
-    \nfrom pigal_flask import RestApi
+    \nfrom pigal_flask import Api
 
-    \nrest_api = RestApi(__name__)
+    \napi = Api(__name__)
 
-    \n@rest_api.route('/hello')
+    \n@api.route('/hello')
     \nclass HelloWorld(Resource):
     \n    def get(self):
     \n        return {'message': 'Hello, World!'}
     """
 
 
-def test_route_minimal_rest_api(app, project_dir):
+def test_route_minimal_api(app, project_dir):
     module_dir = project_dir / "modules/demo"
     module_dir.mkdir(parents=True)
     service_file = module_dir / "resources.py"
