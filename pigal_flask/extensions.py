@@ -7,9 +7,9 @@ from flask_restx import Api as RestXApi
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
+from .interfaces import UI, API
 from . import exceptions as exc
 from . import utils
-from .interfaces import UI, API
 
 
 class ProjectManager:
@@ -167,17 +167,12 @@ class ProjectDB(SQLAlchemy):
         bind_keys = {}
         if os.path.isdir(backends_dir):
             for name in os.listdir(backends_dir):
-                #                 # check if has models
                 if name.startswith("_"):
                     continue
-                #                 if not re.match(_SERVICE_PATTERN, name):
-                #                     continue
                 modelspath = os.path.join(backends_dir, name, "models.py")
                 if not os.path.isfile(modelspath):
                     continue
-                _ = importlib.import_module(
-                    f"backends.{name}.models"
-                )  # important to load metada
+                _ = importlib.import_module(f"backends.{name}.models")
 
                 # create binds for sqlalchemy
                 uri_args["backend_id"] = name
