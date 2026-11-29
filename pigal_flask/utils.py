@@ -1,4 +1,3 @@
-from abc import ABC, abstractmethod
 from sqlalchemy.orm import declared_attr
 
 
@@ -18,5 +17,3 @@ def tablename(cls):
     key = __find_key(cls)
     name = cls.__name__.lower()
     return f"{key}_{name}"
-
-

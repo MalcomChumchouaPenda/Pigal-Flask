@@ -17,7 +17,9 @@ def project_dir(tmp_path, monkeypatch):
 @pytest.fixture
 def app(project_dir):
     app = Flask(
-        __name__, instance_path=str(project_dir / "app"), instance_relative_config=True
+        __name__,
+        instance_path=str(project_dir / "app"),
+        instance_relative_config=True,
     )
     app.config["PIGAL_PROJECT_NAME"] = "myproj"
     app.config["PIGAL_PROJECT_VERSION"] = "1.0"

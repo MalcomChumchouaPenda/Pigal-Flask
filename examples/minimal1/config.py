@@ -5,4 +5,3 @@ class AppConfig(Config):
 
     SECRET_KEY = "my-secret-key"
     DEBUG = True
-    

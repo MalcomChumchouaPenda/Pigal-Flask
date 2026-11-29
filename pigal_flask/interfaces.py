@@ -61,7 +61,6 @@ class UI(Blueprint):
 
         return decorator
 
-
     def scan_pages(self):
         root_dir = os.path.dirname(self.static_folder)
         pages_dir = Path(os.path.join(root_dir, "templates"))
@@ -99,6 +98,7 @@ class UI(Blueprint):
             if not self.rbac.is_authenticated():
                 return self.rbac.on_unauthenticated()
             return func(*args, **kwargs)
+
         return wrapper
 
     def roles_accepted(self, *roles):
@@ -110,7 +110,9 @@ class UI(Blueprint):
                 if not self.rbac.has_roles(*roles):
                     return self.rbac.on_unauthorized()
                 return func(*args, **kwargs)
+
             return wrapper
+
         return decorator
 
 
@@ -126,6 +128,7 @@ class API(Namespace):
         args = list(args)
         args.insert(0, f"{self.name}.{name}")
         return super().model(*args, **kwargs)
+
 
 class RBAC(ABC):
 

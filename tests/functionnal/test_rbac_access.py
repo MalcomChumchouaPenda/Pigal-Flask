@@ -72,8 +72,8 @@ def ui(demo_name):
 @pytest.fixture
 def user():
     return {
-        "name":"user_1",
-        "roles":["role_a", "role_b"],
+        "name": "user_1",
+        "roles": ["role_a", "role_b"],
     }
 
 
@@ -119,7 +119,6 @@ def test_rejects_anonymous_when_login_required(app, ui):
     assert response.data == b"please login"
 
 
-
 def test_accepts_authorized_with_roles_accepted(app, ui, user):
     @ui.route("/hello")
     @ui.roles_accepted("role_a")
@@ -162,4 +161,3 @@ def test_rejects_anonymous_with_roles_accepted(app, ui):
 
     assert response.status_code == 200
     assert response.data == b"please login"
-

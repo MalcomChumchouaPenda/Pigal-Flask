@@ -1,4 +1,3 @@
-
 from app.extensions import login_manager
 from .models import USERS
 

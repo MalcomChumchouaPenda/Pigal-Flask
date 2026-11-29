@@ -9,9 +9,7 @@ from .extensions import login_manager
 def create_app(config=None):
 
     app = Flask(
-        __name__,
-        template_folder="theme/templates",
-        static_folder="theme/static"
+        __name__, template_folder="theme/templates", static_folder="theme/static"
     )
 
     # Configuration
@@ -19,7 +17,7 @@ def create_app(config=None):
 
     if config:
         app.config.update(config)
-        
+
     login_manager.init_app(app)
 
     # Modules par défaut

@@ -62,7 +62,6 @@ def test_create_module_api(project_dir):
     assert "api = API(__name__)" in code
 
 
-
 def test_fails_outside_project_dir(tmp_path, monkeypatch):
     # Given
     monkeypatch.chdir(tmp_path)

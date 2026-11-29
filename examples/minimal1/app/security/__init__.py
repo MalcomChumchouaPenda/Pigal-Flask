@@ -10,9 +10,8 @@ class User(UserMixin):
         self.id = id
         self.username = username
 
-USERS = {
-    "admin": User(1, "admin")
-}
+
+USERS = {"admin": User(1, "admin")}
 
 
 @login_manager.user_loader
