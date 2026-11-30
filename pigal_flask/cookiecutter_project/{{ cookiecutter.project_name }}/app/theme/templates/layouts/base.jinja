@@ -1,12 +1,13 @@
 
 {% raw %}
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{% block title %}MyApp{% endblock %}</title>
+    <title> {% block title %} MyApp {% endblock %} </title>
 
     <!-- Bootstrap 5 -->
     <link rel="stylesheet"
@@ -16,11 +17,12 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
-    {% block styles %}{% endblock %}
+    {% block styles %}{% endblock %}    
+
 </head>
 
 <body>
-
+    {% raw %}
     {% block body %}{% endblock %}
 
     <!-- Bootstrap JavaScript -->
@@ -29,4 +31,5 @@
     {% block scripts %}{% endblock %}
 </body>
 </html>
+
 {% endraw %}

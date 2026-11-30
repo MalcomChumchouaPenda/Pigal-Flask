@@ -73,8 +73,8 @@ def test_create_home_module(project_dir):
 def test_create_home_pages_templates(project_dir):
     # Then
     templates_dir = project_dir / "modules/home/templates/home"
-    assert os.path.isfile(str(templates_dir / "index.html"))
-    assert os.path.isfile(str(templates_dir / "dashboard.html"))
+    assert os.path.isfile(str(templates_dir / "index.jinja"))
+    assert os.path.isfile(str(templates_dir / "dashboard.jinja"))
 
 
 def test_create_auth_module(project_dir):
@@ -90,4 +90,4 @@ def test_create_auth_module(project_dir):
 def test_create_auth_pages_templates(project_dir):
     # Then
     templates_dir = project_dir / "modules/auth/templates/auth"
-    assert os.path.isfile(str(templates_dir / "login.html"))
+    assert os.path.isfile(str(templates_dir / "login.jinja"))

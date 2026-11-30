@@ -7,10 +7,10 @@ ui = UI(__name__)
 
 @ui.route("/")
 def index():
-    return render_template("home/index.html")
+    return render_template("home/index.jinja")
 
 
 @ui.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("home/dashboard.html")
+    return render_template("home/dashboard.jinja")
