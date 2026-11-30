@@ -80,7 +80,7 @@ class ProjectManager:
 
     def _register_ui(self, app, name):
         try:
-            root = f"modules.{name}.views"
+            root = f"modules.{name}.pages"
             module = importlib.import_module(root)
             ui = module.ui
         except (ModuleNotFoundError, AttributeError) as e:

@@ -17,7 +17,7 @@ class UI(Blueprint):
     It is automatically detected during app loading. It is required for web routing.
 
     Parameters:
-        import_name: import_name of views.py
+        import_name: import_name of pages.py
 
     """
 
@@ -36,7 +36,7 @@ class UI(Blueprint):
         )
 
     def _generate_name(self, import_name):
-        names = re.findall(r"modules\.(\S+)\.views", import_name)
+        names = re.findall(r"modules\.(\S+)\.pages", import_name)
         return names[0]
 
     def _generate_root_dir(self, import_name):

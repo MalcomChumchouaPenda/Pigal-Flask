@@ -29,12 +29,12 @@ def test_create_module_structure(project_dir):
     assert os.path.isfile(str(module_dir / "models.py"))
     assert os.path.isfile(str(module_dir / "resources.py"))
     assert os.path.isfile(str(module_dir / "services.py"))
-    assert os.path.isfile(str(module_dir / "views.py"))
+    assert os.path.isfile(str(module_dir / "pages.py"))
 
 
 def test_create_module_ui(project_dir):
     # Given
-    file_name = project_dir / "my_module/views.py"
+    file_name = project_dir / "my_module/pages.py"
     runner = CliRunner()
 
     # When

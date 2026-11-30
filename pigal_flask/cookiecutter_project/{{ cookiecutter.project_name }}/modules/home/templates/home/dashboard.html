@@ -1,0 +1,76 @@
+
+{% raw %}
+{% extends "layouts/dashboard.jinja" %}
+
+{% block title %}Dashboard - MyApp{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="fw-bold mb-1">Dashboard</h2>
+        <p class="text-muted mb-0">
+            Bienvenue dans votre espace de travail.
+        </p>
+    </div>
+
+</div>
+
+<!-- Statistics -->
+<div class="row g-4">
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <div class="text-muted mb-2">
+                    Utilisateurs
+                </div>
+
+                <h2 class="fw-bold mb-0">120</h2>
+
+                <small class="text-success">
+                    Utilisateurs enregistrés
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <div class="text-muted mb-2">
+                    Modules
+                </div>
+
+                <h2 class="fw-bold mb-0">2</h2>
+
+                <small class="text-muted">
+                    Modules installés
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <div class="text-muted mb-2">
+                    État de l'application
+                </div>
+
+                <h2 class="fw-bold text-success mb-0">
+                    Active
+                </h2>
+
+                <small class="text-muted">
+                    Application opérationnelle
+                </small>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+{% endraw %}

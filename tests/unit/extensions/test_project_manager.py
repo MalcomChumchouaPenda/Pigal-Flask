@@ -158,7 +158,7 @@ UI_CODE = """
 
 
 def test_register_module_ui_as_blueprint(app2, project3, project_manager):
-    routes_file = project3 / "modules/demo/views.py"
+    routes_file = project3 / "modules/demo/pages.py"
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
@@ -168,7 +168,7 @@ def test_register_module_ui_as_blueprint(app2, project3, project_manager):
 
 def test_register_home_ui_with_no_prefix(app2, project3, project_manager):
     (project3 / "modules/home").mkdir(parents=True)
-    routes_file = project3 / "modules/home/views.py"
+    routes_file = project3 / "modules/home/pages.py"
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
@@ -177,7 +177,7 @@ def test_register_home_ui_with_no_prefix(app2, project3, project_manager):
 
 
 def test_call_module_ui_for_scanning(app2, project3, project_manager):
-    routes_file = project3 / "modules/demo/views.py"
+    routes_file = project3 / "modules/demo/pages.py"
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
@@ -186,7 +186,7 @@ def test_call_module_ui_for_scanning(app2, project3, project_manager):
 
 
 def test_ignore_private_module_ui(app2, project3, project_manager):
-    routes_file = project3 / "modules/_demo/views.py"
+    routes_file = project3 / "modules/_demo/pages.py"
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 
@@ -196,17 +196,17 @@ def test_ignore_private_module_ui(app2, project3, project_manager):
 
 
 def test_ignore_invalid_module_ui(app2, project3, project_manager):
-    routes_file = project3 / "modules/demo/views.py"
+    routes_file = project3 / "modules/demo/pages.py"
     routes_file.write_text("ui = object()", encoding="utf-8")
 
     with pytest.raises(exc.InvalidUi) as exc_info:
         project_manager.init_app(app2)
-    err_msg = "modules.demo.views.ui is not an instance of UI"
+    err_msg = "modules.demo.pages.ui is not an instance of UI"
     assert str(exc_info.value) == err_msg
 
 
 def test_set_module_ui_rbac(app2, project3, project_manager):
-    routes_file = project3 / "modules/demo/views.py"
+    routes_file = project3 / "modules/demo/pages.py"
     routes_file.write_text(UI_CODE, encoding="utf-8")
     project_manager.init_app(app2)
 

@@ -1,11 +1,18 @@
 from flask import Flask
-from .extensions import project_manager
+from modules.auth.services import *
+from .extensions import project_manager, login_manager
 from .config import Config
 
 
 # create Flask app
-app = Flask(__name__)
+app = Flask(
+    __name__, 
+    template_folder="theme/templates",
+    static_folder="theme/static",
+    )
+
 app.config.from_object(Config)
 
 # initialize Flask extensions
+login_manager.init_app(app)
 project_manager.init_app(app)

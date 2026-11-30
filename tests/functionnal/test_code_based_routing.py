@@ -23,9 +23,9 @@ def demo_dir(tmp_path, monkeypatch):
 
 @pytest.fixture
 def demo_name(demo_dir):
-    routes_file = demo_dir / "views.py"
+    routes_file = demo_dir / "pages.py"
     routes_file.touch()
-    import_name = "modules.demo.views"
+    import_name = "modules.demo.pages"
     yield import_name
     sys.modules.pop(import_name, None)
 
