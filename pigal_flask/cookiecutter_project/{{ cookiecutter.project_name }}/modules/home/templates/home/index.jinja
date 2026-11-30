@@ -2,7 +2,7 @@
 
 {% extends "layouts/landing.jinja" %}
 
-{% block title %}Accueil - MyApp{% endblock %}
+{% block title %}Accueil - {{ config.PIGAL_PROJECT_NAME }} {% endblock %}
 
 {% block content %}
 
@@ -15,7 +15,7 @@
         </span>
 
         <h1 class="display-4 fw-bold mb-4">
-            Bienvenue sur MyApp
+            Bienvenue sur {{ config.PIGAL_PROJECT_NAME }}
         </h1>
 
         <p class="lead text-muted mb-4">
@@ -37,7 +37,7 @@
             <div class="display-1 text-primary">
                 ✦
             </div>
-            <h4 class="fw-bold">MyApp</h4>
+            <h4 class="fw-bold">{{ config.PIGAL_PROJECT_NAME }}</h4>
             <p class="text-muted mb-0">
                 Modular application framework
             </p>

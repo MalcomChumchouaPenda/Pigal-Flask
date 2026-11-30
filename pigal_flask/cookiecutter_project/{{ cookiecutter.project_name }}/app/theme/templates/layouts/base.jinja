@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title> {% block title %} MyApp {% endblock %} </title>
+    <title> {% block title %} {{ config.PIGAL_PROJECT_NAME }} {% endblock %} </title>
 
     <!-- Bootstrap 5 -->
     <link rel="stylesheet"
@@ -22,7 +22,6 @@
 </head>
 
 <body>
-    {% raw %}
     {% block body %}{% endblock %}
 
     <!-- Bootstrap JavaScript -->

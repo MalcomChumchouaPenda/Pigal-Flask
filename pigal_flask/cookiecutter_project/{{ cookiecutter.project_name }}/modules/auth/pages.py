@@ -17,7 +17,7 @@ def login():
             login_user(user)
             return redirect(url_for("home.dashboard"))
 
-    return render_template("auth/login.html")
+    return render_template("auth/login.jinja")
 
 
 @ui.route("/logout")

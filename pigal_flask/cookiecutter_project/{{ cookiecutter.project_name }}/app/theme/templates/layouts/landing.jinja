@@ -9,7 +9,7 @@
     <div class="container">
 
         <a class="navbar-brand fw-bold" href="{{ url_for('home.index') }}">
-            MyApp
+            {{ config.PIGAL_PROJECT_NAME }}
         </a>
 
         <button class="navbar-toggler"
@@ -68,7 +68,7 @@
 
 <footer class="border-top bg-white py-4 mt-auto">
     <div class="container text-center text-muted">
-        <small>MyApp &copy; 2026</small>
+        <small>{{ config.PIGAL_PROJECT_NAME }} &copy; 2026</small>
     </div>
 </footer>
 
