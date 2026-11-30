@@ -9,8 +9,8 @@ from .extensions import login_manager
 def create_app(config=None):
 
     app = Flask(
-        __name__, 
-        template_folder="theme/templates", 
+        __name__,
+        template_folder="theme/templates",
         static_folder="theme/static",
     )
 

@@ -6,10 +6,10 @@ from .config import Config
 
 # create Flask app
 app = Flask(
-    __name__, 
+    __name__,
     template_folder="theme/templates",
     static_folder="theme/static",
-    )
+)
 
 app.config.from_object(Config)
 

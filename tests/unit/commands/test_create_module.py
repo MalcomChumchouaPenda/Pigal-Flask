@@ -20,7 +20,7 @@ def module_dir(project_dir, change_dir):
 
     # When
     with change_dir(project_dir):
-        runner.invoke(create_module, ["my_module"])    
+        runner.invoke(create_module, ["my_module"])
     return project_dir / "my_module"
 
 

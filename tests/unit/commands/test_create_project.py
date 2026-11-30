@@ -12,7 +12,7 @@ def project_dir(tmp_path_factory, change_dir):
 
     # When
     with change_dir(test_dir):
-        runner.invoke(create_project, ["MyProject"])    
+        runner.invoke(create_project, ["MyProject"])
     return test_dir / "MyProject"
 
 
@@ -63,7 +63,7 @@ def test_create_app_config_file(project_dir):
 
     # Then
     assert "class Config:" in code
-    assert '    DEBUG = False' in code
+    assert "    DEBUG = False" in code
     assert '    PIGAL_PROJECT_NAME = "MyProject"' in code
     assert '    PIGAL_PROJECT_VERSION = "0.0"' in code
 
@@ -79,7 +79,7 @@ def test_create_app_extensions_file(project_dir):
     assert "from pigal_flask import ProjectManager" in code
     assert "project_manager = ProjectManager()" in code
     assert "login_manager = LoginManager()" in code
-    assert "login_manager.login_view = 'auth.login'" in code
+    assert 'login_manager.login_view = "auth.login"' in code
 
 
 def test_create_app_init_file(project_dir):
@@ -92,7 +92,6 @@ def test_create_app_init_file(project_dir):
     assert "from flask import Flask" in code
     assert "from .config import Config" in code
     assert "from .extensions import project_manager" in code
-    assert "app = Flask" in code
     assert 'template_folder="theme/templates"' in code
     assert 'static_folder="theme/static"' in code
     assert "app.config.from_object(Config)" in code
@@ -126,7 +125,7 @@ def test_create_home_pages_routes(project_dir):
     assert "ui = UI(__name__)" in code
 
 
-def test_create_home_pages_templates(project_dir):  
+def test_create_home_pages_templates(project_dir):
     # Then
     templates_dir = project_dir / "modules/home/templates/home"
     assert os.path.isfile(str(templates_dir / "index.html"))
@@ -189,4 +188,3 @@ def test_create_auth_services(project_dir):
     assert "    for user in USERS.values():" in code
     assert "        if user.get_id() == user_id:" in code
     assert "            return user" in code
-

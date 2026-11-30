@@ -7,6 +7,7 @@ from pigal_flask.commands import import_theme
 
 @pytest.fixture
 def project_dir(tmp_path, monkeypatch):
+    # Given
     project_dir = tmp_path / "fakeproject"
     (project_dir / "app/theme/static").mkdir(parents=True)
     (project_dir / "app/theme/templates/layouts").mkdir(parents=True)
@@ -16,20 +17,18 @@ def project_dir(tmp_path, monkeypatch):
 
 @pytest.fixture
 def theme_dir(project_dir):
+    # Given
     theme_dir = project_dir / "app/theme"
     templates_dir = theme_dir / "templates"
     (theme_dir / "static/style.css").write_text("body {}")
-    (templates_dir / "layouts/base.jinja").write_text(
-        "<html>old</html>"
-    )
-    (templates_dir / "macros.jinja").write_text(
-        "{% macro test1() %}{% endmacro %}"
-    )
+    (templates_dir / "layouts/base.jinja").write_text("<html>old</html>")
+    (templates_dir / "macros.jinja").write_text("{% macro test1() %}{% endmacro %}")
     return theme_dir
 
 
 @pytest.fixture
 def new_theme_zip(tmp_path):
+    # Given
     zip_path = tmp_path / "new_theme.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
         archive.writestr("static/style2.css", "body {}")
