@@ -18,12 +18,12 @@ def project_dir(tmp_path, monkeypatch):
 def theme_dir(project_dir):
     theme_dir = project_dir / "app/theme"
     templates_dir = theme_dir / "templates"
-    (theme_dir / "static/style.css").write_text("body {}", encoding="utf-8")
+    (theme_dir / "static/style.css").write_text("body {}")
     (templates_dir / "layouts/base.jinja").write_text(
-        "<html>old</html>", encoding="utf-8"
+        "<html>old</html>"
     )
     (templates_dir / "macros.jinja").write_text(
-        "{% macro test1() %}{% endmacro %}", encoding="utf-8"
+        "{% macro test1() %}{% endmacro %}"
     )
     return theme_dir
 

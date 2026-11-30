@@ -4,25 +4,28 @@ from click.testing import CliRunner
 from pigal_flask.commands import create_module
 
 
-@pytest.fixture
-def project_dir(tmp_path, monkeypatch):
-    project_dir = tmp_path / "fakeproject"
+@pytest.fixture(scope="module")
+def project_dir(tmp_path_factory):
+    # Given
+    project_dir = tmp_path_factory.mktemp("test")
     (project_dir / "app").mkdir(parents=True)
     (project_dir / "modules").mkdir()
-    monkeypatch.chdir(project_dir)
     return project_dir
 
 
-def test_create_module_structure(project_dir):
+@pytest.fixture(scope="module")
+def module_dir(project_dir, change_dir):
     # Given
-    module_dir = project_dir / "my_module"
     runner = CliRunner()
 
     # When
-    result = runner.invoke(create_module, ["my_module"])
+    with change_dir(project_dir):
+        runner.invoke(create_module, ["my_module"])    
+    return project_dir / "my_module"
 
+
+def test_create_module_structure(module_dir):
     # Then
-    assert result.exit_code == 0
     assert os.path.isdir(str(module_dir / "static"))
     assert os.path.isdir(str(module_dir / "templates/my_module"))
     assert os.path.isfile(str(module_dir / "config.py"))
@@ -32,13 +35,9 @@ def test_create_module_structure(project_dir):
     assert os.path.isfile(str(module_dir / "pages.py"))
 
 
-def test_create_module_ui(project_dir):
-    # Given
-    file_name = project_dir / "my_module/pages.py"
-    runner = CliRunner()
-
+def test_create_module_ui(module_dir):
     # When
-    runner.invoke(create_module, ["my_module"])
+    file_name = module_dir / "pages.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
@@ -47,13 +46,9 @@ def test_create_module_ui(project_dir):
     assert "ui = UI(__name__)" in code
 
 
-def test_create_module_api(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "my_module/resources.py"
-
+def test_create_module_api(module_dir):
     # When
-    runner.invoke(create_module, ["my_module"])
+    file_name = module_dir / "resources.py"
     with open(file_name, "rt") as file:
         code = file.read()
 

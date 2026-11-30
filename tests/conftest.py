@@ -22,6 +22,6 @@ def _change_dir(new_dir):
         os.chdir(old_dir)
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def change_dir():
     return _change_dir

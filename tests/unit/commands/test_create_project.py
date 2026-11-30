@@ -4,21 +4,19 @@ from click.testing import CliRunner
 from pigal_flask.commands import create_project
 
 
-@pytest.yield_fixture
-def project_dir(tmp_path, monkeypatch):
+@pytest.fixture(scope="module")
+def project_dir(tmp_path_factory, change_dir):
     # Given
-    project_dir = tmp_path / "MyProject"
-    monkeypatch.chdir(tmp_path)
-    return project_dir
-
-
-def test_create_project_structure(project_dir):
-    # Given
+    test_dir = tmp_path_factory.mktemp("test")
     runner = CliRunner()
 
     # When
-    runner.invoke(create_project, ["MyProject"])
+    with change_dir(test_dir):
+        runner.invoke(create_project, ["MyProject"])    
+    return test_dir / "MyProject"
 
+
+def test_create_project_structure(project_dir):
     # Then
     assert os.path.isdir(project_dir)
     assert os.path.isdir(str(project_dir / "app"))
@@ -28,14 +26,8 @@ def test_create_project_structure(project_dir):
 
 
 def test_create_app_structure(project_dir):
-    # Given
-    runner = CliRunner()
-    app_dir = project_dir / "app"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    app_dir = project_dir / "app"
     assert os.path.isdir(str(app_dir / "theme"))
     assert os.path.isfile(str(app_dir / "config.py"))
     assert os.path.isfile(str(app_dir / "extensions.py"))
@@ -43,51 +35,29 @@ def test_create_app_structure(project_dir):
 
 
 def test_create_app_theme(project_dir):
-    # Given
-    runner = CliRunner()
-    theme_dir = project_dir / "app/theme"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    theme_dir = project_dir / "app/theme"
     assert os.path.isdir(str(theme_dir / "static"))
     assert os.path.isdir(str(theme_dir / "templates"))
 
 
 def test_create_app_theme_layouts(project_dir):
-    # Given
-    runner = CliRunner()
-    template_dir = project_dir / "app/theme/templates"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    template_dir = project_dir / "app/theme/templates"
     assert os.path.isfile(str(template_dir / "layouts/base.jinja"))
     assert os.path.isfile(str(template_dir / "layouts/landing.jinja"))
     assert os.path.isfile(str(template_dir / "layouts/dashboard.jinja"))
 
 
 def test_create_app_theme_components(project_dir):
-    # Given
-    runner = CliRunner()
-    template_dir = project_dir / "app/theme/templates"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    template_dir = project_dir / "app/theme/templates"
     assert os.path.isdir(str(template_dir / "components"))
 
 
 def test_create_app_config_file(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "app/config.py"
-
     # When
-    runner.invoke(create_project, ["MyProject"])
+    file_name = project_dir / "app/config.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
@@ -99,12 +69,8 @@ def test_create_app_config_file(project_dir):
 
 
 def test_create_app_extensions_file(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "app/extensions.py"
-
     # When
-    runner.invoke(create_project, ["MyProject"])
+    file_name = project_dir / "app/extensions.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
@@ -117,12 +83,8 @@ def test_create_app_extensions_file(project_dir):
 
 
 def test_create_app_init_file(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "app/__init__.py"
-
     # When
-    runner.invoke(create_project, ["MyProject"])
+    file_name = project_dir / "app/__init__.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
@@ -139,39 +101,23 @@ def test_create_app_init_file(project_dir):
 
 
 def test_create_default_modules(project_dir):
-    # Given
-    runner = CliRunner()
-    modules_dir = project_dir / "modules"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    modules_dir = project_dir / "modules"
     assert os.path.isdir(str(modules_dir / "home"))
     assert os.path.isdir(str(modules_dir / "auth"))
 
 
 def test_create_home_module(project_dir):
-    # Given
-    runner = CliRunner()
-    home_dir = project_dir / "modules/home"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    home_dir = project_dir / "modules/home"
     assert os.path.isdir(str(home_dir / "static"))
     assert os.path.isdir(str(home_dir / "templates"))
     assert os.path.isfile(str(home_dir / "pages.py"))
 
 
 def test_create_home_pages_routes(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "modules/home/pages.py"
-
     # When
-    runner.invoke(create_project, ["MyProject"])
+    file_name = project_dir / "modules/home/pages.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
@@ -181,27 +127,15 @@ def test_create_home_pages_routes(project_dir):
 
 
 def test_create_home_pages_templates(project_dir):  
-    # Given
-    runner = CliRunner()
-    templates_dir = project_dir / "modules/home/templates/home"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    templates_dir = project_dir / "modules/home/templates/home"
     assert os.path.isfile(str(templates_dir / "index.html"))
     assert os.path.isfile(str(templates_dir / "dashboard.html"))
 
 
 def test_create_auth_module(project_dir):
-    # Given
-    runner = CliRunner()
-    auth_dir = project_dir / "modules/auth"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    auth_dir = project_dir / "modules/auth"
     assert os.path.isdir(str(auth_dir / "static"))
     assert os.path.isdir(str(auth_dir / "templates"))
     assert os.path.isfile(str(auth_dir / "models.py"))
@@ -210,12 +144,8 @@ def test_create_auth_module(project_dir):
 
 
 def test_create_auth_pages_routes(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "modules/auth/pages.py"
-
     # When
-    runner.invoke(create_project, ["MyProject"])
+    file_name = project_dir / "modules/auth/pages.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
@@ -225,24 +155,14 @@ def test_create_auth_pages_routes(project_dir):
 
 
 def test_create_auth_pages_templates(project_dir):
-    # Given
-    runner = CliRunner()
-    templates_dir = project_dir / "modules/auth/templates/auth"
-
-    # When
-    runner.invoke(create_project, ["MyProject"])
-
     # Then
+    templates_dir = project_dir / "modules/auth/templates/auth"
     assert os.path.isfile(str(templates_dir / "login.html"))
 
 
 def test_create_auth_models(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "modules/auth/models.py"
-
     # When
-    runner.invoke(create_project, ["MyProject"])
+    file_name = project_dir / "modules/auth/models.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
@@ -256,12 +176,8 @@ def test_create_auth_models(project_dir):
 
 
 def test_create_auth_services(project_dir):
-    # Given
-    runner = CliRunner()
-    file_name = project_dir / "modules/auth/services.py"
-
     # When
-    runner.invoke(create_project, ["MyProject"])
+    file_name = project_dir / "modules/auth/services.py"
     with open(file_name, "rt") as file:
         code = file.read()
 
