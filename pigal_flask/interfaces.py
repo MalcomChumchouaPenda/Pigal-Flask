@@ -46,37 +46,7 @@ class UI(Blueprint):
             root_dir = os.path.dirname(routes_path)
             return root_dir
         return None
-
-    def scan_pages(self):
-        root_dir = os.path.dirname(self.static_folder)
-        pages_dir = Path(os.path.join(root_dir, "templates"))
-        for file in sorted(pages_dir.rglob("*")):
-            if file.suffix not in self.jinja_extensions:
-                continue
-            template = file.relative_to(pages_dir).as_posix()
-            rule = self._template_to_rule(template)
-            if rule not in self.deferred_rules:
-                view_func = partial(self.show_page, template)
-                self.add_url_rule(rule, "show_page", view_func, strict_slashes=False)
-
-    def show_page(self, page, **kwargs):
-        return render_template(page, **kwargs)
-
-    def _template_to_rule(self, template):
-        rule, _ = os.path.splitext(template)
-        rule = re.sub(f"^{self.name}/", "", rule)
-        rule = re.sub(r"index", "", rule)
-        rule = re.sub(
-            r"\[([a-zA-Z_][a-zA-Z0-9_]*)\]",
-            r"<\1>",
-            rule,
-        )
-        rule = re.sub(r"home", "", rule)
-        if rule.endswith("/"):
-            rule = rule[:-1]
-        if not rule.startswith("/"):
-            rule = "/" + rule
-        return rule
+    
 
     def route(self, rule, **options):
         def decorator(wrapped):

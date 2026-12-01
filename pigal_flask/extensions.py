@@ -92,7 +92,6 @@ class ProjectManager:
             raise exc.InvalidUi(msg)
 
         ui.rbac = self.rbac
-        ui.scan_pages()
         url_prefix = "/" if name == "home" else f"/{name}"
         app.register_blueprint(ui, url_prefix=url_prefix)
         app.logger.info(f"Register ui: {root} => {url_prefix}")

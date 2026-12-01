@@ -176,15 +176,6 @@ def test_register_home_ui_with_no_prefix(app2, project3, project_manager):
     app2.register_blueprint.assert_any_call(ui, url_prefix="/")
 
 
-def test_call_module_ui_for_scanning(app2, project3, project_manager):
-    routes_file = project3 / "modules/demo/pages.py"
-    routes_file.write_text(UI_CODE, encoding="utf-8")
-    project_manager.init_app(app2)
-
-    ui = pkg.UI.return_value
-    ui.scan_pages.assert_any_call()
-
-
 def test_ignore_private_module_ui(app2, project3, project_manager):
     routes_file = project3 / "modules/_demo/pages.py"
     routes_file.write_text(UI_CODE, encoding="utf-8")
