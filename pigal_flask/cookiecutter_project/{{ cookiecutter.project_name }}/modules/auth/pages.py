@@ -1,10 +1,16 @@
 from flask import Blueprint
 from flask import render_template, request, redirect, url_for
 from flask_login import login_user, logout_user
+from app.extensions import rbac
 from .models import USERS
 
 
-bp = Blueprint(__name__)
+bp = Blueprint("auth", __name__)
+
+
+@rbac.unauthenticated_handler
+def on_unauthenticated():
+    return redirect(url_for("auth.login", next=request.path))
 
 
 @bp.route("/login", methods=["GET", "POST"])

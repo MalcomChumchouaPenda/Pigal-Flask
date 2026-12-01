@@ -79,6 +79,7 @@ class ProjectManager:
 
         for attr in vars(module).values():
             if isinstance(attr, Blueprint):
+                attr.template_folder = './templates'
                 url_prefix = "/" if name == "home" else f"/{name}"
                 app.register_blueprint(attr, url_prefix=url_prefix)
                 app.logger.info(f"Register ui: {root} => {url_prefix}")

@@ -188,6 +188,21 @@ def test_init_app_registers_pages_blueprint(app_with_config, project_minimal, pr
     app.register_blueprint.assert_any_call(pages_module.bp, url_prefix="/demo")
 
 
+def test_init_app_configures_pages_blueprint(app_with_config, project_minimal, project_manager):
+    # Given
+    app = app_with_config
+    project_dir = project_minimal
+    (project_dir / "modules/demo").mkdir(parents=True)
+    (project_dir / "modules/demo/pages.py").write_text(PAGES_CODE)
+
+    # When
+    project_manager.init_app(app)
+
+    # Then
+    pages_module = sys.modules['modules.demo.pages']
+    assert pages_module.bp.template_folder == './templates'
+
+
 def test_init_app_registers_home_bp_with_no_prefix(app_with_config, project_minimal, project_manager):
     # Given
     app = app_with_config
