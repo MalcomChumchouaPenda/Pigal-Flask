@@ -14,4 +14,3 @@ def load_user(user_id):
 @rbac.identity_checker
 def is_authenticated():
     return current_user.is_authenticated
-

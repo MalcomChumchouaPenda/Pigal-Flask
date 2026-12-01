@@ -46,7 +46,9 @@ def test_init_app_requires_app_dir(project_manager, app_without_config, project_
     assert str(exc_info.value) == err_msg
 
 
-def test_init_app_requires_modules_dir(project_manager, app_without_config, project_empty):
+def test_init_app_requires_modules_dir(
+    project_manager, app_without_config, project_empty
+):
     # Given
     app = app_without_config
     app_dir = project_empty / "app"
@@ -102,7 +104,6 @@ def test_init_app_requires_project_version(app_without_config, project_manager):
     assert str(exc_info.value) == err_msg
 
 
-
 @pytest.fixture
 def app_with_config(app_without_config):
     """app with minimal config"""
@@ -112,7 +113,6 @@ def app_with_config(app_without_config):
         "PIGAL_PROJECT_VERSION": "0.1",
     }
     return app
-
 
 
 @pytest.mark.usefixtures("project_minimal")
@@ -144,7 +144,7 @@ def test_init_app_creates_rest_api(app_with_config, project_manager):
     assert api.app == api_bp
     assert api.title == "demo API"
     assert api.version == "0.1"
-                      
+
 
 @pytest.mark.usefixtures("project_minimal")
 def test_init_app_register_api_blueprint_into_app(app_with_config, project_manager):
@@ -157,7 +157,7 @@ def test_init_app_register_api_blueprint_into_app(app_with_config, project_manag
     # Then
     api_bp = project_manager.api_bp
     app.register_blueprint.assert_any_call(api_bp)
-    
+
 
 @pytest.fixture
 def project_with_modules(project_minimal):
@@ -173,7 +173,9 @@ PAGES_CODE = """
     """
 
 
-def test_init_app_registers_pages_blueprint(app_with_config, project_minimal, project_manager):
+def test_init_app_registers_pages_blueprint(
+    app_with_config, project_minimal, project_manager
+):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -184,11 +186,13 @@ def test_init_app_registers_pages_blueprint(app_with_config, project_minimal, pr
     project_manager.init_app(app)
 
     # Then
-    pages_module = sys.modules['modules.demo.pages']
+    pages_module = sys.modules["modules.demo.pages"]
     app.register_blueprint.assert_any_call(pages_module.bp, url_prefix="/demo")
 
 
-def test_init_app_configures_pages_blueprint(app_with_config, project_minimal, project_manager):
+def test_init_app_configures_pages_blueprint(
+    app_with_config, project_minimal, project_manager
+):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -199,11 +203,13 @@ def test_init_app_configures_pages_blueprint(app_with_config, project_minimal, p
     project_manager.init_app(app)
 
     # Then
-    pages_module = sys.modules['modules.demo.pages']
-    assert pages_module.bp.template_folder == './templates'
+    pages_module = sys.modules["modules.demo.pages"]
+    assert pages_module.bp.template_folder == "./templates"
 
 
-def test_init_app_registers_home_bp_with_no_prefix(app_with_config, project_minimal, project_manager):
+def test_init_app_registers_home_bp_with_no_prefix(
+    app_with_config, project_minimal, project_manager
+):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -214,11 +220,13 @@ def test_init_app_registers_home_bp_with_no_prefix(app_with_config, project_mini
     project_manager.init_app(app)
 
     # Then
-    pages_module = sys.modules['modules.home.pages']
+    pages_module = sys.modules["modules.home.pages"]
     app.register_blueprint.assert_any_call(pages_module.bp, url_prefix="/")
 
 
-def test_init_app_ignores_private_module_pages(app_with_config, project_minimal, project_manager):
+def test_init_app_ignores_private_module_pages(
+    app_with_config, project_minimal, project_manager
+):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -229,8 +237,7 @@ def test_init_app_ignores_private_module_pages(app_with_config, project_minimal,
     project_manager.init_app(app)
 
     # Then
-    assert 'modules._demo.pages' not in sys.modules
-
+    assert "modules._demo.pages" not in sys.modules
 
 
 RESOURCES_CODE = """
@@ -239,7 +246,9 @@ RESOURCES_CODE = """
     """
 
 
-def test_init_app_registers_resources_namespace(app_with_config, project_minimal, project_manager):
+def test_init_app_registers_resources_namespace(
+    app_with_config, project_minimal, project_manager
+):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -251,11 +260,13 @@ def test_init_app_registers_resources_namespace(app_with_config, project_minimal
 
     # Then
     api = project_manager.api
-    resources_module = sys.modules['modules.demo.resources']
+    resources_module = sys.modules["modules.demo.resources"]
     api.add_namespace.assert_any_call(resources_module.ns, path="/demo")
 
 
-def test_init_app_ignores_private_module_resources(app_with_config, project_minimal, project_manager):
+def test_init_app_ignores_private_module_resources(
+    app_with_config, project_minimal, project_manager
+):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -266,10 +277,12 @@ def test_init_app_ignores_private_module_resources(app_with_config, project_mini
     project_manager.init_app(app)
 
     # Then
-    assert 'modules._demo.resources' not in sys.modules
+    assert "modules._demo.resources" not in sys.modules
 
 
-def test_init_app_prefix_namespace_model(app_with_config, project_minimal, project_manager):
+def test_init_app_prefix_namespace_model(
+    app_with_config, project_minimal, project_manager
+):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -281,9 +294,8 @@ def test_init_app_prefix_namespace_model(app_with_config, project_minimal, proje
     project_manager.init_app(app)
 
     # Then
-    resources_module = sys.modules['modules.demo.resources']
+    resources_module = sys.modules["modules.demo.resources"]
     project_manager._prefix_api_model.assert_called_with(resources_module.ns)
-
 
 
 @pytest.fixture
@@ -309,6 +321,3 @@ def test_prefix_api_model_preserves_model_fields(namespace):
 
     # Then
     assert "id" in model
-
-
-

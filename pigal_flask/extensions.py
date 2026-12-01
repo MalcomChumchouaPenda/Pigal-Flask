@@ -79,7 +79,7 @@ class ProjectManager:
 
         for attr in vars(module).values():
             if isinstance(attr, Blueprint):
-                attr.template_folder = './templates'
+                attr.template_folder = "./templates"
                 url_prefix = "/" if name == "home" else f"/{name}"
                 app.register_blueprint(attr, url_prefix=url_prefix)
                 app.logger.info(f"Register ui: {root} => {url_prefix}")
@@ -191,27 +191,25 @@ class ProjectRBAC:
         if app is not None:
             self.init_app(app)
 
-
     def init_app(self, app):
         _ = importlib.import_module(f"modules.auth.services")
 
     def identity_checker(self, method):
-        self._is_authenticated= method
+        self._is_authenticated = method
         return method
 
     def role_checker(self, method):
-        self._has_roles= method
+        self._has_roles = method
         return method
 
     def unauthenticated_handler(self, method):
-        self._on_unauthenticated= method
+        self._on_unauthenticated = method
         return method
 
     def unauthorized_handler(self, method):
-        self._on_unauthorized= method
+        self._on_unauthorized = method
         return method
 
-    
     def login_required(self, func):
         @wraps(func)
         def wrapper(*args, **kwargs):

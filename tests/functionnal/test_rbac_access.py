@@ -33,9 +33,11 @@ class FakeSecurity:
     def on_unauthorized(self):
         return "insufficient privileges"
 
+
 @pytest.fixture
 def security():
     return FakeSecurity()
+
 
 @pytest.fixture
 def rbac(security):
@@ -77,7 +79,7 @@ def demo_name(demo_dir):
 
 @pytest.fixture
 def bp(demo_name):
-    return Blueprint('demo', demo_name)
+    return Blueprint("demo", demo_name)
 
 
 @pytest.fixture

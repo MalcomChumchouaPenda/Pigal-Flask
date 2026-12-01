@@ -2,7 +2,7 @@ from flask import Blueprint, render_template
 from app.extensions import rbac
 
 
-bp = Blueprint('home', __name__)
+bp = Blueprint("home", __name__)
 
 
 @bp.route("/")

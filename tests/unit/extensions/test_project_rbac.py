@@ -13,14 +13,13 @@ def rbac():
 
 def test_identity_checker_sets_is_authenticated_method(rbac):
     # Given
-    method = lambda : True
+    method = lambda: True
 
     # When
     rbac.identity_checker(method)
 
     # Then
     assert rbac._is_authenticated is method
-
 
 
 def test_role_checker_sets_has_roles_method(rbac):
@@ -33,12 +32,10 @@ def test_role_checker_sets_has_roles_method(rbac):
     # Then
     assert rbac._has_roles is method
 
-    
-
 
 def test_unauthenticated_handler_sets_on_unauthenticated_method(rbac):
     # Given
-    method = lambda : True
+    method = lambda: True
 
     # When
     rbac.unauthenticated_handler(method)
@@ -46,19 +43,16 @@ def test_unauthenticated_handler_sets_on_unauthenticated_method(rbac):
     # Then
     assert rbac._on_unauthenticated is method
 
-    
-
 
 def test_unauthorized_handler_sets_on_unauthorized_method(rbac):
     # Given
-    method = lambda : True
+    method = lambda: True
 
     # When
     rbac.unauthorized_handler(method)
 
     # Then
     assert rbac._on_unauthorized is method
-
 
 
 @pytest.fixture
@@ -69,7 +63,6 @@ def rbac_with_security(rbac):
     rbac._on_unauthenticated = MagicMock()
     rbac._on_unauthorized = MagicMock()
     return rbac
-
 
 
 def test_login_required_allows_authenticated_user(rbac_with_security):
@@ -91,7 +84,7 @@ def test_login_required_rejects_anonymous(rbac_with_security):
     rbac = rbac_with_security
     rbac._is_authenticated.return_value = False
     rbac._on_unauthenticated.return_value = "Login please"
-    
+
     # When
     @rbac.login_required
     def view():
@@ -173,7 +166,7 @@ def clean_imports():
     target = "modules.auth.services"
     sys.modules.pop(target, None)
     yield target
-    sys.modules.pop(target, None) # Netooyage
+    sys.modules.pop(target, None)  # Netooyage
 
 
 @pytest.mark.usefixtures("clean_imports")
