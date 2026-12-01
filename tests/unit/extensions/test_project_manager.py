@@ -93,23 +93,14 @@ AUTH_CODE = """
     """
 
 
-@pytest.fixture
-def rbac_path(project2):
-    auth_dir = project2 / "modules/auth"
-    auth_dir.mkdir(parents=True)
-    auth_file = auth_dir / "services.py"
-    auth_file.write_text("\nclass TestAuth:pass", encoding="utf-8")
-    return "modules.auth.services.TestAuth"
-
 
 @pytest.fixture
-def app2(app1, rbac_path):
+def app2(app1):
     """app with minimal config"""
     app = app1
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_PROJECT_VERSION": "0.1",
-        "PIGAL_AUTHENTICATOR_PATH": rbac_path,
     }
     return app
 
@@ -125,22 +116,6 @@ def test_create_main_api(app2, project_manager):
     ext.RestXApi.assert_called_with(api_bp, title="demo API", version="0.1")
     app2.register_blueprint.assert_any_call(api_bp)
     assert project_manager.project_api == main_api
-
-
-@pytest.mark.usefixtures("project2")
-def test_create_global_rbac(app2, project_manager, rbac_path):
-    project_manager.init_app(app2)
-
-    assert project_manager.rbac is not None
-    assert project_manager.rbac.__class__.__name__ in rbac_path
-    assert project_manager.rbac.__class__.__module__ in rbac_path
-
-
-@pytest.mark.usefixtures("project2")
-def test_create_no_rbac_without_path(app2, project_manager):
-    app2.config["PIGAL_AUTHENTICATOR_PATH"] = None
-    project_manager.init_app(app2)
-    assert project_manager.rbac is None
 
 
 @pytest.fixture
@@ -195,14 +170,6 @@ def test_ignore_invalid_module_ui(app2, project3, project_manager):
     err_msg = "modules.demo.pages.ui is not an instance of UI"
     assert str(exc_info.value) == err_msg
 
-
-def test_set_module_ui_rbac(app2, project3, project_manager):
-    routes_file = project3 / "modules/demo/pages.py"
-    routes_file.write_text(UI_CODE, encoding="utf-8")
-    project_manager.init_app(app2)
-
-    ui = pkg.UI.return_value
-    assert ui.rbac is project_manager.rbac
 
 
 @pytest.fixture

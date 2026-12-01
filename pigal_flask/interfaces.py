@@ -26,7 +26,6 @@ class UI(Blueprint):
         root_dir = self._generate_root_dir(import_name)
         self.jinja_extensions = jinja_extensions
         self.deferred_rules = []
-        self.rbac = None
         super().__init__(
             name,
             import_name,
@@ -60,29 +59,6 @@ class UI(Blueprint):
 
         return decorator
 
-    def login_required(self, func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            if not self.rbac.is_authenticated():
-                return self.rbac.on_unauthenticated()
-            return func(*args, **kwargs)
-
-        return wrapper
-
-    def roles_accepted(self, *roles):
-        def decorator(func):
-            @wraps(func)
-            def wrapper(*args, **kwargs):
-                if not self.rbac.is_authenticated():
-                    return self.rbac.on_unauthenticated()
-                if not self.rbac.has_roles(*roles):
-                    return self.rbac.on_unauthorized()
-                return func(*args, **kwargs)
-
-            return wrapper
-
-        return decorator
-
 
 class API(Namespace):
 
@@ -102,20 +78,3 @@ class API(Namespace):
         return super().model(*args, **kwargs)
 
 
-class RBAC(ABC):
-
-    @abstractmethod
-    def is_authenticated(self):
-        """Determine whether the current user is authenticated."""
-
-    @abstractmethod
-    def has_roles(self, *roles):
-        """Determine whether the current user has at least one role."""
-
-    @abstractmethod
-    def on_unauthenticated(self):
-        """Handle an unauthorized access attempt (authentification required)."""
-
-    @abstractmethod
-    def on_unauthorized(self):
-        """Handle an unauthorized access attempt (insufficient permissions)."""

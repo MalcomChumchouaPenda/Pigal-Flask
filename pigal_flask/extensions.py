@@ -1,6 +1,7 @@
 import os
 import warnings
 import importlib
+from functools import wraps
 
 from flask import Blueprint
 from flask_restx import Api as RestXApi
@@ -17,7 +18,6 @@ class ProjectManager:
     def __init__(self, app=None):
         super().__init__()
         self._project_dir = None
-        self.rbac = None
         if app is not None:
             self.init_app(app)
 
@@ -26,7 +26,6 @@ class ProjectManager:
         self._find_project_dir(app)
         self._check_project_structure()
         self._check_project_config(app)
-        self._setup_rbac(app)
         self._setup_rest_api(app)
         self._register_modules(app)
 
@@ -49,14 +48,6 @@ class ProjectManager:
             if name not in app.config:
                 msg = f"Configuration parameter '{name}' is missing"
                 raise exc.InvalidProjectConfig(msg)
-
-    def _setup_rbac(self, app):
-        auth_path = app.config.get("PIGAL_AUTHENTICATOR_PATH")
-        if auth_path is not None:
-            module_name, class_name = auth_path.rsplit(".", 1)
-            module = importlib.import_module(module_name)
-            rbac_cls = getattr(module, class_name)
-            self.rbac = rbac_cls()
 
     def _setup_rest_api(self, app):
         config = app.config
@@ -91,7 +82,6 @@ class ProjectManager:
             msg = f"{root}.ui is not an instance of UI"
             raise exc.InvalidUi(msg)
 
-        ui.rbac = self.rbac
         url_prefix = "/" if name == "home" else f"/{name}"
         app.register_blueprint(ui, url_prefix=url_prefix)
         app.logger.info(f"Register ui: {root} => {url_prefix}")
@@ -182,3 +172,59 @@ class ProjectDB(SQLAlchemy):
 
         # store models binds
         app.config["SQLALCHEMY_BINDS"] = bind_keys
+
+
+class ProjectRBAC:
+
+    def __init__(self, app=None):
+        super().__init__()
+        self._is_authenticated = None
+        self._has_roles = None
+        self._on_unauthenticated = None
+        self._on_unauthorized = None
+        if app is not None:
+            self.init_app(app)
+
+
+    def init_app(self, app):
+        _ = importlib.import_module(f"modules.auth.services")
+
+    def identity_checker(self, method):
+        self._is_authenticated= method
+        return method
+
+    def role_checker(self, method):
+        self._has_roles= method
+        return method
+
+    def unauthenticated_handler(self, method):
+        self._on_unauthenticated= method
+        return method
+
+    def unauthorized_handler(self, method):
+        self._on_unauthorized= method
+        return method
+
+    
+    def login_required(self, func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if not self._is_authenticated():
+                return self._on_unauthenticated()
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    def roles_accepted(self, *roles):
+        def decorator(func):
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                if not self._is_authenticated():
+                    return self._on_unauthenticated()
+                if not self._has_roles(*roles):
+                    return self._on_unauthorized()
+                return func(*args, **kwargs)
+
+            return wrapper
+
+        return decorator

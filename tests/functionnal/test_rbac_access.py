@@ -1,10 +1,11 @@
 import sys
 import pytest
 from flask import Flask
-from pigal_flask.interfaces import UI, RBAC
+from pigal_flask.interfaces import UI
+from pigal_flask.extensions import ProjectRBAC
 
 
-class FakeRBAC(RBAC):
+class FakeSecurity:
 
     def __init__(self):
         super().__init__()
@@ -32,6 +33,19 @@ class FakeRBAC(RBAC):
 
     def on_unauthorized(self):
         return "insufficient privileges"
+
+@pytest.fixture
+def security():
+    return FakeSecurity()
+
+@pytest.fixture
+def rbac(security):
+    rbac = ProjectRBAC()
+    rbac.identity_checker(security.is_authenticated)
+    rbac.role_checker(security.has_roles)
+    rbac.unauthenticated_handler(security.on_unauthenticated)
+    rbac.unauthorized_handler(security.on_unauthorized)
+    return rbac
 
 
 @pytest.fixture
@@ -64,9 +78,7 @@ def demo_name(demo_dir):
 
 @pytest.fixture
 def ui(demo_name):
-    ui = UI(demo_name)
-    ui.rbac = FakeRBAC()
-    return ui
+    return UI(demo_name)
 
 
 @pytest.fixture
@@ -77,12 +89,14 @@ def user():
     }
 
 
-def test_route_view_function(app, ui):
+def test_accepts_authenticated_when_login_required(app, ui, rbac, security, user):
     @ui.route("/hello")
+    @rbac.login_required
     def hello():
         return "Hello World"
 
     app.register_blueprint(ui, url_prefix="/demo")
+    security.login(user)
     client = app.test_client()
     response = client.get("/demo/hello")
 
@@ -90,24 +104,9 @@ def test_route_view_function(app, ui):
     assert response.data == b"Hello World"
 
 
-def test_accepts_authenticated_when_login_required(app, ui, user):
+def test_rejects_anonymous_when_login_required(app, ui, rbac):
     @ui.route("/hello")
-    @ui.login_required
-    def hello():
-        return "Hello World"
-
-    app.register_blueprint(ui, url_prefix="/demo")
-    ui.rbac.login(user)
-    client = app.test_client()
-    response = client.get("/demo/hello")
-
-    assert response.status_code == 200
-    assert response.data == b"Hello World"
-
-
-def test_rejects_anonymous_when_login_required(app, ui):
-    @ui.route("/hello")
-    @ui.login_required
+    @rbac.login_required
     def hello():
         return "Hello World"
 
@@ -119,14 +118,14 @@ def test_rejects_anonymous_when_login_required(app, ui):
     assert response.data == b"please login"
 
 
-def test_accepts_authorized_with_roles_accepted(app, ui, user):
+def test_accepts_authorized_with_roles_accepted(app, ui, rbac, security, user):
     @ui.route("/hello")
-    @ui.roles_accepted("role_a")
+    @rbac.roles_accepted("role_a")
     def hello():
         return "Hello World"
 
     app.register_blueprint(ui, url_prefix="/demo")
-    ui.rbac.login(user)
+    security.login(user)
     client = app.test_client()
     response = client.get("/demo/hello")
 
@@ -134,14 +133,14 @@ def test_accepts_authorized_with_roles_accepted(app, ui, user):
     assert response.data == b"Hello World"
 
 
-def test_rejects_unauthorized_with_roles_accepted(app, ui, user):
+def test_rejects_unauthorized_with_roles_accepted(app, ui, rbac, security, user):
     @ui.route("/hello")
-    @ui.roles_accepted("role_c")
+    @rbac.roles_accepted("role_c")
     def hello():
         return "Hello World"
 
     app.register_blueprint(ui, url_prefix="/demo")
-    ui.rbac.login(user)
+    security.login(user)
     client = app.test_client()
     response = client.get("/demo/hello")
 
@@ -149,9 +148,9 @@ def test_rejects_unauthorized_with_roles_accepted(app, ui, user):
     assert response.data == b"insufficient privileges"
 
 
-def test_rejects_anonymous_with_roles_accepted(app, ui):
+def test_rejects_anonymous_with_roles_accepted(app, ui, rbac):
     @ui.route("/hello")
-    @ui.roles_accepted("role_b")
+    @rbac.roles_accepted("role_b")
     def hello():
         return "Hello World"
 

@@ -67,10 +67,6 @@ def test_can_be_configured_by_extensions(import_name):
     assert ui.jinja_extensions == [".j2", ".j3"]
 
 
-def test_has_no_default_rbac(import_name):
-    ui = pkg.UI(import_name)
-    assert ui.rbac is None
-
 
 @pytest.fixture
 def ui_without_url_rules(import_name):
@@ -105,75 +101,3 @@ def test_route_with_class_based_view(ui_without_url_rules):
     assert ui_without_url_rules.deferred_rules == ["/hello"]
 
 
-@pytest.fixture
-def rbac():
-    return MagicMock()
-
-
-@pytest.fixture
-def ui_with_rbac(import_name, rbac):
-    """ui with mocked add_url_rule"""
-    ui = pkg.UI(import_name)
-    ui.rbac = rbac
-    return ui
-
-
-def test_login_required_allows_authenticated_user(ui_with_rbac, rbac):
-    rbac.is_authenticated.return_value = True
-    ui = ui_with_rbac
-
-    @ui.login_required
-    def view():
-        return "Hello"
-
-    assert view() == "Hello"
-
-
-def test_login_required_rejects_anonymous(ui_with_rbac, rbac):
-    rbac.is_authenticated.return_value = False
-    rbac.on_unauthenticated.return_value = "Login please"
-    ui = ui_with_rbac
-
-    @ui.login_required
-    def view():
-        return "Hello"
-
-    assert view() == "Login please"
-
-
-def test_roles_accepted_allows_authorized_user(ui_with_rbac, rbac):
-    rbac.is_authenticated.return_value = True
-    rbac.has_roles.return_value = True
-    rbac.on_unauthorized.return_value = "No permission"
-    ui = ui_with_rbac
-
-    @ui.roles_accepted("admin")
-    def view():
-        return "Hi"
-
-    assert view() == "Hi"
-
-
-def test_roles_accepted_rejects_missing_role(ui_with_rbac, rbac):
-    rbac.is_authenticated.return_value = True
-    rbac.has_roles.return_value = False
-    rbac.on_unauthorized.return_value = "No permission"
-    ui = ui_with_rbac
-
-    @ui.roles_accepted("admin")
-    def view():
-        return "Hi"
-
-    assert view() == "No permission"
-
-
-def test_roles_accepted_rejects_anonymous(ui_with_rbac, rbac):
-    rbac.is_authenticated.return_value = False
-    rbac.on_unauthenticated.return_value = "Login please"
-    ui = ui_with_rbac
-
-    @ui.roles_accepted("admin")
-    def view():
-        return "Hi"
-
-    assert view() == "Login please"
