@@ -1,4 +1,4 @@
-from pigal_flask import API
+from flask_restx import Namespace
 
 
-api = API(__name__)
+ns = Namespace(__name__)

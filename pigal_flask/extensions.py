@@ -4,11 +4,10 @@ import importlib
 from functools import wraps
 
 from flask import Blueprint
-from flask_restx import Api as RestXApi
+from flask_restx import Api, Namespace
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
-from .interfaces import API
 from . import exceptions as exc
 from . import utils
 
@@ -54,10 +53,10 @@ class ProjectManager:
         title = config["PIGAL_PROJECT_NAME"] + " API"
         version = config["PIGAL_PROJECT_VERSION"]
         api_bp = Blueprint("api", __name__, url_prefix="/api")
-        proj_api = RestXApi(api_bp, title=title, version=version)
+        api = Api(api_bp, title=title, version=version)
         app.register_blueprint(api_bp)
         self.api_bp = api_bp
-        self.project_api = proj_api
+        self.api = api
 
     def _register_modules(self, app):
         app.logger.debug("looking for modules...")
@@ -73,9 +72,7 @@ class ProjectManager:
     def _register_ui(self, app, name):
         try:
             root = f"modules.{name}.pages"
-            print("\test 1", root)
             module = importlib.import_module(root)
-            print("\test 2", root)
         except (ModuleNotFoundError, AttributeError) as e:
             app.logger.warning(e)
             return
@@ -91,18 +88,26 @@ class ProjectManager:
         try:
             root = f"modules.{name}.resources"
             module = importlib.import_module(root)
-            module_api = module.api
         except (ModuleNotFoundError, AttributeError) as e:
             app.logger.warning(e)
             return False
 
-        if not isinstance(module_api, API):
-            msg = f"{root}.api is not an instance of API"
-            raise exc.InvalidApi(msg)
+        for attr in vars(module).values():
+            if isinstance(attr, Namespace):
+                ns = self._prefix_api_model(attr)
+                self.api.add_namespace(ns, path=f"/{name}")
+                app.logger.info(f"Register api: {root} => /{name}")
+                return True
 
-        self.project_api.add_namespace(module_api, path=f"/{name}/v0")
-        app.logger.info(f"Register api: {root} => {module_api.path}")
-        return True
+    def _prefix_api_model(self, namespace):
+        original = namespace.model
+
+        def model(name, *args, **kwargs):
+            name = f"{namespace.name}_{name}"
+            return original(name, *args, **kwargs)
+
+        namespace.model = model
+        return namespace
 
 
 warnings.filterwarnings(

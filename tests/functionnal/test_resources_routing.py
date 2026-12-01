@@ -38,12 +38,11 @@ def test_route_default_api_doc(app):
 
 
 REST_CODE = """
-    \nfrom flask_restx import Resource
-    \nfrom pigal_flask import API
+    \nfrom flask_restx import Namespace, Resource
 
-    \napi = API(__name__)
+    \nns = Namespace('demo')
 
-    \n@api.route('/hello')
+    \n@ns.route('/hello')
     \nclass HelloWorld(Resource):
     \n    def get(self):
     \n        return {'message': 'Hello, World!'}
@@ -59,6 +58,6 @@ def test_route_minimal_api(app, project_dir):
     project_manager.init_app(app)
 
     with app.test_client() as client:
-        response = client.get("/api/demo/v0/hello")
+        response = client.get("/api/demo/hello")
         assert response.status_code == 200
         assert response.json == {"message": "Hello, World!"}

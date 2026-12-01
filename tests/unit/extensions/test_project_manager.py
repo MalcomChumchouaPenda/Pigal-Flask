@@ -3,18 +3,16 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
-import pigal_flask as pkg
+from flask_restx import Namespace, fields
 from pigal_flask import extensions as ext
 from pigal_flask import exceptions as exc
 
 
 @pytest.fixture
 def project_manager(monkeypatch):
-    MockAPI = MagicMock(return_value=MagicMock(spec=pkg.API))
-    monkeypatch.setattr(pkg, "API", MockAPI)
-    monkeypatch.setattr(ext, "RestXApi", MagicMock())
-    project_manager = ext.ProjectManager()
-    return project_manager
+    # Given
+    monkeypatch.setattr(ext.Api, "add_namespace", MagicMock())
+    return ext.ProjectManager()
 
 
 @pytest.fixture
@@ -104,12 +102,6 @@ def test_init_app_requires_project_version(app_without_config, project_manager):
     assert str(exc_info.value) == err_msg
 
 
-AUTH_CODE = """
-    \nclass TestAuth:
-    \napi = API(__file__)
-    """
-
-
 
 @pytest.fixture
 def app_with_config(app_without_config):
@@ -139,7 +131,7 @@ def test_init_app_creates_api_blueprint(app_with_config, project_manager):
 
 
 @pytest.mark.usefixtures("project_minimal")
-def test_init_app_creates_main_api(app_with_config, project_manager):
+def test_init_app_creates_rest_api(app_with_config, project_manager):
     # Given
     app = app_with_config
 
@@ -147,12 +139,25 @@ def test_init_app_creates_main_api(app_with_config, project_manager):
     project_manager.init_app(app)
 
     # Then
-    main_api = ext.RestXApi.return_value
     api_bp = project_manager.api_bp
-    ext.RestXApi.assert_called_with(api_bp, title="demo API", version="0.1")
-    app.register_blueprint.assert_any_call(api_bp)
-    assert project_manager.project_api == main_api
+    api = project_manager.api
+    assert api.app == api_bp
+    assert api.title == "demo API"
+    assert api.version == "0.1"
+                      
 
+@pytest.mark.usefixtures("project_minimal")
+def test_init_app_register_api_blueprint_into_app(app_with_config, project_manager):
+    # Given
+    app = app_with_config
+
+    # When
+    project_manager.init_app(app)
+
+    # Then
+    api_bp = project_manager.api_bp
+    app.register_blueprint.assert_any_call(api_bp)
+    
 
 @pytest.fixture
 def project_with_modules(project_minimal):
@@ -198,7 +203,7 @@ def test_init_app_registers_home_bp_with_no_prefix(app_with_config, project_mini
     app.register_blueprint.assert_any_call(pages_module.bp, url_prefix="/")
 
 
-def test_ignore_private_module_ui(app_with_config, project_minimal, project_manager):
+def test_init_app_ignores_private_module_pages(app_with_config, project_minimal, project_manager):
     # Given
     app = app_with_config
     project_dir = project_minimal
@@ -213,60 +218,82 @@ def test_ignore_private_module_ui(app_with_config, project_minimal, project_mana
 
 
 
-API_CODE = """
-    \nfrom pigal_flask import API
-    \napi = API(__file__)
+RESOURCES_CODE = """
+    \nfrom flask_restx import Namespace
+    \nns = Namespace('demo')
     """
 
 
-def test_register_module_api_as_namespace(app_with_config, project_minimal, project_manager):
+def test_init_app_registers_resources_namespace(app_with_config, project_minimal, project_manager):
     # Given
     app = app_with_config
     project_dir = project_minimal
     (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/resources.py").write_text(API_CODE)
+    (project_dir / "modules/demo/resources.py").write_text(RESOURCES_CODE)
 
     # When
     project_manager.init_app(app)
 
     # Then
-    path = "/demo/v0"
-    module_api = pkg.API.return_value
-    main_api = ext.RestXApi.return_value
-    main_api.add_namespace.assert_any_call(module_api, path=path)
+    api = project_manager.api
+    resources_module = sys.modules['modules.demo.resources']
+    api.add_namespace.assert_any_call(resources_module.ns, path="/demo")
 
 
-def test_ignore_private_module_api(app_with_config, project_minimal, project_manager):
+def test_init_app_ignores_private_module_resources(app_with_config, project_minimal, project_manager):
     # Given
     app = app_with_config
     project_dir = project_minimal
     (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/resources.py").write_text(API_CODE)
+    (project_dir / "modules/_demo/resources.py").write_text(RESOURCES_CODE)
 
     # When
     project_manager.init_app(app)
 
     # Then
-    with pytest.raises(AssertionError):
-        path = "/_demo/v0"
-        main_api = ext.RestXApi.return_value
-        module_api = pkg.API.return_value
-        print("testing", main_api, module_api, path)
-        main_api.add_namespace.assert_any_call(module_api, path=path)
+    assert 'modules._demo.resources' not in sys.modules
 
 
-def test_ignore_invalid_module_api(app_with_config, project_minimal, project_manager):
+def test_init_app_prefix_namespace_model(app_with_config, project_minimal, project_manager):
     # Given
     app = app_with_config
     project_dir = project_minimal
     (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/resources.py").write_text("api = object()")
+    (project_dir / "modules/demo/resources.py").write_text(RESOURCES_CODE)
+    project_manager._prefix_api_model = MagicMock()
 
     # When
-    with pytest.raises(exc.InvalidApi) as exc_info:
-        project_manager.init_app(app)
+    project_manager.init_app(app)
 
     # Then
-    err_msg = "modules.demo.resources.api "
-    err_msg += "is not an instance of API"
-    assert str(exc_info.value) == err_msg
+    resources_module = sys.modules['modules.demo.resources']
+    project_manager._prefix_api_model.assert_called_with(resources_module.ns)
+
+
+
+@pytest.fixture
+def namespace(project_manager):
+    # Given
+    ns = Namespace("demo")
+    project_manager._prefix_api_model(ns)
+    return ns
+
+
+def test_prefix_api_model_changes_model_name(namespace):
+    # When
+    model = namespace.model("User", {"id": fields.Integer})
+
+    # Then
+    assert "demo_User" in namespace.models
+    assert model.name == "demo_User"
+
+
+def test_prefix_api_model_preserves_model_fields(namespace):
+    # When
+    model = namespace.model("User", {"id": fields.Integer})
+
+    # Then
+    assert "id" in model
+
+
+

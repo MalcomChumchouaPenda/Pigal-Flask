@@ -106,16 +106,15 @@ to provide **CRUD** functionnalities. For example:
 .. code-block:: python
 
     from flask import request
-    from flask_restx import Resource
-    from pigal_flask import API
+    from flask_restx import Namespace, Resource
     from app.extensions import db
     from . import models as mdl
 
 
-    api = API(__file__)
+    ns = Namespace(__file__)
 
 
-    @api.route('/items')
+    @ns.route('/items')
     class ItemList(Resource):
 
         def get(self):

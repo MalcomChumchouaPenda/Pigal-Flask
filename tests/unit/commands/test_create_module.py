@@ -53,8 +53,8 @@ def test_create_module_api(module_dir):
         code = file.read()
 
     # Then
-    assert "from pigal_flask import API" in code
-    assert "api = API(__name__)" in code
+    assert "from flask_restx import Namespace" in code
+    assert "ns = Namespace(__name__)" in code
 
 
 def test_fails_outside_project_dir(tmp_path, monkeypatch):

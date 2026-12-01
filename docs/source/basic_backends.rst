@@ -47,12 +47,11 @@ Inside ``routes.py``, a minimal REST API is automatically created:
 
 .. code-block:: python
 
-    from flask_restx import Resource
-    from pigal_flask import API
+    from flask_restx import Namespace, Resource
 
-    api = API(__file__)
+    ns = Namespace(__file__)
 
-    @api.route('/ping')
+    @ns.route('/ping')
     class Ping(Resource):
         def get(self):
             return {'message':'pong'}
