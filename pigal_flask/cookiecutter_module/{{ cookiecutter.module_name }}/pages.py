@@ -1,4 +1,4 @@
-from pigal_flask import UI
+from flask import Blueprint
 
 
-ui = UI(__name__)
+bp = Blueprint("{{ cookiecutter.module_name }}", __name__)

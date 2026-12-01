@@ -48,14 +48,13 @@ By default, ``home/routes.py`` provides this roles and routes:
 
 .. code-block:: python
 
-    from flask import render_template, redirect, url_for
+    from flask import Blueprint, render_template, redirect, url_for
     from flask_login import login_user, logout_user
-    from pigal_flask import UI
     from .forms import LoginForm
     from backends.auth.models import User
 
 
-    ui = UI(__file__)
+    ui = Blueprint(__file__)
 
 
     @ui.route('/')

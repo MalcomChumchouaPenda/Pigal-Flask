@@ -42,8 +42,8 @@ def test_create_module_ui(module_dir):
         code = file.read()
 
     # Then
-    assert "from pigal_flask import UI" in code
-    assert "ui = UI(__name__)" in code
+    assert "from flask import Blueprint" in code
+    assert 'bp = Blueprint("my_module", __name__)' in code
 
 
 def test_create_module_api(module_dir):

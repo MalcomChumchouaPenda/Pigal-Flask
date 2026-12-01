@@ -8,7 +8,7 @@ from flask_restx import Api as RestXApi
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
-from .interfaces import UI, API
+from .interfaces import API
 from . import exceptions as exc
 from . import utils
 
@@ -56,6 +56,7 @@ class ProjectManager:
         api_bp = Blueprint("api", __name__, url_prefix="/api")
         proj_api = RestXApi(api_bp, title=title, version=version)
         app.register_blueprint(api_bp)
+        self.api_bp = api_bp
         self.project_api = proj_api
 
     def _register_modules(self, app):
@@ -72,20 +73,19 @@ class ProjectManager:
     def _register_ui(self, app, name):
         try:
             root = f"modules.{name}.pages"
+            print("\test 1", root)
             module = importlib.import_module(root)
-            ui = module.ui
+            print("\test 2", root)
         except (ModuleNotFoundError, AttributeError) as e:
             app.logger.warning(e)
             return
 
-        if not isinstance(ui, UI):
-            msg = f"{root}.ui is not an instance of UI"
-            raise exc.InvalidUi(msg)
-
-        url_prefix = "/" if name == "home" else f"/{name}"
-        app.register_blueprint(ui, url_prefix=url_prefix)
-        app.logger.info(f"Register ui: {root} => {url_prefix}")
-        return True
+        for attr in vars(module).values():
+            if isinstance(attr, Blueprint):
+                url_prefix = "/" if name == "home" else f"/{name}"
+                app.register_blueprint(attr, url_prefix=url_prefix)
+                app.logger.info(f"Register ui: {root} => {url_prefix}")
+                return True
 
     def _register_api(self, app, name):
         try:

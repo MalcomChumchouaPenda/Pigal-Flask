@@ -48,10 +48,9 @@ Inside ``routes.py``, a default routing system is created:
 
 .. code-block:: python
 
-    from flask import render_template
-    from pigal_flask import UI
+    from flask import Blueprint, render_template
 
-    ui = UI(__file__)
+    ui = Blueprint('mydomain', __file__)
 
     @ui.route('/')
     def index():

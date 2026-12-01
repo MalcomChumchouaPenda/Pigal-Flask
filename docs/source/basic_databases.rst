@@ -151,12 +151,11 @@ Go to ``mydomain`` frontend folder, and edit for example ``routes.py``:
 
 .. code-block:: python
 
-    from flask import render_template
-    from pigal_flask import UI
+    from flask import Blueprint, render_template
     from backends.mydomain_v1 import models as mdl
 
 
-    ui = UI(__file__)
+    ui = Blueprint('mydomain', __file__)
 
 
     @ui.route('/items')
