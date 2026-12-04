@@ -1,57 +1,726 @@
+/*!
+ * Pulse Monochrome — Bootstrap 5.0
+ * Load AFTER Bootstrap 5.0.
+ *
+ * Enable with: <body class="pulse-monochrome">
+ * All theme rules are scoped to .pulse-monochrome.
+ */
 
-/* Global */
-body {
-    min-height: 100vh;
-    background-color: #f8f9fc;
-    color: #343a40;
+/* ==========================================================================
+   1. Theme tokens
+   ========================================================================== */
+
+.pulse-monochrome {
+  color-scheme: light;
+
+  --mono-black: #171717;
+  --mono-950: #202020;
+  --mono-900: #292929;
+  --mono-800: #383838;
+  --mono-700: #4a4a4a;
+  --mono-600: #626262;
+  --mono-500: #777777;
+  --mono-400: #999999;
+  --mono-300: #bdbdbd;
+  --mono-200: #d8d8d8;
+  --mono-150: #e5e5e5;
+  --mono-100: #eeeeee;
+  --mono-50: #f7f7f7;
+  --mono-white: #ffffff;
+
+  /* Bootstrap 5.0 theme colors */
+  --bs-blue: #4a4a4a;
+  --bs-indigo: #383838;
+  --bs-purple: #626262;
+  --bs-pink: #777777;
+  --bs-red: #4a4a4a;
+  --bs-orange: #626262;
+  --bs-yellow: #777777;
+  --bs-green: #4a4a4a;
+  --bs-teal: #626262;
+  --bs-cyan: #777777;
+
+  --bs-primary: #383838;
+  --bs-secondary: #626262;
+  --bs-success: #4a4a4a;
+  --bs-info: #626262;
+  --bs-warning: #777777;
+  --bs-danger: #292929;
+  --bs-light: #eeeeee;
+  --bs-dark: #202020;
+
+  --bs-primary-rgb: 56, 56, 56;
+  --bs-secondary-rgb: 98, 98, 98;
+  --bs-success-rgb: 74, 74, 74;
+  --bs-info-rgb: 98, 98, 98;
+  --bs-warning-rgb: 119, 119, 119;
+  --bs-danger-rgb: 41, 41, 41;
+  --bs-light-rgb: 238, 238, 238;
+  --bs-dark-rgb: 32, 32, 32;
+
+  --bs-body-color: #383838;
+  --bs-body-bg: #ffffff;
+  --bs-secondary-color: rgba(56, 56, 56, .75);
+  --bs-secondary-bg: #eeeeee;
+  --bs-tertiary-color: rgba(56, 56, 56, .5);
+  --bs-tertiary-bg: #f7f7f7;
+  --bs-emphasis-color: #171717;
+  --bs-border-color: #dedede;
+  --bs-border-color-translucent: rgba(0, 0, 0, .12);
+  --bs-link-color: #383838;
+  --bs-link-hover-color: #171717;
+  --bs-code-color: #626262;
+
+  --bs-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  --bs-border-radius: .5rem;
+  --bs-border-radius-sm: .35rem;
+  --bs-border-radius-lg: .75rem;
+  --bs-border-radius-xl: 1rem;
+  --bs-border-radius-2xl: 2rem;
+  --bs-border-radius-pill: 50rem;
+
+  --bs-box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+  --bs-box-shadow-sm: 0 .125rem .35rem rgba(0, 0, 0, .06);
+  --bs-box-shadow-lg: 0 1rem 3rem rgba(0, 0, 0, .12);
+
+  color: var(--mono-800);
+  background-color: var(--mono-white);
+  font-family: var(--bs-font-sans-serif);
 }
 
-/* Navbar */
-.navbar-brand {
-    letter-spacing: -0.5px;
+/* ==========================================================================
+   2. Global elements and typography
+   ========================================================================== */
+
+.pulse-monochrome,
+.pulse-monochrome body {
+  color: var(--mono-800);
+  background-color: var(--mono-white);
 }
 
-/* Public pages */
-.welcome-card {
-    background: #ffffff;
-    border: 1px solid #e9ecef;
-    border-radius: 1rem;
+.pulse-monochrome {
+  scroll-behavior: smooth;
 }
 
-/* Dashboard */
-.sidebar {
-    min-height: calc(100vh - 57px);
+.pulse-monochrome h1,
+.pulse-monochrome h2,
+.pulse-monochrome h3,
+.pulse-monochrome h4,
+.pulse-monochrome h5,
+.pulse-monochrome h6 {
+  color: var(--mono-950);
+  font-weight: 600;
+  letter-spacing: -.025em;
 }
 
-.sidebar .nav-link {
-    color: #495057;
-    padding: 0.75rem 1rem;
-    border-radius: 0.375rem;
-    margin-bottom: 0.25rem;
+.pulse-monochrome a {
+  color: var(--mono-800);
+  text-decoration-thickness: .08em;
+  text-underline-offset: .16em;
 }
 
-.sidebar .nav-link:hover,
-.sidebar .nav-link.active {
-    color: #0d6efd;
-    background-color: #eaf2ff;
+.pulse-monochrome a:hover {
+  color: var(--mono-black);
 }
 
-.dashboard-card {
-    border: 1px solid #e9ecef;
-    border-radius: 0.75rem;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+.pulse-monochrome ::selection {
+  color: var(--mono-white);
+  background: var(--mono-700);
 }
 
-/* Forms */
-.form-control {
-    padding: 0.7rem 0.85rem;
+.pulse-monochrome hr {
+  color: var(--mono-300);
+  opacity: .65;
 }
 
-.btn {
-    border-radius: 0.375rem;
+/* ==========================================================================
+   3. Buttons
+   ========================================================================== */
+
+.pulse-monochrome .btn {
+  border-radius: .5rem;
+  font-weight: 500;
+  padding: .55rem 1.1rem;
+  transition: color .15s ease-in-out, background-color .15s ease-in-out,
+    border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
 
-/* Footer */
-footer {
-    font-size: 0.875rem;
+.pulse-monochrome .btn-primary {
+  color: #fff;
+  background-color: var(--mono-800);
+  border-color: var(--mono-800);
+}
+
+.pulse-monochrome .btn-primary:hover,
+.pulse-monochrome .btn-primary:focus {
+  color: #fff;
+  background-color: var(--mono-950);
+  border-color: var(--mono-950);
+}
+
+.pulse-monochrome .btn-primary:focus {
+  box-shadow: 0 0 0 .25rem rgba(56, 56, 56, .25);
+}
+
+.pulse-monochrome .btn-primary:active,
+.pulse-monochrome .btn-primary.active {
+  color: #fff;
+  background-color: var(--mono-black);
+  border-color: var(--mono-black);
+}
+
+.pulse-monochrome .btn-secondary {
+  color: #fff;
+  background-color: var(--mono-500);
+  border-color: var(--mono-500);
+}
+
+.pulse-monochrome .btn-secondary:hover,
+.pulse-monochrome .btn-secondary:focus {
+  color: #fff;
+  background-color: var(--mono-700);
+  border-color: var(--mono-700);
+}
+
+.pulse-monochrome .btn-success,
+.pulse-monochrome .btn-info,
+.pulse-monochrome .btn-warning,
+.pulse-monochrome .btn-danger {
+  color: #fff;
+  background-color: var(--mono-600);
+  border-color: var(--mono-600);
+}
+
+.pulse-monochrome .btn-success:hover,
+.pulse-monochrome .btn-success:focus,
+.pulse-monochrome .btn-info:hover,
+.pulse-monochrome .btn-info:focus,
+.pulse-monochrome .btn-warning:hover,
+.pulse-monochrome .btn-warning:focus,
+.pulse-monochrome .btn-danger:hover,
+.pulse-monochrome .btn-danger:focus {
+  color: #fff;
+  background-color: var(--mono-800);
+  border-color: var(--mono-800);
+}
+
+.pulse-monochrome .btn-light {
+  color: var(--mono-900);
+  background-color: var(--mono-100);
+  border-color: var(--mono-200);
+}
+
+.pulse-monochrome .btn-light:hover,
+.pulse-monochrome .btn-light:focus {
+  color: var(--mono-black);
+  background-color: var(--mono-200);
+  border-color: var(--mono-300);
+}
+
+.pulse-monochrome .btn-dark {
+  color: #fff;
+  background-color: var(--mono-950);
+  border-color: var(--mono-950);
+}
+
+.pulse-monochrome .btn-dark:hover,
+.pulse-monochrome .btn-dark:focus {
+  color: #fff;
+  background-color: #000;
+  border-color: #000;
+}
+
+.pulse-monochrome .btn-outline-primary,
+.pulse-monochrome .btn-outline-secondary,
+.pulse-monochrome .btn-outline-success,
+.pulse-monochrome .btn-outline-info,
+.pulse-monochrome .btn-outline-warning,
+.pulse-monochrome .btn-outline-danger {
+  color: var(--mono-800);
+  border-color: var(--mono-500);
+}
+
+.pulse-monochrome .btn-outline-primary:hover,
+.pulse-monochrome .btn-outline-primary:focus,
+.pulse-monochrome .btn-outline-secondary:hover,
+.pulse-monochrome .btn-outline-secondary:focus,
+.pulse-monochrome .btn-outline-success:hover,
+.pulse-monochrome .btn-outline-success:focus,
+.pulse-monochrome .btn-outline-info:hover,
+.pulse-monochrome .btn-outline-info:focus,
+.pulse-monochrome .btn-outline-warning:hover,
+.pulse-monochrome .btn-outline-warning:focus,
+.pulse-monochrome .btn-outline-danger:hover,
+.pulse-monochrome .btn-outline-danger:focus {
+  color: #fff;
+  background-color: var(--mono-800);
+  border-color: var(--mono-800);
+}
+
+.pulse-monochrome .btn-outline-light {
+  color: var(--mono-700);
+  border-color: var(--mono-300);
+}
+
+.pulse-monochrome .btn-outline-light:hover {
+  color: var(--mono-950);
+  background-color: var(--mono-100);
+  border-color: var(--mono-300);
+}
+
+.pulse-monochrome .btn-outline-dark {
+  color: var(--mono-950);
+  border-color: var(--mono-800);
+}
+
+.pulse-monochrome .btn-outline-dark:hover {
+  color: #fff;
+  background-color: var(--mono-950);
+  border-color: var(--mono-950);
+}
+
+.pulse-monochrome .btn:disabled,
+.pulse-monochrome .btn.disabled {
+  opacity: .55;
+}
+
+/* ==========================================================================
+   4. Forms and inputs
+   ========================================================================== */
+
+.pulse-monochrome .form-control,
+.pulse-monochrome .form-select {
+  color: var(--mono-800);
+  background-color: #fff;
+  border-color: var(--mono-300);
+  border-radius: .5rem;
+}
+
+.pulse-monochrome .form-control:focus,
+.pulse-monochrome .form-select:focus {
+  color: var(--mono-950);
+  border-color: var(--mono-600);
+  box-shadow: 0 0 0 .22rem rgba(74, 74, 74, .14);
+}
+
+.pulse-monochrome .form-control::placeholder {
+  color: var(--mono-400);
+  opacity: 1;
+}
+
+.pulse-monochrome .form-check-input {
+  border-color: var(--mono-400);
+}
+
+.pulse-monochrome .form-check-input:checked {
+  background-color: var(--mono-800);
+  border-color: var(--mono-800);
+}
+
+.pulse-monochrome .form-check-input:focus {
+  border-color: var(--mono-600);
+  box-shadow: 0 0 0 .22rem rgba(74, 74, 74, .14);
+}
+
+.pulse-monochrome .form-range::-webkit-slider-thumb {
+  background-color: var(--mono-800);
+}
+
+.pulse-monochrome .form-range::-moz-range-thumb {
+  background-color: var(--mono-800);
+}
+
+.pulse-monochrome .input-group-text {
+  color: var(--mono-700);
+  background-color: var(--mono-100);
+  border-color: var(--mono-300);
+}
+
+.pulse-monochrome .form-control:disabled,
+.pulse-monochrome .form-select:disabled {
+  color: var(--mono-500);
+  background-color: var(--mono-100);
+}
+
+/* ==========================================================================
+   5. Navbar, navigation, tabs and pagination
+   ========================================================================== */
+
+.pulse-monochrome .navbar {
+  --bs-navbar-color: rgba(255, 255, 255, .72);
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-disabled-color: rgba(255, 255, 255, .35);
+  --bs-navbar-active-color: #fff;
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+  background-color: var(--mono-950);
+}
+
+.pulse-monochrome .navbar-light {
+  --bs-navbar-color: rgba(32, 32, 32, .68);
+  --bs-navbar-hover-color: #171717;
+  --bs-navbar-disabled-color: rgba(32, 32, 32, .3);
+  --bs-navbar-active-color: #171717;
+  --bs-navbar-brand-color: #202020;
+  --bs-navbar-brand-hover-color: #000;
+  background-color: var(--mono-50);
+}
+
+.pulse-monochrome .navbar-dark {
+  background-color: var(--mono-950);
+}
+
+.pulse-monochrome .navbar .navbar-toggler {
+  border-color: rgba(255, 255, 255, .25);
+}
+
+.pulse-monochrome .nav-pills .nav-link.active,
+.pulse-monochrome .nav-pills .show > .nav-link {
+  color: #fff;
+  background-color: var(--mono-800);
+}
+
+.pulse-monochrome .nav-tabs {
+  border-color: var(--mono-200);
+}
+
+.pulse-monochrome .nav-tabs .nav-link:hover,
+.pulse-monochrome .nav-tabs .nav-link:focus {
+  border-color: var(--mono-100) var(--mono-100) var(--mono-200);
+}
+
+.pulse-monochrome .nav-tabs .nav-link.active {
+  color: var(--mono-900);
+  background-color: #fff;
+  border-color: var(--mono-200) var(--mono-200) #fff;
+}
+
+.pulse-monochrome .pagination .page-link {
+  color: var(--mono-800);
+  background-color: #fff;
+  border-color: var(--mono-200);
+}
+
+.pulse-monochrome .pagination .page-link:hover {
+  color: var(--mono-black);
+  background-color: var(--mono-100);
+  border-color: var(--mono-200);
+}
+
+.pulse-monochrome .pagination .page-item.active .page-link {
+  color: #fff;
+  background-color: var(--mono-800);
+  border-color: var(--mono-800);
+}
+
+.pulse-monochrome .pagination .page-item.disabled .page-link {
+  color: var(--mono-400);
+  background-color: #fff;
+  border-color: var(--mono-200);
+}
+
+/* ==========================================================================
+   6. Cards, dropdowns, list groups and tables
+   ========================================================================== */
+
+.pulse-monochrome .card {
+  border-color: var(--mono-150);
+  border-radius: .75rem;
+  box-shadow: 0 .2rem .8rem rgba(0, 0, 0, .035);
+}
+
+.pulse-monochrome .card-header,
+.pulse-monochrome .card-footer {
+  background-color: var(--mono-50);
+  border-color: var(--mono-150);
+}
+
+.pulse-monochrome .dropdown-menu {
+  color: var(--mono-800);
+  background-color: #fff;
+  border-color: var(--mono-150);
+  border-radius: .6rem;
+  box-shadow: var(--bs-box-shadow);
+}
+
+.pulse-monochrome .dropdown-item {
+  color: var(--mono-800);
+}
+
+.pulse-monochrome .dropdown-item:hover,
+.pulse-monochrome .dropdown-item:focus {
+  color: var(--mono-black);
+  background-color: var(--mono-100);
+}
+
+.pulse-monochrome .dropdown-item.active,
+.pulse-monochrome .dropdown-item:active {
+  color: #fff;
+  background-color: var(--mono-800);
+}
+
+.pulse-monochrome .list-group {
+  --bs-list-group-color: #383838;
+  --bs-list-group-bg: #fff;
+  --bs-list-group-border-color: #e5e5e5;
+  --bs-list-group-hover-bg: #f7f7f7;
+  --bs-list-group-active-color: #fff;
+  --bs-list-group-active-bg: #383838;
+  --bs-list-group-active-border-color: #383838;
+  --bs-list-group-disabled-color: #999;
+  --bs-list-group-disabled-bg: #fff;
+  --bs-list-group-action-hover-color: #202020;
+  --bs-list-group-action-active-color: #202020;
+  --bs-list-group-action-active-bg: #eeeeee;
+}
+
+.pulse-monochrome .table {
+  color: var(--mono-800);
+  border-color: var(--mono-150);
+}
+
+.pulse-monochrome .table > :not(caption) > * > * {
+  border-bottom-color: var(--mono-150);
+}
+
+.pulse-monochrome .table-striped > tbody > tr:nth-of-type(odd) > * {
+  color: var(--mono-800);
+  background-color: rgba(0, 0, 0, .025);
+}
+
+.pulse-monochrome .table-hover > tbody > tr:hover > * {
+  color: var(--mono-950);
+  background-color: rgba(0, 0, 0, .045);
+}
+
+.pulse-monochrome .table-dark {
+  color: #fff;
+  background-color: var(--mono-900);
+  border-color: var(--mono-700);
+}
+
+.pulse-monochrome .table-dark > :not(caption) > * > * {
+  color: #fff;
+  background-color: var(--mono-900);
+  border-color: var(--mono-700);
+}
+
+/* ==========================================================================
+   7. Alerts, badges, contextual backgrounds and text
+   ========================================================================== */
+
+.pulse-monochrome .alert-primary,
+.pulse-monochrome .alert-secondary,
+.pulse-monochrome .alert-success,
+.pulse-monochrome .alert-info,
+.pulse-monochrome .alert-warning,
+.pulse-monochrome .alert-danger {
+  color: var(--mono-800);
+  background-color: var(--mono-50);
+  border-color: var(--mono-200);
+}
+
+.pulse-monochrome .alert-light {
+  color: var(--mono-800);
+  background-color: var(--mono-50);
+  border-color: var(--mono-100);
+}
+
+.pulse-monochrome .alert-dark {
+  color: #fff;
+  background-color: var(--mono-800);
+  border-color: var(--mono-800);
+}
+
+.pulse-monochrome .badge.bg-primary,
+.pulse-monochrome .badge.bg-secondary,
+.pulse-monochrome .badge.bg-success,
+.pulse-monochrome .badge.bg-info,
+.pulse-monochrome .badge.bg-warning,
+.pulse-monochrome .badge.bg-danger {
+  color: #fff !important;
+  background-color: var(--mono-600) !important;
+}
+
+.pulse-monochrome .bg-primary,
+.pulse-monochrome .bg-secondary,
+.pulse-monochrome .bg-success,
+.pulse-monochrome .bg-info,
+.pulse-monochrome .bg-warning,
+.pulse-monochrome .bg-danger {
+  color: #fff !important;
+  background-color: var(--mono-600) !important;
+}
+
+.pulse-monochrome .bg-light {
+  color: var(--mono-800) !important;
+  background-color: var(--mono-100) !important;
+}
+
+.pulse-monochrome .bg-dark {
+  color: #fff !important;
+  background-color: var(--mono-950) !important;
+}
+
+.pulse-monochrome .text-primary,
+.pulse-monochrome .text-secondary,
+.pulse-monochrome .text-success,
+.pulse-monochrome .text-info,
+.pulse-monochrome .text-warning,
+.pulse-monochrome .text-danger {
+  color: var(--mono-700) !important;
+}
+
+.pulse-monochrome .text-light {
+  color: var(--mono-100) !important;
+}
+
+.pulse-monochrome .text-dark {
+  color: var(--mono-950) !important;
+}
+
+.pulse-monochrome .border-primary,
+.pulse-monochrome .border-secondary,
+.pulse-monochrome .border-success,
+.pulse-monochrome .border-info,
+.pulse-monochrome .border-warning,
+.pulse-monochrome .border-danger {
+  border-color: var(--mono-500) !important;
+}
+
+.pulse-monochrome .progress {
+  background-color: var(--mono-100);
+  border-radius: 50rem;
+}
+
+.pulse-monochrome .progress-bar {
+  background-color: var(--mono-700);
+}
+
+.pulse-monochrome .spinner-border,
+.pulse-monochrome .spinner-grow {
+  color: var(--mono-700);
+}
+
+/* ==========================================================================
+   8. Modal, tooltip, popover and toast
+   ========================================================================== */
+
+.pulse-monochrome .modal-content,
+.pulse-monochrome .toast {
+  border-color: var(--mono-150);
+  border-radius: .75rem;
+  box-shadow: var(--bs-box-shadow);
+}
+
+.pulse-monochrome .modal-header,
+.pulse-monochrome .modal-footer,
+.pulse-monochrome .toast-header {
+  background-color: var(--mono-50);
+  border-color: var(--mono-150);
+}
+
+.pulse-monochrome .tooltip .tooltip-inner {
+  color: #fff;
+  background-color: var(--mono-950);
+}
+
+.pulse-monochrome .popover {
+  border-color: var(--mono-200);
+  border-radius: .6rem;
+  box-shadow: var(--bs-box-shadow);
+}
+
+.pulse-monochrome .popover-header {
+  color: var(--mono-900);
+  background-color: var(--mono-50);
+  border-bottom-color: var(--mono-200);
+}
+
+.pulse-monochrome .popover-body {
+  color: var(--mono-800);
+}
+
+.pulse-monochrome .toast {
+  color: var(--mono-800);
+  background-color: #fff;
+}
+
+.pulse-monochrome .toast-header {
+  color: var(--mono-800);
+}
+
+/* ==========================================================================
+   9. Accordion, carousel and close button
+   ========================================================================== */
+
+.pulse-monochrome .accordion {
+  --bs-accordion-color: #383838;
+  --bs-accordion-bg: #fff;
+  --bs-accordion-border-color: #e5e5e5;
+  --bs-accordion-button-color: #292929;
+  --bs-accordion-button-bg: #f7f7f7;
+  --bs-accordion-active-color: #171717;
+  --bs-accordion-active-bg: #eeeeee;
+}
+
+.pulse-monochrome .accordion-button:not(.collapsed) {
+  color: var(--mono-950);
+  background-color: var(--mono-100);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .08);
+}
+
+.pulse-monochrome .accordion-button:focus {
+  border-color: var(--mono-300);
+  box-shadow: 0 0 0 .2rem rgba(74, 74, 74, .12);
+}
+
+.pulse-monochrome .carousel-control-prev-icon,
+.pulse-monochrome .carousel-control-next-icon {
+  filter: grayscale(1);
+}
+
+.pulse-monochrome .carousel-indicators [data-bs-target] {
+  background-color: var(--mono-700);
+}
+
+.pulse-monochrome .btn-close {
+  filter: grayscale(1);
+}
+
+/* ==========================================================================
+   10. Utilities and optional theme surfaces
+   ========================================================================== */
+
+.pulse-monochrome .border {
+  border-color: var(--mono-200) !important;
+}
+
+.pulse-monochrome .shadow {
+  box-shadow: var(--bs-box-shadow) !important;
+}
+
+.pulse-monochrome .shadow-sm {
+  box-shadow: var(--bs-box-shadow-sm) !important;
+}
+
+.pulse-monochrome .shadow-lg {
+  box-shadow: var(--bs-box-shadow-lg) !important;
+}
+
+.pulse-monochrome .monochrome-surface-dark {
+  color: #fff;
+  background-color: var(--mono-950);
+}
+
+.pulse-monochrome .monochrome-surface-light {
+  color: var(--mono-800);
+  background-color: var(--mono-50);
+  border: 1px solid var(--mono-150);
+}
+
+.pulse-monochrome :disabled,
+.pulse-monochrome .disabled {
+  cursor: not-allowed;
 }

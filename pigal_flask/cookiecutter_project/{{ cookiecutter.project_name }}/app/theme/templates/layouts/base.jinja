@@ -7,8 +7,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title> {% block title %} {{ config.PIGAL_PROJECT_NAME }} {% endblock %} </title>
+    <title> {% block title %} Pigal-Flask {% endblock %} </title>
 
+    <!-- Favicons -->
+    <link href="{{ url_for('static', filename='img/pigal.png') }}" rel="icon">
+    <link href="{{ url_for('static', filename='img/pigal.png') }}" rel="apple-touch-icon">
+
+  
     <!-- Bootstrap 5 -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='vendor/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
@@ -21,7 +26,7 @@
 
 </head>
 
-<body>
+<body class="pulse-monochrome">
     {% block body %}{% endblock %}
 
     <!-- Bootstrap JavaScript -->
