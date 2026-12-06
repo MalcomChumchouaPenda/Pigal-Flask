@@ -1,47 +1,29 @@
 
 {% raw %}
 
-{% macro render_navbar(current_user, active_id=None) %}
-
-    <ul class="navbar-nav ms-auto">
-
-        {% for item in menus['navbar'].children %}
-            {{ render_link(item) }}
-        {% endfor %}
-
-        {% if current_user.is_authenticated %}
-            <li class="nav-item">
-                <a class="nav-link"
-                    href="{{ url_for('auth.logout') }}">
-                    Déconnexion
-                </a>
-            </li>
-        {% else %}
-            <li class="nav-item">
-                <a class="nav-link"
-                    href="{{ url_for('auth.login') }}">
-                    Connexion
-                </a>
-            </li>
-        {% endif %}
-
-    </ul>
-        
-
-{% endmacro %}
-
 {% macro render_menu(menu, active_id=None) %}
+    {% for item in menu.children %}
+        {% if item.children %}  
+            {{ render_submenu(item, active_id) }}
+        {% else %}
+            {{ render_link(item, active_id) }}
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
 
+{% macro render_submenu(menu, active_id=None) %}
     <li class="nav-item">
-        {{ link.label }}
-    </li>        
-
+        {{ menu.label }}
+    </li>    
+    <ul class="navbar-nav">
+        {{ render_menu(menu, active_id) }} 
+    </ul>
 {% endmacro %}
 
 
-{% macro render_link(link) %}
+{% macro render_link(link, active_id=None) %}
     <li class="nav-item">
-        <a class="nav-link"
+        <a class="nav-link {{ 'active' if link.id == active_id else '' }}"
             href="{{ link.url | default('#') }}">
             {{ link.label }}
         </a>

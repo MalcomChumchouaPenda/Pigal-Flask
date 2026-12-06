@@ -1,6 +1,9 @@
 
 {% raw %}
 
+{% from "components/menus.jinja" import render_menu %}
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -64,10 +67,9 @@
 
                     <nav class="nav flex-column">
 
-                        <a class="nav-link active"
-                        href="{{ url_for('home.dashboard') }}">
-                            Dashboard
-                        </a>
+                        {{ render_menu(menus['dashboard_primary_nav'], active_id) }}
+                        {{ render_menu(menus['dashboard_secondary_nav'], active_id) }}
+                        {{ render_menu(menus['dashboard_utility_nav'], active_id) }}
 
                     </nav>
 

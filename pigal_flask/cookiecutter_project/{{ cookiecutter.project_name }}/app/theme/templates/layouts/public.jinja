@@ -1,7 +1,7 @@
 
 {% raw %}
 
-{% from "components/menus.jinja" import render_navbar %}
+{% from "components/menus.jinja" import render_menu %}
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -17,12 +17,10 @@
 
   
     <!-- Bootstrap 5 -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='vendor/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
 
     <!-- Theme styles -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     {% block styles %}{% endblock %}    
 
@@ -47,8 +45,29 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="collapse navbar-collapse" id="mainNavbar">
-                    {{ render_navbar(current_user) }}
+                <div class="collapse navbar-collapse" id="mainNavbar">                                
+                    <ul class="navbar-nav ms-auto">
+
+                        {{ render_menu(menus['public_primary_nav'], active_id) }}
+                        {{ render_menu(menus['public_secondary_nav'], active_id) }}
+                        {{ render_menu(menus['public_utility_nav'], active_id) }}
+
+                        {% if current_user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                    href="{{ url_for('auth.logout') }}">
+                                    Déconnexion
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                    href="{{ url_for('auth.login') }}">
+                                    Connexion
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
                 </div>
             </div>
         </nav>

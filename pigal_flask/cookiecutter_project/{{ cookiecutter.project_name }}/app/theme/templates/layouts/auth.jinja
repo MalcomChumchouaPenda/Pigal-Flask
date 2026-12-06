@@ -1,7 +1,7 @@
 
 {% raw %}
 
-{% from "components/menus.jinja" import render_navbar %}
+{% from "components/menus.jinja" import render_menu %}
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -48,7 +48,10 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
-                    {{ render_navbar(current_user) }}
+                    <ul class="navbar-nav ms-auto">
+                        {{ render_menu(menus['auth_primary_nav']) }}
+                        {{ render_menu(menus['auth_utility_nav']) }}
+                    </ul>
                 </div>
             </div>
         </nav>
