@@ -47,7 +47,9 @@ def test_init_app_requires_app_dir(project_manager, app_without_config, project_
 
 
 def test_init_app_requires_modules_dir(
-    project_manager, app_without_config, project_empty
+    project_manager,
+    app_without_config,
+    project_empty,
 ):
     # Given
     app = app_without_config
@@ -174,7 +176,9 @@ PAGES_CODE = """
 
 
 def test_init_app_registers_pages_blueprint(
-    app_with_config, project_minimal, project_manager
+    app_with_config,
+    project_minimal,
+    project_manager,
 ):
     # Given
     app = app_with_config
@@ -191,7 +195,9 @@ def test_init_app_registers_pages_blueprint(
 
 
 def test_init_app_configures_pages_blueprint(
-    app_with_config, project_minimal, project_manager
+    app_with_config,
+    project_minimal,
+    project_manager,
 ):
     # Given
     app = app_with_config
@@ -208,7 +214,9 @@ def test_init_app_configures_pages_blueprint(
 
 
 def test_init_app_registers_home_bp_with_no_prefix(
-    app_with_config, project_minimal, project_manager
+    app_with_config,
+    project_minimal,
+    project_manager,
 ):
     # Given
     app = app_with_config
@@ -225,7 +233,9 @@ def test_init_app_registers_home_bp_with_no_prefix(
 
 
 def test_init_app_ignores_private_module_pages(
-    app_with_config, project_minimal, project_manager
+    app_with_config,
+    project_minimal,
+    project_manager,
 ):
     # Given
     app = app_with_config
@@ -247,7 +257,9 @@ RESOURCES_CODE = """
 
 
 def test_init_app_registers_resources_namespace(
-    app_with_config, project_minimal, project_manager
+    app_with_config,
+    project_minimal,
+    project_manager,
 ):
     # Given
     app = app_with_config
@@ -265,7 +277,9 @@ def test_init_app_registers_resources_namespace(
 
 
 def test_init_app_ignores_private_module_resources(
-    app_with_config, project_minimal, project_manager
+    app_with_config,
+    project_minimal,
+    project_manager,
 ):
     # Given
     app = app_with_config
@@ -281,7 +295,9 @@ def test_init_app_ignores_private_module_resources(
 
 
 def test_init_app_prefix_namespace_model(
-    app_with_config, project_minimal, project_manager
+    app_with_config,
+    project_minimal,
+    project_manager,
 ):
     # Given
     app = app_with_config

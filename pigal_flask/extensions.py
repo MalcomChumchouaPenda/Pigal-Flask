@@ -232,3 +232,74 @@ class ProjectRBAC:
             return wrapper
 
         return decorator
+
+
+class ProjectNavigation:
+
+    def __init__(self):
+        super().__init__()
+        self._entries = []
+        self._menus = {}
+
+    def add_menu(self, id, label=None, to=None):
+        self._entries.append(dict(id=id, label=label, parent=to))
+
+    def add_link(self, id, label=None, to=None, endpoint=None, url=None):
+        self._entries.append(dict(id=id, label=label, parent=to, endpoint=endpoint, url=url))
+
+    def init_app(self, app):
+        self._find_navigations(app)
+        self._build_menus()
+        app.jinja_env.globals.update(menus=self._menus)
+
+    def _build_menus(self):
+        self.__create_all_menus()
+        self.__build_menu_tree()
+
+    def __create_all_menus(self):
+        menus = self._menus
+        for entry in self._entries:
+            if 'url' in entry or 'endpoint' in entry:
+                continue
+            menus[entry['id']] = {
+                'id':entry['id'],
+                'label':entry['label'],
+                'children':[]
+            }
+
+    def __build_menu_tree(self):
+        menus = self._menus
+        for entry in self._entries:
+            child_id = entry['id']
+            parent_id = entry.pop('parent')
+            if parent_id is not None:
+                if 'url' in entry or 'endpoint' in entry:
+                    child = entry.copy()
+                else:
+                    child = menus[child_id]
+                parent = menus[parent_id]
+                parent['children'].append(child)
+
+
+    @classmethod
+    def _find_navigations(cls, app):
+        app.logger.debug("looking for navigations...")
+        project_dir = os.path.dirname(app.instance_path)
+        while "app" in project_dir:
+            project_dir = os.path.dirname(project_dir)
+            
+        modules_dir = os.path.join(project_dir, "modules")
+        if os.path.isdir(modules_dir):
+            for module_name in os.listdir(modules_dir):
+                if module_name.startswith("_"):
+                    continue
+                cls.__import_navigation(modules_dir, module_name)
+                
+    @classmethod
+    def __import_navigation(cls, modules_dir, module_name):
+        module_dir = os.path.join(modules_dir, module_name)
+        for file_name in ('navigation', 'pages'):
+            file_path = os.path.join(module_dir, f'{file_name}.py')
+            if os.path.isfile(file_path):
+                root = f"modules.{module_name}.{file_name}"
+                importlib.import_module(root)
