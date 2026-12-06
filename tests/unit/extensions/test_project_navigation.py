@@ -21,9 +21,9 @@ def test_has_private_menus_dict(nav):
     assert nav._menus == {}
 
 
-def test_has_private_module_registry(nav):
+def test_has_private_registry(nav):
     # Then
-    assert nav._module_registry is None
+    assert nav._registry is None
 
 
 def test_add_menu_as_root_menu(nav):
@@ -76,6 +76,34 @@ def test_add_link_to_menu_with_url(nav):
     assert nav._entries[0]["label"] == "All users"
     assert nav._entries[0]["parent"] == "sidebar"
     assert nav._entries[0]["url"] == "/users/all"
+
+
+@pytest.mark.parametrize(
+    "uid",
+    [
+        "public_primary_nav",
+        "public_secondary_nav",
+        "public_utility_nav",
+        "public_account_nav",
+        "public_legal_nav",
+        "public_social_nav",
+        "auth_primary_nav",
+        "auth_utility_nav",
+        "dashboard_primary_nav",
+        "dashboard_secondary_nav",
+        "dashboard_utility_nav",
+        "dashboard_account_nav",
+    ],
+)
+def test_build_navigation_add_default_root_entries(nav, uid):
+    # Given
+    nav.add_menu = MagicMock()
+
+    # When
+    nav._build_navigation()
+
+    # Then
+    nav.add_menu.assert_any_call(uid)
 
 
 def test_build_menus_with_empty_entries(nav):
@@ -161,7 +189,7 @@ def app():
 
 
 @pytest.fixture
-def module_registry_cls(monkeypatch):
+def registry_cls(monkeypatch):
     # Given
     registry = MagicMock()
     registry_cls = MagicMock(return_value=registry)
@@ -169,28 +197,28 @@ def module_registry_cls(monkeypatch):
     return registry_cls
 
 
-def test_inspect_project_creates_module_registry(app, module_registry_cls, nav):
+def test_inspect_project_creates_registry(app, registry_cls, nav):
     # When
     nav._inspect_project(app)
 
     # Then
-    module_registry_cls.assert_called_once()
+    registry_cls.assert_called_once()
 
 
-def test_inspect_project_registers_module_registry(app, module_registry_cls, nav):
+def test_inspect_project_registers_registry(app, registry_cls, nav):
     # Given
-    registry = module_registry_cls.return_value
+    registry = registry_cls.return_value
 
     # When
     nav._inspect_project(app)
 
     # Then
-    assert nav._module_registry is registry
+    assert nav._registry is registry
 
 
-def test_inspect_project_uses_module_registry(app, module_registry_cls, nav):
+def test_inspect_project_uses_registry(app, registry_cls, nav):
     # Given
-    registry = module_registry_cls.return_value
+    registry = registry_cls.return_value
 
     # When
     nav._inspect_project(app)
@@ -203,6 +231,7 @@ def test_inspect_project_uses_module_registry(app, module_registry_cls, nav):
 def nav_before_init(nav):
     # Given
     nav._inspect_project = MagicMock()
+    nav._build_navigation = MagicMock()
     nav._build_menus = MagicMock()
     nav._menus = MagicMock()
     return nav
@@ -217,6 +246,17 @@ def test_init_app_inspects_project(app, nav_before_init):
 
     # Then
     nav._inspect_project.assert_called_once_with(app)
+
+
+def test_init_app_builds_navigation(app, nav_before_init):
+    # Given
+    nav = nav_before_init
+
+    # When
+    nav.init_app(app)
+
+    # Then
+    nav._build_navigation.assert_called_once()
 
 
 def test_init_app_builds_menus(app, nav_before_init):
