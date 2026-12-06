@@ -1,0 +1,51 @@
+
+{% raw %}
+
+{% macro render_navbar(current_user, active_id=None) %}
+
+    <ul class="navbar-nav ms-auto">
+
+        {% for item in menus['navbar'].children %}
+            {{ render_link(item) }}
+        {% endfor %}
+
+        {% if current_user.is_authenticated %}
+            <li class="nav-item">
+                <a class="nav-link"
+                    href="{{ url_for('auth.logout') }}">
+                    Déconnexion
+                </a>
+            </li>
+        {% else %}
+            <li class="nav-item">
+                <a class="nav-link"
+                    href="{{ url_for('auth.login') }}">
+                    Connexion
+                </a>
+            </li>
+        {% endif %}
+
+    </ul>
+        
+
+{% endmacro %}
+
+{% macro render_menu(menu, active_id=None) %}
+
+    <li class="nav-item">
+        {{ link.label }}
+    </li>        
+
+{% endmacro %}
+
+
+{% macro render_link(link) %}
+    <li class="nav-item">
+        <a class="nav-link"
+            href="{{ link.url | default('#') }}">
+            {{ link.label }}
+        </a>
+    </li>
+{% endmacro %}
+
+{% endraw %}

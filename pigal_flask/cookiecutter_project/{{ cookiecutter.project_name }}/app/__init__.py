@@ -1,6 +1,6 @@
 from flask import Flask
 from modules.auth.services import *
-from .extensions import project_manager, login_manager, rbac
+from .extensions import project_manager, login_manager, rbac, nav
 from .config import Config
 
 
@@ -17,3 +17,4 @@ app.config.from_object(Config)
 login_manager.init_app(app)
 project_manager.init_app(app)
 rbac.init_app(app)
+nav.init_app(app)

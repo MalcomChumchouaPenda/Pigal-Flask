@@ -2,6 +2,7 @@
 {% raw %}
 
 {% extends "layouts/base.jinja" %}
+{% from "components/menus.jinja" import render_navbar %}
 
 {% block body %}
 <div class="min-vh-100 d-flex flex-column justify-content-between">
@@ -22,40 +23,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="mainNavbar">
-
-                <ul class="navbar-nav ms-auto">
-
-                    <li class="nav-item">
-                        <a class="nav-link"
-                        href="{{ url_for('home.index') }}">
-                            Accueil
-                        </a>
-                    </li>
-
-                    {% if current_user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link"
-                            href="{{ url_for('home.dashboard') }}">
-                                Dashboard
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                            href="{{ url_for('auth.logout') }}">
-                                Déconnexion
-                            </a>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link"
-                            href="{{ url_for('auth.login') }}">
-                                Connexion
-                            </a>
-                        </li>
-                    {% endif %}
-
-                </ul>
+                {{ render_navbar(current_user) }}
             </div>
         </div>
     </nav>
