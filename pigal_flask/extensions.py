@@ -262,19 +262,18 @@ class ProjectNavigation:
         self._registry.inspect_app(app)
 
     def _build_navigation(self):
-        self.add_menu('public_primary_nav')
-        self.add_menu('public_secondary_nav')
-        self.add_menu('public_utility_nav')
-        self.add_menu('public_account_nav')
-        self.add_menu('public_legal_nav')
-        self.add_menu('public_social_nav')
-        self.add_menu('auth_primary_nav')
-        self.add_menu('auth_utility_nav')
-        self.add_menu('dashboard_primary_nav')
-        self.add_menu('dashboard_secondary_nav')
-        self.add_menu('dashboard_utility_nav')
-        self.add_menu('dashboard_account_nav')
-
+        self.add_menu("public_primary_nav")
+        self.add_menu("public_secondary_nav")
+        self.add_menu("public_utility_nav")
+        self.add_menu("public_account_nav")
+        self.add_menu("public_legal_nav")
+        self.add_menu("public_social_nav")
+        self.add_menu("auth_primary_nav")
+        self.add_menu("auth_utility_nav")
+        self.add_menu("dashboard_primary_nav")
+        self.add_menu("dashboard_secondary_nav")
+        self.add_menu("dashboard_utility_nav")
+        self.add_menu("dashboard_account_nav")
 
     def _build_menus(self):
         self.__create_all_menus()
