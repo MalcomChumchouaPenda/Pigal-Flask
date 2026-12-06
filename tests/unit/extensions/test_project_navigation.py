@@ -21,6 +21,11 @@ def test_has_private_menus_dict(nav):
     assert nav._menus == {}
 
 
+def test_has_private_module_registry(nav):
+    # Then
+    assert nav._module_registry is None
+
+
 def test_add_menu_as_root_menu(nav):
     # When
     nav.add_menu("sidebar", label="Demo")
@@ -148,74 +153,70 @@ def test_build_menus_with_link_entries(nav):
 
 
 @pytest.fixture
-def project_dir(tmp_path_factory, monkeypatch):
-    # Given
-    project_dir = tmp_path_factory.mktemp("fake")
-    (project_dir / "app").mkdir()
-    (project_dir / "modules").mkdir()
-    monkeypatch.syspath_prepend(str(project_dir))
-    yield project_dir
-    for name in list(sys.modules):
-        if name.startswith("modules"):
-            sys.modules.pop(name)
-
-
-@pytest.fixture
-def app(project_dir):
+def app():
     # Given
     app = MagicMock()
     app.jinja_env.globals = {}
-    app.instance_path = str(project_dir / "app/__init__.py")
     return app
+
+
+@pytest.fixture
+def module_registry_cls(monkeypatch):
+    # Given
+    registry = MagicMock()
+    registry_cls = MagicMock(return_value=registry)
+    monkeypatch.setattr("pigal_flask.extensions.ModuleRegistry", registry_cls)
+    return registry_cls
+
+
+def test_inspect_project_creates_module_registry(app, module_registry_cls, nav):
+    # When
+    nav._inspect_project(app)
+
+    # Then
+    module_registry_cls.assert_called_once()
+
+
+def test_inspect_project_registers_module_registry(app, module_registry_cls, nav):
+    # Given
+    registry = module_registry_cls.return_value
+
+    # When
+    nav._inspect_project(app)
+
+    # Then
+    assert nav._module_registry is registry
+
+
+def test_inspect_project_uses_module_registry(app, module_registry_cls, nav):
+    # Given
+    registry = module_registry_cls.return_value
+
+    # When
+    nav._inspect_project(app)
+
+    # Then
+    registry.inspect_app.assert_called_once_with(app)
 
 
 @pytest.fixture
 def nav_before_init(nav):
     # Given
+    nav._inspect_project = MagicMock()
     nav._build_menus = MagicMock()
     nav._menus = MagicMock()
     return nav
 
 
-def test_init_app_import_modules_pages(app, project_dir, nav_before_init):
+def test_init_app_inspects_project(app, nav_before_init):
     # Given
     nav = nav_before_init
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/pages.py").touch()
 
     # When
     nav.init_app(app)
 
     # Then
-    assert "modules.demo.pages" in sys.modules
-
-
-def test_init_app_import_modules_navigation(app, project_dir, nav_before_init):
-    # Given
-    nav = nav_before_init
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/navigation.py").touch()
-
-    # When
-    nav.init_app(app)
-
-    # Then
-    assert "modules.demo.navigation" in sys.modules
-
-
-def test_init_app_ignores_private_module_pages(app, project_dir, nav_before_init):
-    # Given
-    nav = nav_before_init
-    (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/pages.py").touch()
-    (project_dir / "modules/_demo/navigation.py").touch()
-
-    # When
-    nav.init_app(app)
-
-    # Then
-    assert "modules._demo.pages" not in sys.modules
-    assert "modules._demo.navigation" not in sys.modules
+    nav._inspect_project.assert_called_once_with(app)
 
 
 def test_init_app_builds_menus(app, nav_before_init):
