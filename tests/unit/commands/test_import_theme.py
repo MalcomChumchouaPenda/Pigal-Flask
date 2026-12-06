@@ -21,7 +21,7 @@ def theme_dir(project_dir):
     theme_dir = project_dir / "app/theme"
     templates_dir = theme_dir / "templates"
     (theme_dir / "static/style.css").write_text("body {}")
-    (templates_dir / "layouts/base.jinja").write_text("<html>old</html>")
+    (templates_dir / "layouts/auth.jinja").write_text("<html>old</html>")
     (templates_dir / "macros.jinja").write_text("{% macro test1() %}{% endmacro %}")
     return theme_dir
 
@@ -32,7 +32,7 @@ def new_theme_zip(tmp_path):
     zip_path = tmp_path / "new_theme.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
         archive.writestr("static/style2.css", "body {}")
-        archive.writestr("templates/layouts/base.jinja", "<html>new</html>")
+        archive.writestr("templates/layouts/auth.jinja", "<html>new</html>")
         archive.writestr("templates/macros.jinja", "{% macro test2() %}{% endmacro %}")
     return zip_path
 
@@ -49,10 +49,10 @@ def test_replace_theme_static(theme_dir, new_theme_zip):
     assert not os.path.isfile(theme_dir / "static/style.css")
 
 
-def test_replace_theme_base_layout(theme_dir, new_theme_zip):
+def test_replace_theme_auth_layout(theme_dir, new_theme_zip):
     # Given
     runner = CliRunner()
-    file_name = theme_dir / "templates/layouts/base.jinja"
+    file_name = theme_dir / "templates/layouts/auth.jinja"
 
     # When
     runner.invoke(import_theme, [str(new_theme_zip)])

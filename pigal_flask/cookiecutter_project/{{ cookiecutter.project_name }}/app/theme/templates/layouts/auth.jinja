@@ -1,0 +1,80 @@
+
+{% raw %}
+
+{% from "components/menus.jinja" import render_navbar %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title> {% block title %} Pigal-Flask {% endblock %} </title>
+
+    <!-- Favicons -->
+    <link href="{{ url_for('static', filename='img/pigal.png') }}" rel="icon">
+    <link href="{{ url_for('static', filename='img/pigal.png') }}" rel="apple-touch-icon">
+
+  
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='vendor/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
+
+    <!-- Theme styles -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block styles %}{% endblock %}    
+
+</head>
+
+<body class="pulse-monochrome">
+
+    <div class="min-vh-100 d-flex flex-column justify-content-between">
+
+        <nav class="navbar navbar-expand-lg navbar-light border-bottom">
+            <div class="container">
+
+                <a class="navbar-brand fw-bold" 
+                    href="{{ url_for('home.index') }}">
+                    {{ config.PIGAL_PROJECT_NAME }}
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    {{ render_navbar(current_user) }}
+                </div>
+            </div>
+        </nav>
+
+        <main class="container py-3">
+
+            {% include "partials/flashes.jinja" ignore missing %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+        <footer class="border-top bg-white py-4 mt-auto">
+            <div class="container text-center text-muted">
+                <small>Powered by Pigal-Flask</small>
+            </div>
+        </footer>
+        
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="{{ url_for('static', filename='vendor/bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>
+
+{% endraw %}

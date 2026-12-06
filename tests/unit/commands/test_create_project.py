@@ -44,8 +44,8 @@ def test_create_app_theme(project_dir):
 def test_create_app_theme_layouts(project_dir):
     # Then
     template_dir = project_dir / "app/theme/templates"
-    assert os.path.isfile(str(template_dir / "layouts/base.jinja"))
-    assert os.path.isfile(str(template_dir / "layouts/landing.jinja"))
+    assert os.path.isfile(str(template_dir / "layouts/auth.jinja"))
+    assert os.path.isfile(str(template_dir / "layouts/public.jinja"))
     assert os.path.isfile(str(template_dir / "layouts/dashboard.jinja"))
 
 
