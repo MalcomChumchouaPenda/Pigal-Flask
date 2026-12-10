@@ -88,3 +88,35 @@ def test_fails_outside_project_dir(tmp_path, new_theme_zip, monkeypatch):
     # Then
     assert result.exit_code != 0
     assert "import-theme must be executed from a project dir" in result.output
+
+
+def test_fails_if_theme_zip_has_no_static(project_dir):
+    # Given
+    runner = CliRunner()
+    zip_path = project_dir / "bad_theme.zip"
+    with zipfile.ZipFile(zip_path, "w") as archive:
+        archive.writestr("templates/layouts/auth.jinja", "<html>new</html>")
+        archive.writestr("templates/macros.jinja", "{% macro test2() %}{% endmacro %}")
+
+    # When
+    result = runner.invoke(import_theme, [str(zip_path)])
+
+    # Then
+    assert result.exit_code != 0
+    assert "bad_theme.zip has no static folder" in result.output
+
+
+def test_fails_if_theme_zip_has_no_layouts(project_dir):
+    # Given
+    runner = CliRunner()
+    zip_path = project_dir / "bad_theme.zip"
+    with zipfile.ZipFile(zip_path, "w") as archive:
+        archive.writestr("static/style.css", "body {}")
+        archive.writestr("templates/macros.jinja", "{% macro test2() %}{% endmacro %}")
+
+    # When
+    result = runner.invoke(import_theme, [str(zip_path)])
+
+    # Then
+    assert result.exit_code != 0
+    assert "bad_theme.zip has no templates/layouts folder" in result.output

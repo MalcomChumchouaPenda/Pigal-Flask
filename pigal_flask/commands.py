@@ -44,8 +44,21 @@ def import_theme(path):
     if not os.path.isdir(theme_dir):
         msg = "import-theme must be executed from a project dir"
         raise InvalidCommandContext(msg)
-    for name in ("static", "templates"):
-        to_clean = os.path.join(theme_dir, name)
-        shutil.rmtree(to_clean, ignore_errors=True)
+
     with zpf.ZipFile(path, "r") as archive:
+        for prefix in ("static", "templates/layouts"):
+            if not zip_contains(archive, prefix):
+                filename = os.path.basename(path)
+                msg = f"{filename} has no {prefix} folder"
+                raise InvalidThemeFile(msg)
+
+        for name in ("static", "templates"):
+            to_clean = os.path.join(theme_dir, name)
+            shutil.rmtree(to_clean, ignore_errors=True)
         archive.extractall(theme_dir)
+
+
+def zip_contains(archive, prefix):
+    for name in archive.namelist():
+        if name.startswith(prefix):
+            return True
