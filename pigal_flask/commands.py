@@ -30,8 +30,8 @@ def create_module(name):
         msg = "create-module must be executed from project dir"
         raise InvalidCommandContext(msg)
 
-    extra = {"module_name": name}
     template = os.path.join(template_dir, "cookiecutter_module")
+    extra = {"module_name": name, "project_name": os.path.basename(cur_dir)}
     cookiecutter(template, no_input=True, extra_context=extra, output_dir=modules_dir)
 
 
