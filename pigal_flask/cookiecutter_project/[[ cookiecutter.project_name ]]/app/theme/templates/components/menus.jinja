@@ -1,6 +1,4 @@
 
-{% raw %}
-
 {% macro render_menu(menu, active_id=None) %}
     {% for item in menu.children %}
         {% if item.children %}  
@@ -23,18 +21,10 @@
 
 {% macro render_link(link, active_id=None) %}
     <li class="nav-item">
-        {% if link.endpoint %}
-            <a class="nav-link {{ 'active' if link.id == active_id else '' }}"
-                href="{{ url_for(link.endpoint) }}">
-                {{ link.label }}
-            </a>
-        {% else %}
-            <a class="nav-link {{ 'active' if link.id == active_id else '' }}"
-                href="{{ link.url | default('#') }}">
-                {{ link.label }}
-            </a>
-        {% endif %}
+        <a class="nav-link {{ 'active' if link.id == active_id else '' }}"      
+            href="{{ url_for(link.endpoint) if link.endpoint else link.url | default('#') }}">
+            {{ link.label }}
+        </a>
     </li>
 {% endmacro %}
 
-{% endraw %}
