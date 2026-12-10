@@ -10,46 +10,37 @@ from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
 from . import utils
-from .utils import ModuleRegistry
+from .utils import ModuleRegistry, ProjectChecker
 
 
 class ProjectManager:
 
     def __init__(self, app=None):
         super().__init__()
+        self._checker = None
+        self._registry = None
         self._project_dir = None
         if app is not None:
             self.init_app(app)
 
     def init_app(self, app):
-        """Initializes the Flask app"""
-        self._find_project_dir(app)
-        self._check_project_structure()
-        self._check_project_config(app)
-        self._setup_rest_api(app)
-        self._register_modules(app)
+        self._check_project(app)
+        self._inspect_project(app)
+        self._prepare_rest_api(app)
+        self._register_resources(app)
+        self._register_pages(app)
 
-    def _find_project_dir(self, app):
-        project_dir = os.path.dirname(app.instance_path)
-        while "app" in project_dir:
-            project_dir = os.path.dirname(project_dir)
-        self._project_dir = project_dir
+    def _check_project(self, app):
+        app.logger.debug("checking project...")
+        self._checker = ProjectChecker()
+        self._checker.check_project(app)
 
-    def _check_project_structure(self):
-        project_dir = self._project_dir
-        for required_name in ("app", "modules"):
-            required_dir = os.path.join(project_dir, required_name)
-            if not os.path.isdir(required_dir):
-                msg = f"'{required_name}' directory is required but not found"
-                raise exc.InvalidProjectStructure(msg)
+    def _inspect_project(self, app):
+        app.logger.debug("looking for modules...")
+        self._registry = ModuleRegistry()
+        self._registry.inspect_app(app)
 
-    def _check_project_config(self, app):
-        for name in ("PIGAL_PROJECT_NAME", "PIGAL_PROJECT_VERSION"):
-            if name not in app.config:
-                msg = f"Configuration parameter '{name}' is missing"
-                raise exc.InvalidProjectConfig(msg)
-
-    def _setup_rest_api(self, app):
+    def _prepare_rest_api(self, app):
         config = app.config
         title = config["PIGAL_PROJECT_NAME"] + " API"
         version = config["PIGAL_PROJECT_VERSION"]
@@ -59,49 +50,25 @@ class ProjectManager:
         self.api_bp = api_bp
         self.api = api
 
-    def _register_modules(self, app):
-        app.logger.debug("looking for modules...")
-        modules_dir = os.path.join(self._project_dir, "modules")
-        if os.path.isdir(modules_dir):
-            for name in os.listdir(modules_dir):
-                if name.startswith("_"):
-                    continue
-                # module_dir = os.path.join(modules_dir, name)
-                self._register_api(app, name)
-                self._register_ui(app, name)
+    def _register_pages(self, app):
+        for name, module in self._registry.pages.items():
+            for attr in vars(module).values():
+                if isinstance(attr, Blueprint):
+                    attr.template_folder = "./templates"
+                    url_prefix = "/" if name == "home" else f"/{name}"
+                    app.register_blueprint(attr, url_prefix=url_prefix)
+                    app.logger.info(f"Register ui pages: {name} => {url_prefix}")
 
-    def _register_ui(self, app, name):
-        try:
-            root = f"modules.{name}.pages"
-            module = importlib.import_module(root)
-        except (ModuleNotFoundError, AttributeError) as e:
-            app.logger.warning(e)
-            return
+    def _register_resources(self, app):
+        api = self.api
+        for name, module in self._registry.resources.items():
+            for attr in vars(module).values():
+                if isinstance(attr, Namespace):
+                    ns = self.__prefix_api_model(attr)
+                    api.add_namespace(ns, path=f"/{name}")
+                    app.logger.info(f"Register api namespace: {name} => /{name}")
 
-        for attr in vars(module).values():
-            if isinstance(attr, Blueprint):
-                attr.template_folder = "./templates"
-                url_prefix = "/" if name == "home" else f"/{name}"
-                app.register_blueprint(attr, url_prefix=url_prefix)
-                app.logger.info(f"Register ui: {root} => {url_prefix}")
-                return True
-
-    def _register_api(self, app, name):
-        try:
-            root = f"modules.{name}.resources"
-            module = importlib.import_module(root)
-        except (ModuleNotFoundError, AttributeError) as e:
-            app.logger.warning(e)
-            return False
-
-        for attr in vars(module).values():
-            if isinstance(attr, Namespace):
-                ns = self._prefix_api_model(attr)
-                self.api.add_namespace(ns, path=f"/{name}")
-                app.logger.info(f"Register api: {root} => /{name}")
-                return True
-
-    def _prefix_api_model(self, namespace):
+    def __prefix_api_model(self, namespace):
         original = namespace.model
 
         def model(name, *args, **kwargs):
@@ -247,9 +214,8 @@ class ProjectNavigation:
         self._entries.append(dict(id=id, label=label, parent=to))
 
     def add_link(self, id, label=None, to=None, endpoint=None, url=None):
-        self._entries.append(
-            dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
-        )
+        link = dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
+        self._entries.append(link)
 
     def init_app(self, app):
         self._inspect_project(app)

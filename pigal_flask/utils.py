@@ -1,6 +1,7 @@
 import os
 import importlib
 from sqlalchemy.orm import declared_attr
+from .exceptions import InvalidProjectConfig, InvalidProjectStructure
 
 
 def __find_key(cls):
@@ -70,3 +71,30 @@ class ModuleRegistry:
             root = f"modules.{module_name}.resources"
             module = importlib.import_module(root)
             self.resources[module_name] = module
+
+
+class ProjectChecker:
+
+    def check_project(self, app):
+        project_dir = self._find_project_dir(app)
+        self._check_dir(project_dir)
+        self._check_config(app.config)
+
+    def _find_project_dir(self, app):
+        project_dir = os.path.dirname(app.instance_path)
+        while "app" in project_dir:
+            project_dir = os.path.dirname(project_dir)
+        return project_dir
+
+    def _check_dir(self, project_dir):
+        for required_name in ("app", "modules"):
+            required_dir = os.path.join(project_dir, required_name)
+            if not os.path.isdir(required_dir):
+                msg = f"'{required_name}' directory is required but not found"
+                raise InvalidProjectStructure(msg)
+
+    def _check_config(self, config):
+        for name in ("PIGAL_PROJECT_NAME", "PIGAL_PROJECT_VERSION"):
+            if name not in config:
+                msg = f"Configuration parameter '{name}' is missing"
+                raise InvalidProjectConfig(msg)

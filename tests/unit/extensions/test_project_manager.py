@@ -3,9 +3,9 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
+from flask import Blueprint
 from flask_restx import Namespace, fields
 from pigal_flask import extensions as ext
-from pigal_flask import exceptions as exc
 
 
 @pytest.fixture
@@ -15,101 +15,20 @@ def project_manager(monkeypatch):
     return ext.ProjectManager()
 
 
-@pytest.fixture
-def project_empty(tmp_path_factory, monkeypatch):
-    # Given
-    project_dir = tmp_path_factory.mktemp("fake")
-    monkeypatch.syspath_prepend(str(project_dir))
-    return project_dir
+def test_has_private_registry(project_manager):
+    # Then
+    assert project_manager._registry is None
+
+
+def test_has_private_checker(project_manager):
+    # Then
+    assert project_manager._checker is None
 
 
 @pytest.fixture
-def app_without_config(project_empty):
+def app():
     # Given
     app = MagicMock()
-    app.instance_path = str(project_empty / "app/__init__.py")
-    return app
-
-
-def test_init_app_requires_app_dir(project_manager, app_without_config, project_empty):
-    # Given
-    app = app_without_config
-    modules_dir = project_empty / "modules"
-    modules_dir.mkdir()
-
-    # When
-    with pytest.raises(exc.InvalidProjectStructure) as exc_info:
-        project_manager.init_app(app)
-
-    # Then
-    err_msg = "'app' directory is required but not found"
-    assert str(exc_info.value) == err_msg
-
-
-def test_init_app_requires_modules_dir(
-    project_manager,
-    app_without_config,
-    project_empty,
-):
-    # Given
-    app = app_without_config
-    app_dir = project_empty / "app"
-    app_dir.mkdir()
-
-    # When
-    with pytest.raises(exc.InvalidProjectStructure) as exc_info:
-        project_manager.init_app(app)
-
-    # Then
-    err_msg = "'modules' directory is required but not found"
-    assert str(exc_info.value) == err_msg
-
-
-@pytest.fixture
-def project_minimal(project_empty):
-    """project with app and modules dirs"""
-    (project_empty / "app").mkdir()
-    (project_empty / "modules").mkdir()
-    yield project_empty
-    for name in list(sys.modules):
-        if name.startswith("modules"):
-            sys.modules.pop(name)
-
-
-@pytest.mark.usefixtures("project_minimal")
-def test_init_app_requires_project_name(app_without_config, project_manager):
-    # Given
-    app = app_without_config
-    app.config = {"PIGAL_PROJECT_VERSION": "1.0"}
-
-    # When
-    with pytest.raises(exc.InvalidProjectConfig) as exc_info:
-        project_manager.init_app(app)
-
-    # Then
-    err_msg = "Configuration parameter 'PIGAL_PROJECT_NAME' is missing"
-    assert str(exc_info.value) == err_msg
-
-
-@pytest.mark.usefixtures("project_minimal")
-def test_init_app_requires_project_version(app_without_config, project_manager):
-    # Given
-    app = app_without_config
-    app_without_config.config = {"PIGAL_PROJECT_NAME": "test"}
-
-    # When
-    with pytest.raises(exc.InvalidProjectConfig) as exc_info:
-        project_manager.init_app(app)
-
-    # Then
-    err_msg = "Configuration parameter 'PIGAL_PROJECT_VERSION' is missing"
-    assert str(exc_info.value) == err_msg
-
-
-@pytest.fixture
-def app_with_config(app_without_config):
-    """app with minimal config"""
-    app = app_without_config
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_PROJECT_VERSION": "0.1",
@@ -117,13 +36,87 @@ def app_with_config(app_without_config):
     return app
 
 
-@pytest.mark.usefixtures("project_minimal")
-def test_init_app_creates_api_blueprint(app_with_config, project_manager):
+@pytest.fixture
+def registry_cls(monkeypatch):
     # Given
-    app = app_with_config
+    registry = MagicMock()
+    registry_cls = MagicMock(return_value=registry)
+    monkeypatch.setattr("pigal_flask.extensions.ModuleRegistry", registry_cls)
+    return registry_cls
+
+
+def test_inspect_project_creates_registry(app, registry_cls, project_manager):
+    # When
+    project_manager._inspect_project(app)
+
+    # Then
+    registry_cls.assert_called_once()
+
+
+def test_inspect_project_registers_registry(app, registry_cls, project_manager):
+    # Given
+    registry = registry_cls.return_value
 
     # When
-    project_manager.init_app(app)
+    project_manager._inspect_project(app)
+
+    # Then
+    assert project_manager._registry is registry
+
+
+def test_inspect_project_uses_registry(app, registry_cls, project_manager):
+    # Given
+    registry = registry_cls.return_value
+
+    # When
+    project_manager._inspect_project(app)
+
+    # Then
+    registry.inspect_app.assert_called_once_with(app)
+
+
+@pytest.fixture
+def checker_cls(monkeypatch):
+    # Given
+    checker = MagicMock()
+    checker_cls = MagicMock(return_value=checker)
+    monkeypatch.setattr("pigal_flask.extensions.ProjectChecker", checker_cls)
+    return checker_cls
+
+
+def test_check_project_creates_checker(app, checker_cls, project_manager):
+    # When
+    project_manager._check_project(app)
+
+    # Then
+    checker_cls.assert_called_once()
+
+
+def test_check_project_registers_checker(app, checker_cls, project_manager):
+    # Given
+    checker = checker_cls.return_value
+
+    # When
+    project_manager._check_project(app)
+
+    # Then
+    assert project_manager._checker is checker
+
+
+def test_check_project_uses_checker(app, checker_cls, project_manager):
+    # Given
+    checker = checker_cls.return_value
+
+    # When
+    project_manager._check_project(app)
+
+    # Then
+    checker.check_project.assert_called_once_with(app)
+
+
+def test_prepare_rest_api_creates_api_blueprint(app, project_manager):
+    # When
+    project_manager._prepare_rest_api(app)
 
     # Then
     api_bp = project_manager.api_bp
@@ -132,13 +125,9 @@ def test_init_app_creates_api_blueprint(app_with_config, project_manager):
     assert api_bp.url_prefix == "/api"
 
 
-@pytest.mark.usefixtures("project_minimal")
-def test_init_app_creates_rest_api(app_with_config, project_manager):
-    # Given
-    app = app_with_config
-
+def test_prepare_rest_api_creates_rest_api(app, project_manager):
     # When
-    project_manager.init_app(app)
+    project_manager._prepare_rest_api(app)
 
     # Then
     api_bp = project_manager.api_bp
@@ -148,192 +137,142 @@ def test_init_app_creates_rest_api(app_with_config, project_manager):
     assert api.version == "0.1"
 
 
-@pytest.mark.usefixtures("project_minimal")
-def test_init_app_register_api_blueprint_into_app(app_with_config, project_manager):
-    # Given
-    app = app_with_config
-
+def test_prepare_rest_api_registers_api_blueprint(app, project_manager):
     # When
-    project_manager.init_app(app)
+    project_manager._prepare_rest_api(app)
 
     # Then
     api_bp = project_manager.api_bp
     app.register_blueprint.assert_any_call(api_bp)
 
 
-@pytest.fixture
-def project_with_modules(project_minimal):
-    """project with private and public demo pages"""
-    (project_minimal / "modules/demo").mkdir(parents=True)
-    (project_minimal / "modules/_demo").mkdir(parents=True)
-    return project_minimal
-
-
-PAGES_CODE = """
-    \nfrom flask import Blueprint
-    \nbp = Blueprint('demo', __name__)
-    """
-
-
-def test_init_app_registers_pages_blueprint(
-    app_with_config,
-    project_minimal,
-    project_manager,
-):
+def test_register_pages_registers_blueprint(app, project_manager):
     # Given
-    app = app_with_config
-    project_dir = project_minimal
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/pages.py").write_text(PAGES_CODE)
+    demo_pages = MagicMock(bp=Blueprint("demo", "test.demo"))
+    project_manager._registry = MagicMock(pages={"demo": demo_pages})
 
     # When
-    project_manager.init_app(app)
+    project_manager._register_pages(app)
 
     # Then
-    pages_module = sys.modules["modules.demo.pages"]
-    app.register_blueprint.assert_any_call(pages_module.bp, url_prefix="/demo")
+    app.register_blueprint.assert_any_call(demo_pages.bp, url_prefix="/demo")
 
 
-def test_init_app_configures_pages_blueprint(
-    app_with_config,
-    project_minimal,
-    project_manager,
-):
+def test_register_pages_configures_blueprint(app, project_manager):
     # Given
-    app = app_with_config
-    project_dir = project_minimal
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/pages.py").write_text(PAGES_CODE)
+    demo_pages = MagicMock(bp=Blueprint("demo", "test.demo"))
+    project_manager._registry = MagicMock(pages={"demo": demo_pages})
 
     # When
-    project_manager.init_app(app)
+    project_manager._register_pages(app)
 
     # Then
-    pages_module = sys.modules["modules.demo.pages"]
-    assert pages_module.bp.template_folder == "./templates"
+    assert demo_pages.bp.template_folder == "./templates"
 
 
-def test_init_app_registers_home_bp_with_no_prefix(
-    app_with_config,
-    project_minimal,
-    project_manager,
-):
+def test_register_pages_registers_home_with_no_prefix(app, project_manager):
     # Given
-    app = app_with_config
-    project_dir = project_minimal
-    (project_dir / "modules/home").mkdir(parents=True)
-    (project_dir / "modules/home/pages.py").write_text(PAGES_CODE)
+    home_pages = MagicMock(bp=Blueprint("home", "test.home"))
+    project_manager._registry = MagicMock(pages={"home": home_pages})
 
     # When
-    project_manager.init_app(app)
+    project_manager._register_pages(app)
 
     # Then
-    pages_module = sys.modules["modules.home.pages"]
-    app.register_blueprint.assert_any_call(pages_module.bp, url_prefix="/")
+    app.register_blueprint.assert_any_call(home_pages.bp, url_prefix="/")
 
 
-def test_init_app_ignores_private_module_pages(
-    app_with_config,
-    project_minimal,
-    project_manager,
-):
+def test_register_resources_registers_namespace(app, project_manager):
     # Given
-    app = app_with_config
-    project_dir = project_minimal
-    (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/pages.py").touch()
+    demo_resources = MagicMock(ns=Namespace("demo"))
+    project_manager._registry = MagicMock(resources={"demo": demo_resources})
+    api = project_manager.api = MagicMock()
 
     # When
-    project_manager.init_app(app)
+    project_manager._register_resources(app)
 
     # Then
-    assert "modules._demo.pages" not in sys.modules
+    api.add_namespace.assert_any_call(demo_resources.ns, path="/demo")
 
 
-RESOURCES_CODE = """
-    \nfrom flask_restx import Namespace
-    \nns = Namespace('demo')
-    """
-
-
-def test_init_app_registers_resources_namespace(
-    app_with_config,
-    project_minimal,
-    project_manager,
-):
-    # Given
-    app = app_with_config
-    project_dir = project_minimal
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/resources.py").write_text(RESOURCES_CODE)
-
-    # When
-    project_manager.init_app(app)
-
-    # Then
-    api = project_manager.api
-    resources_module = sys.modules["modules.demo.resources"]
-    api.add_namespace.assert_any_call(resources_module.ns, path="/demo")
-
-
-def test_init_app_ignores_private_module_resources(
-    app_with_config,
-    project_minimal,
-    project_manager,
-):
-    # Given
-    app = app_with_config
-    project_dir = project_minimal
-    (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/resources.py").write_text(RESOURCES_CODE)
-
-    # When
-    project_manager.init_app(app)
-
-    # Then
-    assert "modules._demo.resources" not in sys.modules
-
-
-def test_init_app_prefix_namespace_model(
-    app_with_config,
-    project_minimal,
-    project_manager,
-):
-    # Given
-    app = app_with_config
-    project_dir = project_minimal
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/resources.py").write_text(RESOURCES_CODE)
-    project_manager._prefix_api_model = MagicMock()
-
-    # When
-    project_manager.init_app(app)
-
-    # Then
-    resources_module = sys.modules["modules.demo.resources"]
-    project_manager._prefix_api_model.assert_called_with(resources_module.ns)
-
-
-@pytest.fixture
-def namespace(project_manager):
+def test_register_resources_prefix_namespace_model(app, project_manager):
     # Given
     ns = Namespace("demo")
-    project_manager._prefix_api_model(ns)
-    return ns
+    demo_resources = MagicMock(ns=ns)
+    project_manager._registry = MagicMock(resources={"demo": demo_resources})
+    project_manager.api = MagicMock()
 
-
-def test_prefix_api_model_changes_model_name(namespace):
     # When
-    model = namespace.model("User", {"id": fields.Integer})
-
-    # Then
-    assert "demo_User" in namespace.models
-    assert model.name == "demo_User"
-
-
-def test_prefix_api_model_preserves_model_fields(namespace):
-    # When
-    model = namespace.model("User", {"id": fields.Integer})
+    project_manager._register_resources(app)
+    model = ns.model("User", {"id": fields.Integer})
 
     # Then
     assert "id" in model
+    assert "demo_User" in ns.models
+    assert model.name == "demo_User"
+
+
+@pytest.fixture
+def project_manager_before_init(project_manager):
+    # Given
+    project_manager._check_project = MagicMock()
+    project_manager._inspect_project = MagicMock()
+    project_manager._prepare_rest_api = MagicMock()
+    project_manager._register_resources = MagicMock()
+    project_manager._register_pages = MagicMock()
+    return project_manager
+
+
+def test_init_app_checks_project(app, project_manager_before_init):
+    # Given
+    project_manager = project_manager_before_init
+
+    # When
+    project_manager.init_app(app)
+
+    # Then
+    project_manager._check_project.assert_called_once_with(app)
+
+
+def test_init_app_inspects_project(app, project_manager_before_init):
+    # Given
+    project_manager = project_manager_before_init
+
+    # When
+    project_manager.init_app(app)
+
+    # Then
+    project_manager._inspect_project.assert_called_once_with(app)
+
+
+def test_init_app_prepares_rest_api(app, project_manager_before_init):
+    # Given
+    project_manager = project_manager_before_init
+
+    # When
+    project_manager.init_app(app)
+
+    # Then
+    project_manager._prepare_rest_api.assert_called_once_with(app)
+
+
+def test_init_app_registers_pages(app, project_manager_before_init):
+    # Given
+    project_manager = project_manager_before_init
+
+    # When
+    project_manager.init_app(app)
+
+    # Then
+    project_manager._register_pages.assert_called_once_with(app)
+
+
+def test_init_app_registers_resources(app, project_manager_before_init):
+    # Given
+    project_manager = project_manager_before_init
+
+    # When
+    project_manager.init_app(app)
+
+    # Then
+    project_manager._register_resources.assert_called_once_with(app)
