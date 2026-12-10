@@ -1,0 +1,77 @@
+
+
+{% extends "layouts/public.jinja" %}
+
+{% set active_id = [[ cookiecutter.module_name ]] %}
+
+{% block title %} [[ cookiecutter.module_name ]] {% endblock %}
+
+{% block content %}
+
+    <div class="container">
+        <h1>[[ cookiecutter.module_name ]]</h1>
+        <p>A simple Pigal module.</p>
+    </div>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyFirstProject</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        p {
+            color: #777;
+            font-size: 14px;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MyFirstProject</h1>
+        <p>A simple Flask blueprint module.</p>
+    </div>
+</body>
+</html>

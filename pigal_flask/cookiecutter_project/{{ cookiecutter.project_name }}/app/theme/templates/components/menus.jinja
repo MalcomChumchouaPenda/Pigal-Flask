@@ -23,10 +23,17 @@
 
 {% macro render_link(link, active_id=None) %}
     <li class="nav-item">
-        <a class="nav-link {{ 'active' if link.id == active_id else '' }}"
-            href="{{ link.url | default('#') }}">
-            {{ link.label }}
-        </a>
+        {% if link.endpoint %}
+            <a class="nav-link {{ 'active' if link.id == active_id else '' }}"
+                href="{{ url_for(link.endpoint) }}">
+                {{ link.label }}
+            </a>
+        {% else %}
+            <a class="nav-link {{ 'active' if link.id == active_id else '' }}"
+                href="{{ link.url | default('#') }}">
+                {{ link.label }}
+            </a>
+        {% endif %}
     </li>
 {% endmacro %}
 
