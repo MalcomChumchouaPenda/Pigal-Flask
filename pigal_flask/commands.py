@@ -32,7 +32,7 @@ def create_module(name):
 
     extra = {"module_name": name}
     template = os.path.join(template_dir, "cookiecutter_module")
-    cookiecutter(template, no_input=True, extra_context=extra)
+    cookiecutter(template, no_input=True, extra_context=extra, output_dir=modules_dir)
 
 
 @click.command("import-theme")

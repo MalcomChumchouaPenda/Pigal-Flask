@@ -8,5 +8,5 @@ def cli():
 
 
 cli.add_command(commands.create_project)
-# cli.add_command(commands.create_pages)
+cli.add_command(commands.create_module)
 # cli.add_command(commands.create_service)

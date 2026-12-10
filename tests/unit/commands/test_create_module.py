@@ -21,21 +21,19 @@ def module_dir(project_dir, change_dir):
     # When
     with change_dir(project_dir):
         runner.invoke(create_module, ["my_module"])
-    return project_dir / "my_module"
+    return project_dir / "modules/my_module"
 
 
 def test_create_module_structure(module_dir):
     # Then
     assert os.path.isdir(str(module_dir / "static"))
     assert os.path.isdir(str(module_dir / "templates/my_module"))
-    assert os.path.isfile(str(module_dir / "config.py"))
-    assert os.path.isfile(str(module_dir / "models.py"))
-    assert os.path.isfile(str(module_dir / "resources.py"))
-    assert os.path.isfile(str(module_dir / "services.py"))
+    assert os.path.isfile(str(module_dir / "navigation.py"))
     assert os.path.isfile(str(module_dir / "pages.py"))
+    assert os.path.isfile(str(module_dir / "resources.py"))
 
 
-def test_create_module_ui(module_dir):
+def test_create_module_pages(module_dir):
     # When
     file_name = module_dir / "pages.py"
     with open(file_name, "rt") as file:
@@ -46,7 +44,7 @@ def test_create_module_ui(module_dir):
     assert 'bp = Blueprint("my_module", __name__)' in code
 
 
-def test_create_module_api(module_dir):
+def test_create_module_resources(module_dir):
     # When
     file_name = module_dir / "resources.py"
     with open(file_name, "rt") as file:
@@ -54,7 +52,7 @@ def test_create_module_api(module_dir):
 
     # Then
     assert "from flask_restx import Namespace" in code
-    assert "ns = Namespace(__name__)" in code
+    assert 'ns = Namespace("my_module")' in code
 
 
 def test_fails_outside_project_dir(tmp_path, monkeypatch):

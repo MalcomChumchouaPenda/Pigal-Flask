@@ -1,4 +1,4 @@
 from flask_restx import Namespace
 
 
-ns = Namespace(__name__)
+ns = Namespace("{{ cookiecutter.module_name }}")
