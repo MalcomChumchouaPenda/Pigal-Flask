@@ -9,4 +9,4 @@ def cli():
 
 cli.add_command(commands.create_project)
 cli.add_command(commands.create_module)
-# cli.add_command(commands.create_service)
+cli.add_command(commands.import_theme)
