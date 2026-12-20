@@ -30,7 +30,7 @@ def create_project(directory, name, version):
         template,
         no_input=True,
         extra_context={
-            "directory_name": directory,
+            "project_dir": directory,
             "project_name": name or to_camel_case(directory),
             "project_version": version,
         },
@@ -54,7 +54,7 @@ def create_module(directory, name):
         no_input=True,
         output_dir=modules_dir,
         extra_context={
-            "directory_name": directory,
+            "module_dir": directory,
             "module_name": name or to_camel_case(directory),
             "project_name": os.path.basename(cur_dir),
         },
