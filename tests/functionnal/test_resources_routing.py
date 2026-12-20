@@ -2,7 +2,7 @@ import os
 import sys
 import pytest
 from flask import Flask
-from pigal_flask.extensions import ProjectManager
+from pigal_flask.extensions import ProjectAPI
 
 
 @pytest.fixture
@@ -27,8 +27,8 @@ def app(project_dir):
 
 
 def test_route_default_api_doc(app):
-    project_manager = ProjectManager()
-    project_manager.init_app(app)
+    api = ProjectAPI()
+    api.init_app(app)
 
     with app.test_client() as client:
         response = client.get("/api/")
@@ -54,8 +54,8 @@ def test_route_minimal_api(app, project_dir):
     module_dir.mkdir(parents=True)
     service_file = module_dir / "resources.py"
     service_file.write_text(REST_CODE, encoding="utf-8")
-    project_manager = ProjectManager()
-    project_manager.init_app(app)
+    api = ProjectAPI()
+    api.init_app(app)
 
     with app.test_client() as client:
         response = client.get("/api/demo/hello")

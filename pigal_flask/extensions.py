@@ -10,14 +10,13 @@ from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
 from . import utils
-from .utils import ModuleRegistry, ProjectLoaderMixin
+from .utils import ProjectLoaderMixin
 
 
-class ProjectManager(ProjectLoaderMixin):
+class ProjectAPI(ProjectLoaderMixin):
 
     def __init__(self, app=None):
         super().__init__()
-        self._project_dir = None
         if app is not None:
             self.init_app(app)
 
@@ -25,34 +24,24 @@ class ProjectManager(ProjectLoaderMixin):
         registry = self.load_project(app)
         self._prepare_rest_api(app)
         self._register_resources(app, registry)
-        self._register_pages(app, registry)
 
     def _prepare_rest_api(self, app):
         config = app.config
         title = config["PIGAL_PROJECT_NAME"] + " API"
         version = config["PIGAL_PROJECT_VERSION"]
         api_bp = Blueprint("api", __name__, url_prefix="/api")
-        api = Api(api_bp, title=title, version=version)
+        rest_api = Api(api_bp, title=title, version=version)
         app.register_blueprint(api_bp)
-        self.api_bp = api_bp
-        self.api = api
-
-    def _register_pages(self, app, registry):
-        for name, module in registry.pages.items():
-            for attr in vars(module).values():
-                if isinstance(attr, Blueprint):
-                    attr.template_folder = "./templates"
-                    url_prefix = "/" if name == "home" else f"/{name}"
-                    app.register_blueprint(attr, url_prefix=url_prefix)
-                    app.logger.info(f"Register ui pages: {name} => {url_prefix}")
+        self._rest_api = rest_api
+        self._api_bp = api_bp
 
     def _register_resources(self, app, registry):
-        api = self.api
+        rest_api = self._rest_api
         for name, module in registry.resources.items():
             for attr in vars(module).values():
                 if isinstance(attr, Namespace):
                     ns = self.__prefix_api_model(attr)
-                    api.add_namespace(ns, path=f"/{name}")
+                    rest_api.add_namespace(ns, path=f"/{name}")
                     app.logger.info(f"Register api namespace: {name} => /{name}")
 
     def __prefix_api_model(self, namespace):
@@ -64,6 +53,29 @@ class ProjectManager(ProjectLoaderMixin):
 
         namespace.model = model
         return namespace
+
+
+class ProjectUI(ProjectLoaderMixin):
+
+    def __init__(self, app=None):
+        super().__init__()
+        if app is not None:
+            self.init_app(app)
+
+    def init_app(self, app):
+        registry = self.load_project(app)
+        self._register_pages(app, registry)
+
+
+    def _register_pages(self, app, registry):
+        for name, module in registry.pages.items():
+            for attr in vars(module).values():
+                if isinstance(attr, Blueprint):
+                    attr.template_folder = "./templates"
+                    url_prefix = "/" if name == "home" else f"/{name}"
+                    app.register_blueprint(attr, url_prefix=url_prefix)
+                    app.logger.info(f"Register ui pages: {name} => {url_prefix}")
+
 
 
 warnings.filterwarnings(
