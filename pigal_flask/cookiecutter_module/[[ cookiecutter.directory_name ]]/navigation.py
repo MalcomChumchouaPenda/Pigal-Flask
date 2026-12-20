@@ -2,15 +2,15 @@ from app.extensions import nav
 
 
 nav.add_link(
-    "[[ cookiecutter.module_name ]]",
+    "[[ cookiecutter.directory_name ]]",
     label="[[ cookiecutter.module_name ]]",
     to="public_primary_nav",
-    endpoint="[[ cookiecutter.module_name ]].index",
+    endpoint="[[ cookiecutter.directory_name ]].index",
 )
 
 nav.add_link(
-    "[[ cookiecutter.module_name ]]",
+    "[[ cookiecutter.directory_name ]]",
     label="[[ cookiecutter.module_name ]]",
     to="dashboard_primary_nav",
-    endpoint="[[ cookiecutter.module_name ]].dashboard",
+    endpoint="[[ cookiecutter.directory_name ]].dashboard",
 )

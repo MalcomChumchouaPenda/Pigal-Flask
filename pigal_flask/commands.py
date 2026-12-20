@@ -11,6 +11,12 @@ from .exceptions import InvalidCommandContext, InvalidThemeFile
 template_dir = os.path.dirname(__file__)
 
 
+def to_camel_case(value):
+    """Convert a string to CamelCase (PascalCase)."""
+    words = re.split(r"[\s_-]+", value.strip())
+    return "".join(word[0].upper() + word[1:] for word in words if word)
+
+
 @click.command("create-project")
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
@@ -31,15 +37,10 @@ def create_project(directory, name, version):
     )
 
 
-def to_camel_case(value):
-    """Convert a string to CamelCase (PascalCase)."""
-    words = re.split(r"[\s_-]+", value.strip())
-    return "".join(word[0].upper() + word[1:] for word in words if word)
-
-
 @click.command("create-module")
-@click.argument("name")
-def create_module(name):
+@click.argument("directory")
+@click.option("-n", "--name", default=None)
+def create_module(directory, name):
     """Create new module"""
     cur_dir = os.getcwd()
     modules_dir = os.path.join(cur_dir, "modules")
@@ -48,8 +49,16 @@ def create_module(name):
         raise InvalidCommandContext(msg)
 
     template = os.path.join(template_dir, "cookiecutter_module")
-    extra = {"module_name": name, "project_name": os.path.basename(cur_dir)}
-    cookiecutter(template, no_input=True, extra_context=extra, output_dir=modules_dir)
+    cookiecutter(
+        template,
+        no_input=True,
+        output_dir=modules_dir,
+        extra_context={
+            "directory_name": directory,
+            "module_name": name or to_camel_case(directory),
+            "project_name": os.path.basename(cur_dir),
+        },
+    )
 
 
 @click.command("import-theme")
