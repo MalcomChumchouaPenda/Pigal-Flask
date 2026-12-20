@@ -1,7 +1,9 @@
 import os
+import re
 import click
 import zipfile as zpf
 import shutil
+
 from cookiecutter.main import cookiecutter
 from .exceptions import InvalidCommandContext, InvalidThemeFile
 
@@ -10,14 +12,22 @@ template_dir = os.path.dirname(__file__)
 
 
 @click.command("create-project")
-@click.argument("name")
-def create_project(name):
+@click.argument("directory")
+@click.option("-n", "--name", default=None)
+def create_project(directory, name):
     """
     Create new project
     """
-    extra = {"project_name": name}
+    project_name = name or to_camel_case(directory)
+    extra_context={"project_name": project_name, "directory_name":directory}
     template = os.path.join(template_dir, "cookiecutter_project")
-    cookiecutter(template, no_input=True, extra_context=extra)
+    cookiecutter(template, no_input=True, extra_context=extra_context)
+
+
+def to_camel_case(value: str) -> str:
+    """Convert a string to CamelCase (PascalCase)."""
+    words = re.split(r"[\s_-]+", value.strip())
+    return "".join(word[0].upper() + word[1:] for word in words if word)
 
 
 @click.command("create-module")

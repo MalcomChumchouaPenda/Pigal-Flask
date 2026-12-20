@@ -1,5 +1,6 @@
 {
     "project_name":"",
+    "directory_name":"",
     "_jinja2_env_vars": {
         "variable_start_string": "[[",
         "variable_end_string": "]]",

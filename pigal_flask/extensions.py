@@ -66,7 +66,6 @@ class ProjectUI(ProjectLoaderMixin):
         registry = self.load_project(app)
         self._register_pages(app, registry)
 
-
     def _register_pages(self, app, registry):
         for name, module in registry.pages.items():
             for attr in vars(module).values():
@@ -75,7 +74,6 @@ class ProjectUI(ProjectLoaderMixin):
                     url_prefix = "/" if name == "home" else f"/{name}"
                     app.register_blueprint(attr, url_prefix=url_prefix)
                     app.logger.info(f"Register ui pages: {name} => {url_prefix}")
-
 
 
 warnings.filterwarnings(
