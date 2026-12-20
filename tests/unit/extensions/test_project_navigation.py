@@ -1,8 +1,11 @@
-import sys
 from unittest.mock import MagicMock
-
 import pytest
 from pigal_flask.extensions import ProjectNavigation
+from pigal_flask.utils import ProjectLoaderMixin
+
+
+def test_uses_project_loader_mixin():
+    assert issubclass(ProjectNavigation, ProjectLoaderMixin)
 
 
 @pytest.fixture
@@ -19,11 +22,6 @@ def test_has_private_entries_list(nav):
 def test_has_private_menus_dict(nav):
     # Then
     assert nav._menus == {}
-
-
-def test_has_private_registry(nav):
-    # Then
-    assert nav._registry is None
 
 
 def test_add_menu_as_root_menu(nav):
@@ -189,48 +187,9 @@ def app():
 
 
 @pytest.fixture
-def registry_cls(monkeypatch):
-    # Given
-    registry = MagicMock()
-    registry_cls = MagicMock(return_value=registry)
-    monkeypatch.setattr("pigal_flask.extensions.ModuleRegistry", registry_cls)
-    return registry_cls
-
-
-def test_inspect_project_creates_registry(app, registry_cls, nav):
-    # When
-    nav._inspect_project(app)
-
-    # Then
-    registry_cls.assert_called_once()
-
-
-def test_inspect_project_registers_registry(app, registry_cls, nav):
-    # Given
-    registry = registry_cls.return_value
-
-    # When
-    nav._inspect_project(app)
-
-    # Then
-    assert nav._registry is registry
-
-
-def test_inspect_project_uses_registry(app, registry_cls, nav):
-    # Given
-    registry = registry_cls.return_value
-
-    # When
-    nav._inspect_project(app)
-
-    # Then
-    registry.inspect_app.assert_called_once_with(app)
-
-
-@pytest.fixture
 def nav_before_init(nav):
     # Given
-    nav._inspect_project = MagicMock()
+    nav.load_project = MagicMock()
     nav._build_navigation = MagicMock()
     nav._build_menus = MagicMock()
     nav._menus = MagicMock()
@@ -245,7 +204,7 @@ def test_init_app_inspects_project(app, nav_before_init):
     nav.init_app(app)
 
     # Then
-    nav._inspect_project.assert_called_once_with(app)
+    nav.load_project.assert_called_once_with(app)
 
 
 def test_init_app_builds_navigation(app, nav_before_init):

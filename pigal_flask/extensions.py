@@ -10,35 +10,22 @@ from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
 from . import utils
-from .utils import ModuleRegistry, ProjectChecker
+from .utils import ModuleRegistry, ProjectLoaderMixin
 
 
-class ProjectManager:
+class ProjectManager(ProjectLoaderMixin):
 
     def __init__(self, app=None):
         super().__init__()
-        self._checker = None
-        self._registry = None
         self._project_dir = None
         if app is not None:
             self.init_app(app)
 
     def init_app(self, app):
-        self._check_project(app)
-        self._inspect_project(app)
+        registry = self.load_project(app)
         self._prepare_rest_api(app)
-        self._register_resources(app)
-        self._register_pages(app)
-
-    def _check_project(self, app):
-        app.logger.debug("checking project...")
-        self._checker = ProjectChecker()
-        self._checker.check_project(app)
-
-    def _inspect_project(self, app):
-        app.logger.debug("looking for modules...")
-        self._registry = ModuleRegistry()
-        self._registry.inspect_app(app)
+        self._register_resources(app, registry)
+        self._register_pages(app, registry)
 
     def _prepare_rest_api(self, app):
         config = app.config
@@ -50,8 +37,8 @@ class ProjectManager:
         self.api_bp = api_bp
         self.api = api
 
-    def _register_pages(self, app):
-        for name, module in self._registry.pages.items():
+    def _register_pages(self, app, registry):
+        for name, module in registry.pages.items():
             for attr in vars(module).values():
                 if isinstance(attr, Blueprint):
                     attr.template_folder = "./templates"
@@ -59,9 +46,9 @@ class ProjectManager:
                     app.register_blueprint(attr, url_prefix=url_prefix)
                     app.logger.info(f"Register ui pages: {name} => {url_prefix}")
 
-    def _register_resources(self, app):
+    def _register_resources(self, app, registry):
         api = self.api
-        for name, module in self._registry.resources.items():
+        for name, module in registry.resources.items():
             for attr in vars(module).values():
                 if isinstance(attr, Namespace):
                     ns = self.__prefix_api_model(attr)
@@ -202,13 +189,12 @@ class ProjectRBAC:
         return decorator
 
 
-class ProjectNavigation:
+class ProjectNavigation(ProjectLoaderMixin):
 
     def __init__(self):
         super().__init__()
         self._entries = []
         self._menus = {}
-        self._registry = None
 
     def add_menu(self, id, label=None, to=None):
         self._entries.append(dict(id=id, label=label, parent=to))
@@ -218,14 +204,10 @@ class ProjectNavigation:
         self._entries.append(link)
 
     def init_app(self, app):
-        self._inspect_project(app)
+        self.load_project(app)
         self._build_navigation()
         self._build_menus()
         app.jinja_env.globals.update(menus=self._menus)
-
-    def _inspect_project(self, app):
-        self._registry = ModuleRegistry()
-        self._registry.inspect_app(app)
 
     def _build_navigation(self):
         self.add_menu("public_primary_nav")

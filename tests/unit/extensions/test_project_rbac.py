@@ -1,14 +1,13 @@
 import sys
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask import extensions as ext
-from pigal_flask import exceptions as exc
+from pigal_flask.extensions import ProjectRBAC
 
 
 @pytest.fixture
 def rbac():
     # Given
-    return ext.ProjectRBAC()
+    return ProjectRBAC()
 
 
 def test_identity_checker_sets_is_authenticated_method(rbac):

@@ -32,6 +32,7 @@ class ModuleRegistry:
         self.resources = {}
 
     def inspect_app(self, app):
+        app.logger.debug("looking for modules...")
         self._find_project_dir(app)
         self._find_project_modules()
 
@@ -76,6 +77,7 @@ class ModuleRegistry:
 class ProjectChecker:
 
     def check_project(self, app):
+        app.logger.debug("checking project...")
         project_dir = self._find_project_dir(app)
         self._check_dir(project_dir)
         self._check_config(app.config)
@@ -98,3 +100,27 @@ class ProjectChecker:
             if name not in config:
                 msg = f"Configuration parameter '{name}' is missing"
                 raise InvalidProjectConfig(msg)
+
+
+class ProjectLoaderMixin:
+
+    _project_state_key = "pigal_flask.project"
+
+    def load_project(self, app):
+        default_state = {"checked": False, "registry": None}
+        state = app.extensions.setdefault(self._project_state_key, default_state)
+        self.__check_project_structure(app, state)
+        return self.__create_module_registry(app, state)
+
+    def __check_project_structure(self, app, state):
+        if not state["checked"]:
+            checker = ProjectChecker()
+            checker.check_project(app)
+            state["checked"] = True
+
+    def __create_module_registry(self, app, state):
+        if state["registry"] is None:
+            registry = ModuleRegistry()
+            registry.inspect_app(app)
+            state["registry"] = registry
+        return state["registry"]
