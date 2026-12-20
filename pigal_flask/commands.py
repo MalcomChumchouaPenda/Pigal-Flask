@@ -14,17 +14,24 @@ template_dir = os.path.dirname(__file__)
 @click.command("create-project")
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
-def create_project(directory, name):
+@click.option("-v", "--version", default="1.0")
+def create_project(directory, name, version):
     """
     Create new project
     """
-    project_name = name or to_camel_case(directory)
-    extra_context={"project_name": project_name, "directory_name":directory}
     template = os.path.join(template_dir, "cookiecutter_project")
-    cookiecutter(template, no_input=True, extra_context=extra_context)
+    cookiecutter(
+        template,
+        no_input=True,
+        extra_context={
+            "directory_name": directory,
+            "project_name": name or to_camel_case(directory),
+            "project_version": version,
+        },
+    )
 
 
-def to_camel_case(value: str) -> str:
+def to_camel_case(value):
     """Convert a string to CamelCase (PascalCase)."""
     words = re.split(r"[\s_-]+", value.strip())
     return "".join(word[0].upper() + word[1:] for word in words if word)
