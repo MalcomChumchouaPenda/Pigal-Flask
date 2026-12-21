@@ -105,11 +105,11 @@ def test_generates_models_with_standard_template(standard_module):
     code = (standard_module / "models.py").read_text()
 
     # Then
-    assert 'from app.extensions import db' in code
-    assert 'class Item(db.Model):' in code
+    assert "from app.extensions import db" in code
+    assert "class Item(db.Model):" in code
     assert '__tablename__ = "items"' in code
-    assert 'id = db.Column(db.Integer, primary_key=True)' in code
-    assert 'title = db.Column(db.String(120), nullable=False)' in code
+    assert "id = db.Column(db.Integer, primary_key=True)" in code
+    assert "title = db.Column(db.String(120), nullable=False)" in code
 
 
 @pytest.fixture(scope="module")
@@ -140,12 +140,11 @@ def test_generates_models_with_api_template(api_module):
     code = (api_module / "models.py").read_text()
 
     # Then
-    assert 'from app.extensions import db' in code
-    assert 'class Item(db.Model):' in code
+    assert "from app.extensions import db" in code
+    assert "class Item(db.Model):" in code
     assert '__tablename__ = "items"' in code
-    assert 'id = db.Column(db.Integer, primary_key=True)' in code
-    assert 'title = db.Column(db.String(120), nullable=False)' in code
-
+    assert "id = db.Column(db.Integer, primary_key=True)" in code
+    assert "title = db.Column(db.String(120), nullable=False)" in code
 
 
 @pytest.fixture(scope="module")
@@ -190,17 +189,16 @@ def test_generates_resources_for_full_template(full_module):
     assert 'ns = Namespace("my_module")' in code
 
 
-
 def test_generates_models_with_full_template(full_module):
     # When
     code = (full_module / "models.py").read_text()
 
     # Then
-    assert 'from app.extensions import db' in code
-    assert 'class Item(db.Model):' in code
+    assert "from app.extensions import db" in code
+    assert "class Item(db.Model):" in code
     assert '__tablename__ = "items"' in code
-    assert 'id = db.Column(db.Integer, primary_key=True)' in code
-    assert 'title = db.Column(db.String(120), nullable=False)' in code
+    assert "id = db.Column(db.Integer, primary_key=True)" in code
+    assert "title = db.Column(db.String(120), nullable=False)" in code
 
 
 def test_fails_outside_project(tmp_path, monkeypatch):

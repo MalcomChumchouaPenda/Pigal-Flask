@@ -151,7 +151,7 @@ def test_inspect_app_ignores_private_module_resources(app, project_dir, registry
     assert "modules._demo.resources" not in sys.modules
     assert "_demo" not in registry.resources
 
-    
+
 def test_inspect_app_ignores_private_module_models(app, project_dir, registry):
     # Given
     (project_dir / "modules/_demo").mkdir(parents=True)

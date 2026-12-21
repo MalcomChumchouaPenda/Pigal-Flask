@@ -49,7 +49,10 @@ def test_creates_app_default_config(basic_project):
     # Then
     assert 'PIGAL_PROJECT_NAME = "MyProject"' in code
     assert 'PIGAL_PROJECT_VERSION = "1.0"' in code
-    assert 'PIGAL_DB_URI_TEMPLATE = "sqlite:///{project_dir}/databases/{module_id}.db"' in code
+    assert (
+        'PIGAL_DB_URI_TEMPLATE = "sqlite:///{project_dir}/databases/{module_id}.db"'
+        in code
+    )
 
 
 def test_creates_app_theme(basic_project):

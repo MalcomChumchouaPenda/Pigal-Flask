@@ -14,3 +14,11 @@ def load_user(user_id):
 @rbac.identity_checker
 def is_authenticated():
     return current_user.is_authenticated
+
+
+@rbac.role_checker
+def is_authorized(*roles):
+    for role in roles:
+        if role in current_user.roles:
+            return True
+        

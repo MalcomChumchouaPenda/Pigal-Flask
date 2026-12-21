@@ -85,11 +85,13 @@ class ModuleRegistry:
 
 class ProjectChecker:
 
+    REQUIRED_DIRS = ('app', 'modules')
     REQUIRED_CONFIG = (
         "PIGAL_PROJECT_NAME", 
         "PIGAL_PROJECT_VERSION", 
         "PIGAL_DB_URI_TEMPLATE",
     )
+
 
     def check_project(self, app):
         app.logger.debug("checking project...")
@@ -104,11 +106,14 @@ class ProjectChecker:
         return project_dir
 
     def _check_dir(self, project_dir):
-        for required_name in ("app", "modules"):
-            required_dir = os.path.join(project_dir, required_name)
+        missing = []
+        for name in self.REQUIRED_DIRS:
+            required_dir = os.path.join(project_dir, name)
             if not os.path.isdir(required_dir):
-                msg = f"'{required_name}' directory is required but not found"
-                raise InvalidProjectStructure(msg)
+                msg = f"'{name}' directory is required but not found"
+                missing.append(msg)
+        if len(missing) > 0:
+            raise InvalidProjectStructure("\n".join(missing))
 
     def _check_config(self, config):
         missing = []

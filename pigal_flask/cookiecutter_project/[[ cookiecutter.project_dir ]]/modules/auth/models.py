@@ -3,9 +3,10 @@ from flask_login import UserMixin
 
 class User(UserMixin):
 
-    def __init__(self, id, username):
+    def __init__(self, id, username, *roles):
         self.id = id
         self.username = username
+        self.roles = list(roles)
 
 
-USERS = {"admin": User(1, "admin")}
+USERS = {"admin": User(1, "admin", "admin")}

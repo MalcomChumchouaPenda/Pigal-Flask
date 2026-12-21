@@ -29,7 +29,6 @@ def db():
     return db
 
 
-
 @pytest.mark.parametrize(
     "uri_template",
     [
@@ -52,7 +51,6 @@ def test_creates_default_sqlalchemy_uri(app, db, uri_template):
     assert uri_template.format_map(kwargs) == app.config["SQLALCHEMY_DATABASE_URI"]
 
 
-
 @pytest.mark.parametrize(
     "uri_template",
     [
@@ -64,7 +62,7 @@ def test_creates_default_sqlalchemy_uri(app, db, uri_template):
 def test_creates_sqlalchemy_binds_by_module_models(app, db, uri_template):
     # Given
     app.config["PIGAL_DB_URI_TEMPLATE"] = uri_template
-    registry = MagicMock(project_dir="C:/demo", models={"any":object()})
+    registry = MagicMock(project_dir="C:/demo", models={"any": object()})
     db.load_project.return_value = registry
 
     # When

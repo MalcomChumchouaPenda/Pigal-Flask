@@ -23,6 +23,7 @@ def app(project_dir):
     )
     app.config["PIGAL_PROJECT_NAME"] = "myproj"
     app.config["PIGAL_PROJECT_VERSION"] = "1.0"
+    app.config["PIGAL_DB_URI_TEMPLATE"] = "sqlite:///:memory:"
     return app
 
 

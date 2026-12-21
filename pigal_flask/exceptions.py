@@ -9,6 +9,15 @@ class InvalidProjectConfig(Exception):
     pass
 
 
+
+class InvalidProjectAuth(Exception):
+    pass
+
+
+class InvalidProjectHome(Exception):
+    pass
+
+
 class InvalidUi(Exception):
     pass
 
