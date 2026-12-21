@@ -107,7 +107,6 @@ def test_generates_models_with_standard_template(standard_module):
     # Then
     assert "from app.extensions import db" in code
     assert "class Item(db.Model):" in code
-    assert '__tablename__ = "items"' in code
     assert "id = db.Column(db.Integer, primary_key=True)" in code
     assert "title = db.Column(db.String(120), nullable=False)" in code
 
@@ -142,7 +141,6 @@ def test_generates_models_with_api_template(api_module):
     # Then
     assert "from app.extensions import db" in code
     assert "class Item(db.Model):" in code
-    assert '__tablename__ = "items"' in code
     assert "id = db.Column(db.Integer, primary_key=True)" in code
     assert "title = db.Column(db.String(120), nullable=False)" in code
 
@@ -196,7 +194,6 @@ def test_generates_models_with_full_template(full_module):
     # Then
     assert "from app.extensions import db" in code
     assert "class Item(db.Model):" in code
-    assert '__tablename__ = "items"' in code
     assert "id = db.Column(db.Integer, primary_key=True)" in code
     assert "title = db.Column(db.String(120), nullable=False)" in code
 

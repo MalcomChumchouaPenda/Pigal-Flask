@@ -70,6 +70,7 @@ def test_register_resources_prefix_namespace_model(app, api):
     api._rest_api = MagicMock()
 
     # When
+    # model = ns.model("User", {"id": fields.Integer})
     api._register_resources(app, registry)
     model = ns.model("User", {"id": fields.Integer})
 

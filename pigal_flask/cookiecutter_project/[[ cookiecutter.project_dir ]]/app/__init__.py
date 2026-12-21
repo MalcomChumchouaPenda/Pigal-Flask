@@ -18,9 +18,9 @@ app.config.from_object(Config)
 login_manager.init_app(app)
 
 # initialize Flask extensions
-ui.init_app(app)
-db.init_app(app)
 api.init_app(app)
+db.init_app(app)
+ui.init_app(app)
 admin.init_app(app)
 rbac.init_app(app)
 nav.init_app(app)
