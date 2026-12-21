@@ -1,17 +1,17 @@
 from unittest.mock import MagicMock
 import pytest
-from pigal_flask.extensions import ProjectNavigation
+from pigal_flask.components import UINavigation
 from pigal_flask.utils import ProjectLoaderMixin
 
 
 def test_uses_project_loader_mixin():
-    assert issubclass(ProjectNavigation, ProjectLoaderMixin)
+    assert issubclass(UINavigation, ProjectLoaderMixin)
 
 
 @pytest.fixture
 def nav():
     # Given
-    return ProjectNavigation()
+    return UINavigation()
 
 
 def test_has_private_entries_list(nav):

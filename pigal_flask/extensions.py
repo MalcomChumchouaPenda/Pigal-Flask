@@ -9,6 +9,7 @@ from flask_restx import Api, Namespace
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
+from .components import UINavigation, DBAdmin
 from .utils import ProjectLoaderMixin, tablename, bind_key
 
 
@@ -58,12 +59,16 @@ class ProjectUI(ProjectLoaderMixin):
 
     def __init__(self, app=None):
         super().__init__()
+        self.navigation = UINavigation()
+        self.admin = DBAdmin()
         if app is not None:
             self.init_app(app)
 
     def init_app(self, app):
         registry = self.load_project(app)
         self._register_pages(app, registry)
+        self.navigation.init_app(app)
+        self.admin.init_app(app)
 
     def _register_pages(self, app, registry):
         for name, module in registry.pages.items():
@@ -73,6 +78,15 @@ class ProjectUI(ProjectLoaderMixin):
                     url_prefix = "/" if name == "home" else f"/{name}"
                     app.register_blueprint(attr, url_prefix=url_prefix)
                     app.logger.info(f"Register ui pages: {name} => {url_prefix}")
+
+    def add_menu(self, id, label=None, to=None):
+        self.navigation.add_menu(id, label=label, to=to)
+
+    def add_link(self, id, label=None, to=None, endpoint=None, url=None):
+        self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
+
+    def add_admin_view(self, view):
+        self.admin.add_view(view)
 
 
 warnings.filterwarnings(
@@ -182,96 +196,3 @@ class ProjectRBAC:
         return decorator
 
 
-class ProjectNavigation(ProjectLoaderMixin):
-
-    def __init__(self):
-        super().__init__()
-        self._entries = []
-        self._menus = {}
-
-    def add_menu(self, id, label=None, to=None):
-        self._entries.append(dict(id=id, label=label, parent=to))
-
-    def add_link(self, id, label=None, to=None, endpoint=None, url=None):
-        link = dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
-        self._entries.append(link)
-
-    def init_app(self, app):
-        self.load_project(app)
-        self._build_navigation()
-        self._build_menus()
-        app.jinja_env.globals.update(menus=self._menus)
-
-    def _build_navigation(self):
-        self.add_menu("public_primary_nav")
-        self.add_menu("public_secondary_nav")
-        self.add_menu("public_utility_nav")
-        self.add_menu("public_account_nav")
-        self.add_menu("public_legal_nav")
-        self.add_menu("public_social_nav")
-        self.add_menu("auth_primary_nav")
-        self.add_menu("auth_utility_nav")
-        self.add_menu("dashboard_primary_nav")
-        self.add_menu("dashboard_secondary_nav")
-        self.add_menu("dashboard_utility_nav")
-        self.add_menu("dashboard_account_nav")
-
-    def _build_menus(self):
-        self.__create_all_menus()
-        self.__build_menu_tree()
-
-    def __create_all_menus(self):
-        menus = self._menus
-        for entry in self._entries:
-            if "url" in entry or "endpoint" in entry:
-                continue
-            menus[entry["id"]] = {
-                "id": entry["id"],
-                "label": entry["label"],
-                "children": [],
-            }
-
-    def __build_menu_tree(self):
-        menus = self._menus
-        for entry in self._entries:
-            child_id = entry["id"]
-            parent_id = entry.pop("parent")
-            if parent_id is not None:
-                if "url" in entry or "endpoint" in entry:
-                    child = entry.copy()
-                else:
-                    child = menus[child_id]
-                parent = menus[parent_id]
-                parent["children"].append(child)
-
-    @classmethod
-    def _find_navigations(cls, app):
-        app.logger.debug("looking for navigations...")
-        project_dir = os.path.dirname(app.instance_path)
-        while "app" in project_dir:
-            project_dir = os.path.dirname(project_dir)
-
-        modules_dir = os.path.join(project_dir, "modules")
-        if os.path.isdir(modules_dir):
-            for module_name in os.listdir(modules_dir):
-                if module_name.startswith("_"):
-                    continue
-                cls.__import_navigation(modules_dir, module_name)
-
-    @classmethod
-    def __import_navigation(cls, modules_dir, module_name):
-        module_dir = os.path.join(modules_dir, module_name)
-        for file_name in ("navigation", "pages"):
-            file_path = os.path.join(module_dir, f"{file_name}.py")
-            if os.path.isfile(file_path):
-                root = f"modules.{module_name}.{file_name}"
-                importlib.import_module(root)
-
-
-class ProjectAdmin(ProjectLoaderMixin, Admin):
-
-    def init_app(self, app, *args, **kwargs):
-        super().init_app(app, *args, **kwargs)
-        project_name = app.config["PIGAL_PROJECT_NAME"]
-        self.name = f"{project_name} Admin"
-        self.load_project(app)

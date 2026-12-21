@@ -1,21 +1,22 @@
 from unittest.mock import MagicMock
 import pytest
 from flask_admin import Admin
-from pigal_flask.extensions import ProjectAdmin
+from pigal_flask.components import DBAdmin
 from pigal_flask.utils import ProjectLoaderMixin
 
 
 def test_is_admin_subclass():
-    assert issubclass(ProjectAdmin, Admin)
+    assert issubclass(DBAdmin, Admin)
+
 
 def test_uses_project_loader_mixin():
-    assert issubclass(ProjectAdmin, ProjectLoaderMixin)
+    assert issubclass(DBAdmin, ProjectLoaderMixin)
 
 
 @pytest.fixture
 def admin():
     # Given
-    admin = ProjectAdmin()
+    admin = DBAdmin()
     admin.load_project = MagicMock()
     return admin
 
@@ -24,9 +25,8 @@ def admin():
 def app():
     # Given
     app = MagicMock()
-    app.config = {"PIGAL_PROJECT_NAME":"MyModule"}
+    app.config = {"PIGAL_PROJECT_NAME": "MyModule"}
     return app
-
 
 
 def test_init_app_loads_project(app, admin):
@@ -43,5 +43,3 @@ def test_init_app_sets_admin_name(app, admin):
 
     # Then
     assert admin.name == "MyModule Admin"
-
-
