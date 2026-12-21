@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from app.extensions import db
+from app.extensions import db, rbac
 from .models import Item
 
 
@@ -12,18 +12,21 @@ def index():
 
 
 @bp.get("/items")
+@rbac.login_required
 def get_items():
     items = Item.query.order_by(Item.id.desc()).all()
     return render_template("[[ cookiecutter.module_dir ]]/items/index.jinja", items=items)
 
 
 @bp.get("/items/<int:item_id>")
+@rbac.login_required
 def get_item(item_id):
     item = db.get_or_404(Item, item_id)
     return render_template("[[ cookiecutter.module_dir ]]/items/detail.jinja", item=item)
 
 
 @bp.route("/items/create", methods=["GET", "POST"])
+@rbac.login_required
 def create_item():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
@@ -41,6 +44,7 @@ def create_item():
 
 
 @bp.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+@rbac.login_required
 def edit_item(item_id):
     item = db.get_or_404(Item, item_id)
 
@@ -61,6 +65,7 @@ def edit_item(item_id):
 
 
 @bp.post("/items/<int:item_id>/delete")
+@rbac.login_required
 def delete_item(item_id):
     item = db.get_or_404(Item, item_id)
 

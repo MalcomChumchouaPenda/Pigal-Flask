@@ -1,0 +1,67 @@
+
+{% extends "layouts/dashboard.jinja" %}
+{% set active_id = '[[ cookiecutter.module_name ]]' %}
+
+{% block title %} Dashboard - [[ cookiecutter.module_name ]] {% endblock %}
+
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-3">[[ cookiecutter.module_name ]]</h2>
+
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Items</h3>
+        <a href="{{ url_for('[[ cookiecutter.module_dir ]].create_item') }}"
+           class="btn btn-primary">
+            New item
+        </a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ item.title }}</td>
+                <td>
+                    <a href="{{ url_for('[[ cookiecutter.module_dir ]].get_item', item_id=item.id) }}"
+                       class="btn btn-sm btn-info">
+                        View
+                    </a>
+
+                    <a href="{{ url_for('[[ cookiecutter.module_dir ]].edit_item', item_id=item.id) }}"
+                       class="btn btn-sm btn-warning">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('[[ cookiecutter.module_dir ]].delete_item', item_id=item.id) }}"
+                          class="d-inline">
+                        <button type="submit"
+                                class="btn btn-sm btn-danger">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="text-center">
+                    No items found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}
