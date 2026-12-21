@@ -1,0 +1,12 @@
+{% extends "layouts/dashboard.jinja" %}
+{% set active_id = '[[ cookiecutter.module_name ]]' %}
+
+{% block title %} Dashboard - [[ cookiecutter.module_name ]] {% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1>Edit item</h1>
+
+    {% include "[[ cookiecutter.module_dir ]]/items/_form.jinja" %}
+</div>
+{% endblock %}

@@ -31,6 +31,11 @@ def test_has_resources_dict(registry):
     assert registry.resources == {}
 
 
+def test_has_models_dict(registry):
+    # Then
+    assert registry.models == {}
+
+
 @pytest.fixture
 def project_dir(tmp_path_factory, monkeypatch):
     # Given
@@ -96,6 +101,18 @@ def test_inspect_app_registers_module_resources(app, project_dir, registry):
     assert registry.resources["demo"] == sys.modules["modules.demo.resources"]
 
 
+def test_inspect_app_registers_module_models(app, project_dir, registry):
+    # Given
+    (project_dir / "modules/demo").mkdir(parents=True)
+    (project_dir / "modules/demo/models.py").touch()
+
+    # When
+    registry.inspect_app(app)
+
+    # Then
+    assert registry.models["demo"] == sys.modules["modules.demo.models"]
+
+
 def test_inspect_app_ignores_private_module_navigation(app, project_dir, registry):
     # Given
     (project_dir / "modules/_demo").mkdir(parents=True)
@@ -133,3 +150,16 @@ def test_inspect_app_ignores_private_module_resources(app, project_dir, registry
     # Then
     assert "modules._demo.resources" not in sys.modules
     assert "_demo" not in registry.resources
+
+    
+def test_inspect_app_ignores_private_module_models(app, project_dir, registry):
+    # Given
+    (project_dir / "modules/_demo").mkdir(parents=True)
+    (project_dir / "modules/_demo/models.py").touch()
+
+    # When
+    registry.inspect_app(app)
+
+    # Then
+    assert "modules._demo.models" not in sys.modules
+    assert "_demo" not in registry.models

@@ -6,6 +6,7 @@ from functools import wraps
 from flask import Blueprint
 from flask_restx import Api, Namespace
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import declared_attr
 from sqlalchemy.exc import SAWarning
 
 from . import exceptions as exc
@@ -84,7 +85,7 @@ warnings.filterwarnings(
 )
 
 
-class ProjectDB(SQLAlchemy):
+class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
 
     def __init__(self, *args, **kwargs):
         kwargs["disable_autonaming"] = True
@@ -92,57 +93,41 @@ class ProjectDB(SQLAlchemy):
         setattr(self.Model, "__tablename__", utils.tablename)
         setattr(self.Model, "__bind_key__", utils.bind_key)
 
+
     def init_app(self, app):
-        self._check_db_config(app)
-        self._prepare_db(app)
+        app.logger.debug("looking for databases...")
+        registry = self.load_project(app)
+        self.__prepare_default_db_config(app, registry)
+        self.__prepare_modules_db_config(app, registry)
         super().init_app(app)
 
-    def _check_db_config(self, app):
-        for name in ("PIGAL_DB_URI_TEMPLATE",):
-            if name not in app.config:
-                msg = f"Configuration parameter '{name}' is missing"
-                raise exc.InvalidProjectConfig(msg)
 
-    @classmethod
-    def _minify_uri(cls, uri):
-        if len(uri) > 50:
-            return uri[:20] + "..." + uri[-20:]
-        return uri
-
-    def _prepare_db(self, app):
-        app.logger.debug("looking for databases...")
-        project_dir = os.path.dirname(app.instance_path)
+    def __prepare_default_db_config(self, app, registry):
         uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
-        uri_args = {"project_dir": project_dir}
-
-        # by default
-        uri_args["backend_id"] = "default"
+        uri_args = {"project_dir": registry.project_dir, "module_id":"default"}
         uri = uri_template.format_map(uri_args)
-        min_uri = self._minify_uri(uri)
+        min_uri = self.__minify_uri(uri)
         app.config["SQLALCHEMY_DATABASE_URI"] = uri
         app.logger.debug(f"Prepare database: default => {min_uri}")
 
-        # by backends
-        backends_dir = os.path.join(project_dir, "backends")
+    def __prepare_modules_db_config(self, app, registry):
+        uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
+        uri_args = {"project_dir": registry.project_dir}
         bind_keys = {}
-        if os.path.isdir(backends_dir):
-            for name in os.listdir(backends_dir):
-                if name.startswith("_"):
-                    continue
-                modelspath = os.path.join(backends_dir, name, "models.py")
-                if not os.path.isfile(modelspath):
-                    continue
-                _ = importlib.import_module(f"backends.{name}.models")
-
-                # create binds for sqlalchemy
-                uri_args["backend_id"] = name
-                uri = uri_template.format_map(uri_args)
-                min_uri = self._minify_uri(uri)
-                bind_keys[name] = uri
-                app.logger.debug(f"Prepare database: {name} => {min_uri}")
-
-        # store models binds
+        for name in registry.models.keys():
+            uri_args["module_id"] = name
+            uri = uri_template.format_map(uri_args)
+            min_uri = self.__minify_uri(uri)
+            bind_keys[name] = uri
+            app.logger.debug(f"Prepare database: {name} => {min_uri}")
         app.config["SQLALCHEMY_BINDS"] = bind_keys
+
+
+    @classmethod
+    def __minify_uri(cls, uri):
+        if len(uri) > 50:
+            return uri[:20] + "..." + uri[-20:]
+        return uri
 
 
 class ProjectRBAC:

@@ -47,28 +47,38 @@ def test_check_dir_requires_modules_dir(checker, project_dir):
 
 def test_check_config_requires_project_name(checker):
     # Given
-    config = {"PIGAL_PROJECT_VERSION": "1.0"}
+    config = {}
 
     # When
     with pytest.raises(InvalidProjectConfig) as exc_info:
         checker._check_config(config)
 
     # Then
-    err_msg = "Configuration parameter 'PIGAL_PROJECT_NAME' is missing"
-    assert str(exc_info.value) == err_msg
+    assert "'PIGAL_PROJECT_NAME' is missing" in str(exc_info.value)
 
 
 def test_check_config_requires_project_version(checker):
     # Given
-    config = {"PIGAL_PROJECT_NAME": "test"}
+    config = {}
 
     # When
     with pytest.raises(InvalidProjectConfig) as exc_info:
         checker._check_config(config)
 
     # Then
-    err_msg = "Configuration parameter 'PIGAL_PROJECT_VERSION' is missing"
-    assert str(exc_info.value) == err_msg
+    assert "'PIGAL_PROJECT_VERSION' is missing" in str(exc_info.value)
+
+
+def test_check_config_requires_db_uri_template(checker):
+    # Given
+    config = {}
+
+    # When
+    with pytest.raises(InvalidProjectConfig) as exc_info:
+        checker._check_config(config)
+
+    # Then
+    assert "'PIGAL_DB_URI_TEMPLATE' is missing" in str(exc_info.value)
 
 
 def test_check_project_checks_dir_and_config(checker, project_dir):

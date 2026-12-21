@@ -60,15 +60,10 @@ def test_generates_navigation_with_basic_template(basic_module):
     assert 'label="MyModule"' in code
 
 
-@pytest.fixture(scope="module")
-def custom_module(module_factory):
-    # Given
-    return module_factory("my_module", "--name", "MyCustomModule")
-
-
-def test_generates_navigation_with_custom_name(custom_module):
+def test_generates_navigation_with_custom_name(module_factory):
     # When
-    code = (custom_module / "navigation.py").read_text()
+    basic_module = module_factory("my_module", "--name", "MyCustomModule")
+    code = (basic_module / "navigation.py").read_text()
 
     # Then
     assert 'label="MyCustomModule"' in code
@@ -88,6 +83,33 @@ def test_creates_expected_structure_with_standard_template(standard_module):
     assert (standard_module / "pages.py").is_file()
     assert (standard_module / "admin.py").is_file()
     assert (standard_module / "models.py").is_file()
+
+
+def test_generates_pages_with_standard_template(standard_module):
+    # When
+    code = (standard_module / "pages.py").read_text()
+
+    # Then
+    assert "from flask import Blueprint" in code
+    assert 'bp = Blueprint("my_module", __name__)' in code
+    assert '@bp.get("/")' in code
+    assert '@bp.get("/items")' in code
+    assert '@bp.get("/items/<int:item_id>")' in code
+    assert '@bp.route("/items/create", methods=["GET", "POST"])' in code
+    assert '@bp.route("/items/<int:item_id>/edit", methods=["GET", "POST"])' in code
+    assert '@bp.post("/items/<int:item_id>/delete")' in code
+
+
+def test_generates_models_with_standard_template(standard_module):
+    # When
+    code = (standard_module / "models.py").read_text()
+
+    # Then
+    assert 'from app.extensions import db' in code
+    assert 'class Item(db.Model):' in code
+    assert '__tablename__ = "items"' in code
+    assert 'id = db.Column(db.Integer, primary_key=True)' in code
+    assert 'title = db.Column(db.String(120), nullable=False)' in code
 
 
 @pytest.fixture(scope="module")
@@ -111,6 +133,19 @@ def test_generates_resources_with_api_template(api_module):
     # Then
     assert "from flask_restx import Namespace" in code
     assert 'ns = Namespace("my_module")' in code
+
+
+def test_generates_models_with_api_template(api_module):
+    # When
+    code = (api_module / "models.py").read_text()
+
+    # Then
+    assert 'from app.extensions import db' in code
+    assert 'class Item(db.Model):' in code
+    assert '__tablename__ = "items"' in code
+    assert 'id = db.Column(db.Integer, primary_key=True)' in code
+    assert 'title = db.Column(db.String(120), nullable=False)' in code
+
 
 
 @pytest.fixture(scope="module")
@@ -138,6 +173,12 @@ def test_generates_pages_for_full_template(full_module):
     # Then
     assert "from flask import Blueprint" in code
     assert 'bp = Blueprint("my_module", __name__)' in code
+    assert '@bp.get("/")' in code
+    assert '@bp.get("/items")' in code
+    assert '@bp.get("/items/<int:item_id>")' in code
+    assert '@bp.route("/items/create", methods=["GET", "POST"])' in code
+    assert '@bp.route("/items/<int:item_id>/edit", methods=["GET", "POST"])' in code
+    assert '@bp.post("/items/<int:item_id>/delete")' in code
 
 
 def test_generates_resources_for_full_template(full_module):
@@ -147,6 +188,19 @@ def test_generates_resources_for_full_template(full_module):
     # Then
     assert "from flask_restx import Namespace" in code
     assert 'ns = Namespace("my_module")' in code
+
+
+
+def test_generates_models_with_full_template(full_module):
+    # When
+    code = (full_module / "models.py").read_text()
+
+    # Then
+    assert 'from app.extensions import db' in code
+    assert 'class Item(db.Model):' in code
+    assert '__tablename__ = "items"' in code
+    assert 'id = db.Column(db.Integer, primary_key=True)' in code
+    assert 'title = db.Column(db.String(120), nullable=False)' in code
 
 
 def test_fails_outside_project(tmp_path, monkeypatch):

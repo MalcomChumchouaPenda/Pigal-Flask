@@ -30,6 +30,7 @@ class ModuleRegistry:
         self.navigations = {}
         self.pages = {}
         self.resources = {}
+        self.models = {}
 
     def inspect_app(self, app):
         app.logger.debug("looking for modules...")
@@ -51,6 +52,7 @@ class ModuleRegistry:
                 self.__import_navigation(modules_dir, module_name)
                 self.__import_pages(modules_dir, module_name)
                 self.__import_resources(modules_dir, module_name)
+                self.__import_models(modules_dir, module_name)
 
     def __import_navigation(self, modules_dir, module_name):
         file_path = os.path.join(modules_dir, module_name, "navigation.py")
@@ -73,8 +75,21 @@ class ModuleRegistry:
             module = importlib.import_module(root)
             self.resources[module_name] = module
 
+    def __import_models(self, modules_dir, module_name):
+        file_path = os.path.join(modules_dir, module_name, "models.py")
+        if os.path.isfile(file_path):
+            root = f"modules.{module_name}.models"
+            module = importlib.import_module(root)
+            self.models[module_name] = module
+
 
 class ProjectChecker:
+
+    REQUIRED_CONFIG = (
+        "PIGAL_PROJECT_NAME", 
+        "PIGAL_PROJECT_VERSION", 
+        "PIGAL_DB_URI_TEMPLATE",
+    )
 
     def check_project(self, app):
         app.logger.debug("checking project...")
@@ -96,10 +111,12 @@ class ProjectChecker:
                 raise InvalidProjectStructure(msg)
 
     def _check_config(self, config):
-        for name in ("PIGAL_PROJECT_NAME", "PIGAL_PROJECT_VERSION"):
+        missing = []
+        for name in self.REQUIRED_CONFIG:
             if name not in config:
-                msg = f"Configuration parameter '{name}' is missing"
-                raise InvalidProjectConfig(msg)
+                missing.append(f"'{name}' is missing in app.config")
+        if len(missing) > 0:
+            raise InvalidProjectConfig("\n".join(missing))
 
 
 class ProjectLoaderMixin:

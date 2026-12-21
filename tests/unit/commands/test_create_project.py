@@ -25,6 +25,7 @@ def test_creates_project_structure(basic_project):
     # Then
     assert os.path.isdir(basic_project)
     assert os.path.isdir(str(basic_project / "app"))
+    assert os.path.isdir(str(basic_project / "databases"))
     assert os.path.isdir(str(basic_project / "migrations"))
     assert os.path.isdir(str(basic_project / "modules"))
     assert os.path.isdir(str(basic_project / "tests"))
@@ -48,6 +49,7 @@ def test_creates_app_default_config(basic_project):
     # Then
     assert 'PIGAL_PROJECT_NAME = "MyProject"' in code
     assert 'PIGAL_PROJECT_VERSION = "1.0"' in code
+    assert 'PIGAL_DB_URI_TEMPLATE = "sqlite:///{project_dir}/databases/{module_id}.db"' in code
 
 
 def test_creates_app_theme(basic_project):
