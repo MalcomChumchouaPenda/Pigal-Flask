@@ -1,9 +1,9 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from app.extensions import db, rbac
+from flask import render_template, request, redirect, url_for, flash
+from app.extensions import ui, db, rbac
 from .models import Item
 
 
-bp = Blueprint("[[ cookiecutter.module_dir ]]", __name__)
+bp = ui.Blueprint("[[ cookiecutter.module_dir ]]", __name__)
 
 
 @bp.get("/")

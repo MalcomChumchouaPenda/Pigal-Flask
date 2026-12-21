@@ -1,8 +1,8 @@
-from flask import Blueprint, render_template
-from app.extensions import rbac
+from flask import render_template
+from app.extensions import ui, rbac
 
 
-bp = Blueprint("home", __name__)
+bp = ui.Blueprint("home", __name__)
 
 
 @bp.route("/")

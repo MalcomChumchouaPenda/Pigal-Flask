@@ -1,7 +1,6 @@
 from unittest.mock import MagicMock
 import pytest
-from flask import Blueprint
-from pigal_flask.extensions import ProjectUI
+from pigal_flask.extensions import ProjectUI, UIBlueprint
 from pigal_flask.utils import ProjectLoaderMixin
 
 
@@ -9,13 +8,20 @@ def test_uses_project_loader_mixin():
     assert issubclass(ProjectUI, ProjectLoaderMixin)
 
 
-FakeUINavigation = MagicMock()
-FakeDBAdmin = MagicMock()
+class FakeUIBlueprint:
+    pass
+
+class FakeUINavigation:
+    pass
+
+class FakeDBAdmin:
+    pass
 
 
 @pytest.fixture
 def ui(monkeypatch):
     # Given
+    monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
     monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
     return ProjectUI()
@@ -23,12 +29,17 @@ def ui(monkeypatch):
 
 def test_has_db_admin(ui):
     # Then
-    assert ui.admin is FakeDBAdmin.return_value
+    assert isinstance(ui.admin, FakeDBAdmin)
 
 
 def test_has_ui_navigation(ui):
     # Then
-    assert ui.navigation is FakeUINavigation.return_value
+    assert isinstance(ui.navigation, FakeUINavigation)
+
+
+def test_has_ui_blueprint_class(ui):
+    # Then
+    assert ui.Blueprint is FakeUIBlueprint
 
 
 @pytest.fixture
@@ -42,49 +53,12 @@ def app():
     return app
 
 
-def test_register_pages_registers_blueprint(app, ui):
-    # Given
-    demo_pages = MagicMock(bp=Blueprint("demo", "test.demo"))
-    registry = MagicMock(pages={"demo": demo_pages})
-
-    # When
-    ui._register_pages(app, registry)
-
-    # Then
-    app.register_blueprint.assert_any_call(demo_pages.bp, url_prefix="/demo")
-
-
-def test_register_pages_configures_blueprint(app, ui):
-    # Given
-    demo_pages = MagicMock(bp=Blueprint("demo", "test.demo"))
-    registry = MagicMock(pages={"demo": demo_pages})
-
-    # When
-    ui._register_pages(app, registry)
-
-    # Then
-    assert demo_pages.bp.template_folder == "./templates"
-
-
-def test_register_pages_registers_home_with_no_prefix(app, ui):
-    # Given
-    home_pages = MagicMock(bp=Blueprint("home", "test.home"))
-    registry = MagicMock(pages={"home": home_pages})
-
-    # When
-    ui._register_pages(app, registry)
-
-    # Then
-    app.register_blueprint.assert_any_call(home_pages.bp, url_prefix="/")
-
-
 @pytest.fixture
 def ui_before_init(ui):
     # Given
     ui.admin = MagicMock()
     ui.navigation = MagicMock()
     ui.load_project = MagicMock()
-    ui._register_pages = MagicMock()
     return ui
 
 
@@ -121,9 +95,10 @@ def test_init_app_calls_ui_navigation(app, ui_before_init):
     ui.navigation.init_app.assert_called_once_with(app)
 
 
-def test_init_app_registers_pages(app, ui_before_init):
+def test_init_app_registers_pages_blueprints(app, ui_before_init):
     # Given
-    registry = MagicMock()
+    demo = MagicMock(bp=FakeUIBlueprint())
+    registry = MagicMock(pages={"demo": demo})
     ui = ui_before_init
     ui.load_project.return_value = registry
 
@@ -131,7 +106,7 @@ def test_init_app_registers_pages(app, ui_before_init):
     ui.init_app(app)
 
     # Then
-    ui._register_pages.assert_called_once_with(app, registry)
+    app.register_blueprint.assert_any_call(demo.bp)
 
 
 def test_add_menu_uses_ui_navigation(ui):

@@ -1,14 +1,19 @@
 import os
-import warnings
 import importlib
-from functools import wraps
 
 from flask import Blueprint
 from flask_admin import Admin
-from flask_restx import Api, Namespace
-from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.exc import SAWarning
-from .utils import ProjectLoaderMixin, tablename, bind_key
+from .utils import ProjectLoaderMixin, tablename, bind_key, find_key
+
+
+class UIBlueprint(Blueprint):
+    def __init__(self, name, import_name):
+        template_folder = "./templates"
+        url_prefix = "/" if name == "home" else f"/{name}"
+        super().__init__(name, 
+                         import_name, 
+                         template_folder=template_folder, 
+                         url_prefix=url_prefix,)
 
 
 class UINavigation(ProjectLoaderMixin):

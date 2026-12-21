@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template
 
+from flask import render_template
+from app.extensions import ui
 
-bp = Blueprint("[[ cookiecutter.module_dir ]]", __name__)
+bp = ui.Blueprint("[[ cookiecutter.module_dir ]]", __name__)
 
 
 @bp.route("/")

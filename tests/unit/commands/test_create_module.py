@@ -48,8 +48,8 @@ def test_generates_pages_with_basic_template(basic_module):
     code = (basic_module / "pages.py").read_text()
 
     # Then
-    assert "from flask import Blueprint" in code
-    assert 'bp = Blueprint("my_module", __name__)' in code
+    assert "from app.extensions import ui" in code
+    assert 'bp = ui.Blueprint("my_module", __name__)' in code
 
 
 def test_generates_navigation_with_basic_template(basic_module):
@@ -90,8 +90,8 @@ def test_generates_pages_with_standard_template(standard_module):
     code = (standard_module / "pages.py").read_text()
 
     # Then
-    assert "from flask import Blueprint" in code
-    assert 'bp = Blueprint("my_module", __name__)' in code
+    assert "from app.extensions import ui" in code
+    assert 'bp = ui.Blueprint("my_module", __name__)' in code
     assert '@bp.get("/")' in code
     assert '@bp.get("/items")' in code
     assert '@bp.get("/items/<int:item_id>")' in code
@@ -168,8 +168,8 @@ def test_generates_pages_for_full_template(full_module):
     code = (full_module / "pages.py").read_text()
 
     # Then
-    assert "from flask import Blueprint" in code
-    assert 'bp = Blueprint("my_module", __name__)' in code
+    assert "from app.extensions import ui" in code
+    assert 'bp = ui.Blueprint("my_module", __name__)' in code
     assert '@bp.get("/")' in code
     assert '@bp.get("/items")' in code
     assert '@bp.get("/items/<int:item_id>")' in code

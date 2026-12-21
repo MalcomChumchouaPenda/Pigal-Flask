@@ -9,7 +9,7 @@ from flask_restx import Api, Namespace
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
-from .components import UINavigation, DBAdmin
+from .components import UINavigation, UIBlueprint, DBAdmin
 from .utils import ProjectLoaderMixin, tablename, bind_key
 
 
@@ -57,27 +57,25 @@ class ProjectAPI(ProjectLoaderMixin):
 
 class ProjectUI(ProjectLoaderMixin):
 
+
     def __init__(self, app=None):
         super().__init__()
+        self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
         self.admin = DBAdmin()
         if app is not None:
             self.init_app(app)
 
     def init_app(self, app):
-        registry = self.load_project(app)
-        self._register_pages(app, registry)
         self.navigation.init_app(app)
         self.admin.init_app(app)
-
-    def _register_pages(self, app, registry):
+        registry = self.load_project(app)
         for name, module in registry.pages.items():
             for attr in vars(module).values():
-                if isinstance(attr, Blueprint):
-                    attr.template_folder = "./templates"
-                    url_prefix = "/" if name == "home" else f"/{name}"
-                    app.register_blueprint(attr, url_prefix=url_prefix)
-                    app.logger.info(f"Register ui pages: {name} => {url_prefix}")
+                if isinstance(attr, UIBlueprint):
+                    app.register_blueprint(attr)
+                    app.logger.info(f"Register ui pages: {name}")
+
 
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)

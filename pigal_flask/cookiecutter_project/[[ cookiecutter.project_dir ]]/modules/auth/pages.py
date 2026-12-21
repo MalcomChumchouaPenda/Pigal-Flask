@@ -1,11 +1,10 @@
-from flask import Blueprint
 from flask import render_template, request, redirect, url_for
 from flask_login import login_user, logout_user
-from app.extensions import rbac
+from app.extensions import ui, rbac
 from .models import USERS
 
 
-bp = Blueprint("auth", __name__)
+bp = ui.Blueprint("auth", __name__)
 
 
 @rbac.unauthenticated_handler
