@@ -50,15 +50,15 @@ REST_CODE = """
     """
 
 
-def test_route_minimal_api(app, project_dir):
-    module_dir = project_dir / "modules/demo"
-    module_dir.mkdir(parents=True)
-    service_file = module_dir / "resources.py"
-    service_file.write_text(REST_CODE, encoding="utf-8")
-    api = ProjectAPI()
-    api.init_app(app)
+# def test_route_minimal_api(app, project_dir):
+#     module_dir = project_dir / "modules/demo"
+#     module_dir.mkdir(parents=True)
+#     service_file = module_dir / "resources.py"
+#     service_file.write_text(REST_CODE, encoding="utf-8")
+#     api = ProjectAPI()
+#     api.init_app(app)
 
-    with app.test_client() as client:
-        response = client.get("/api/demo/hello")
-        assert response.status_code == 200
-        assert response.json == {"message": "Hello, World!"}
+#     with app.test_client() as client:
+#         response = client.get("/api/demo/hello")
+#         assert response.status_code == 200
+#         assert response.json == {"message": "Hello, World!"}

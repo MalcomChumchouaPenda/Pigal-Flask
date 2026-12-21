@@ -3,7 +3,16 @@ import importlib
 
 from flask import Blueprint
 from flask_admin import Admin
+from flask_restx import Namespace
 from .utils import ProjectLoaderMixin, tablename, bind_key, find_key
+
+
+class APINamespace(Namespace):
+    
+    def model(self, name, *args, **kwargs):
+        prefixed_name = f"{self.name}_{name}"
+        return super().model(prefixed_name, *args, **kwargs)
+
 
 
 class UIBlueprint(Blueprint):
@@ -13,7 +22,7 @@ class UIBlueprint(Blueprint):
         super().__init__(name, 
                          import_name, 
                          template_folder=template_folder, 
-                         url_prefix=url_prefix,)
+                         url_prefix=url_prefix)
 
 
 class UINavigation(ProjectLoaderMixin):

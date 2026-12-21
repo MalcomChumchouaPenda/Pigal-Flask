@@ -1,9 +1,9 @@
-from flask_restx import Namespace, Resource, fields
-from app.extensions import db
+from flask_restx import Resource, fields
+from app.extensions import api, db
 from .models import Item
 
 
-ns = Namespace("[[ cookiecutter.module_dir ]]")
+ns = api.Namespace("[[ cookiecutter.module_dir ]]")
 
 
 item_model = ns.model("[[ cookiecutter.module_dir ]].Item", {

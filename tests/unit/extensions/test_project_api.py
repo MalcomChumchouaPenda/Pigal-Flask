@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 import pytest
 from flask import Blueprint
-from flask_restx import Api, Namespace, fields
+from flask_restx import Api
 from pigal_flask.extensions import ProjectAPI
 from pigal_flask.utils import ProjectLoaderMixin
 
@@ -10,10 +10,33 @@ def test_uses_project_loader_mixin():
     assert issubclass(ProjectAPI, ProjectLoaderMixin)
 
 
+
+class FakeNamespace:
+    pass
+
+
 @pytest.fixture
-def api():
+def api(monkeypatch):
     # Given
+    monkeypatch.setattr("pigal_flask.extensions.APINamespace", FakeNamespace)
     return ProjectAPI()
+
+
+def test_has_api_namespace(api):
+    # Then
+    assert api.Namespace is FakeNamespace
+
+def test_has_private_preconfigured_rest_api(api):
+    assert isinstance(api._api_bp, Blueprint)
+    assert api._api_bp.name == "api"
+    assert api._api_bp.import_name == "pigal_flask.extensions"
+    assert api._api_bp.url_prefix == "/api"
+
+def test_has_private_preconfigured_api_blueprint(api):
+    assert isinstance(api._rest_api, Api)
+    assert api._rest_api.app is api._api_bp
+
+
 
 
 @pytest.fixture
@@ -27,66 +50,27 @@ def app():
     return app
 
 
-def test_prepare_rest_api_creates_api_blueprint(app, api):
-    # When
-    api._prepare_rest_api(app)
-
-    # Then
-    assert isinstance(api._api_bp, Blueprint)
-    assert api._api_bp.name == "api"
-    assert api._api_bp.import_name == "pigal_flask.extensions"
-    assert api._api_bp.url_prefix == "/api"
-
-
-def test_prepare_rest_api_creates_rest_api(app, api):
-    # When
-    api._prepare_rest_api(app)
-
-    # Then
-    assert isinstance(api._rest_api, Api)
-    assert api._rest_api.app == api._api_bp
-    assert api._rest_api.title == "demo API"
-    assert api._rest_api.version == "0.1"
-
-
-def test_register_resources_registers_namespace(app, api):
-    # Given
-    demo_resources = MagicMock(ns=Namespace("demo"))
-    registry = MagicMock(resources={"demo": demo_resources})
-    api._rest_api = MagicMock()
-
-    # When
-    api._register_resources(app, registry)
-
-    # Then
-    api._rest_api.add_namespace.assert_any_call(demo_resources.ns, path="/demo")
-
-
-def test_register_resources_prefix_namespace_model(app, api):
-    # Given
-    ns = Namespace("demo")
-    demo_resources = MagicMock(ns=ns)
-    registry = MagicMock(resources={"demo": demo_resources})
-    api._rest_api = MagicMock()
-
-    # When
-    # model = ns.model("User", {"id": fields.Integer})
-    api._register_resources(app, registry)
-    model = ns.model("User", {"id": fields.Integer})
-
-    # Then
-    assert "id" in model
-    assert "demo_User" in ns.models
-    assert model.name == "demo_User"
-
-
 @pytest.fixture
 def api_before_init(api):
     # Given
     api.load_project = MagicMock()
-    api._prepare_rest_api = MagicMock()
-    api._register_resources = MagicMock()
+    api.add_namespace = MagicMock()
+    api._rest_api = MagicMock()
+    api._api_bp = MagicMock()
     return api
+
+
+
+def test_init_app_updates_rest_api_title_and_version(app, api_before_init):
+    # Given
+    api = api_before_init
+
+    # When
+    api.init_app(app)
+
+    # Then
+    assert api._rest_api.title == "demo API"
+    assert api._rest_api.version == "0.1"
 
 
 def test_init_app_load_project(app, api_before_init):
@@ -100,20 +84,23 @@ def test_init_app_load_project(app, api_before_init):
     api.load_project.assert_called_once_with(app)
 
 
-def test_init_app_prepares_rest_api(app, api_before_init):
+
+def test_init_app_register_preconfigured_blueprint(app, api_before_init):
     # Given
     api = api_before_init
+    api.app = MagicMock()
 
     # When
     api.init_app(app)
 
     # Then
-    api._prepare_rest_api.assert_called_once_with(app)
+    app.register_blueprint.assert_called_once_with(api._api_bp)
 
 
-def test_init_app_registers_resources(app, api_before_init):
+def test_init_app_registers_ressources_namespaces(app, api_before_init):
     # Given
-    registry = MagicMock()
+    demo = MagicMock(ns=FakeNamespace())
+    registry = MagicMock(resources={"demo": demo})
     api = api_before_init
     api.load_project.return_value = registry
 
@@ -121,4 +108,4 @@ def test_init_app_registers_resources(app, api_before_init):
     api.init_app(app)
 
     # Then
-    api._register_resources.assert_called_once_with(app, registry)
+    api._rest_api.add_namespace.assert_any_call(demo.ns, path="/demo")

@@ -130,8 +130,8 @@ def test_generates_resources_with_api_template(api_module):
     code = (api_module / "resources.py").read_text()
 
     # Then
-    assert "from flask_restx import Namespace" in code
-    assert 'ns = Namespace("my_module")' in code
+    assert "from app.extensions import api" in code
+    assert 'ns = api.Namespace("my_module")' in code
 
 
 def test_generates_models_with_api_template(api_module):
@@ -183,8 +183,8 @@ def test_generates_resources_for_full_template(full_module):
     code = (full_module / "resources.py").read_text()
 
     # Then
-    assert "from flask_restx import Namespace" in code
-    assert 'ns = Namespace("my_module")' in code
+    assert "from app.extensions import api" in code
+    assert 'ns = api.Namespace("my_module")' in code
 
 
 def test_generates_models_with_full_template(full_module):

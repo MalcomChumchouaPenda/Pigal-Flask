@@ -4,12 +4,11 @@ import importlib
 from functools import wraps
 
 from flask import Blueprint
-from flask_admin import Admin
-from flask_restx import Api, Namespace
+from flask_restx import Api
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
-from .components import UINavigation, UIBlueprint, DBAdmin
+from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
 from .utils import ProjectLoaderMixin, tablename, bind_key
 
 
@@ -17,42 +16,25 @@ class ProjectAPI(ProjectLoaderMixin):
 
     def __init__(self, app=None):
         super().__init__()
+        self._api_bp = Blueprint("api", __name__, url_prefix="/api")
+        self._rest_api = Api(self._api_bp)
+        self.Namespace = APINamespace
         if app is not None:
             self.init_app(app)
 
     def init_app(self, app):
         registry = self.load_project(app)
-        self._prepare_rest_api(app)
-        self._register_resources(app, registry)
-
-    def _prepare_rest_api(self, app):
-        config = app.config
-        title = config["PIGAL_PROJECT_NAME"] + " API"
-        version = config["PIGAL_PROJECT_VERSION"]
-        api_bp = Blueprint("api", __name__, url_prefix="/api")
-        rest_api = Api(api_bp, title=title, version=version)
-        app.register_blueprint(api_bp)
-        self._rest_api = rest_api
-        self._api_bp = api_bp
-
-    def _register_resources(self, app, registry):
         rest_api = self._rest_api
+        rest_api.title = app.config["PIGAL_PROJECT_NAME"] + " API"
+        rest_api.version = app.config["PIGAL_PROJECT_VERSION"]
+        app.register_blueprint(self._api_bp)
         for name, module in registry.resources.items():
             for attr in vars(module).values():
-                if isinstance(attr, Namespace):
-                    ns = self.__prefix_api_model(attr)
-                    rest_api.add_namespace(ns, path=f"/{name}")
-                    app.logger.info(f"Register api namespace: {name} => /{name}")
+                if isinstance(attr, APINamespace):
+                    rest_api.add_namespace(attr, path=f"/{name}")
+                    app.logger.info(f"Register api namespace: {name}")
 
-    def __prefix_api_model(self, namespace):
-        original = namespace.model
 
-        def model(name, *args, **kwargs):
-            name = f"{namespace.name}_{name}"
-            return original(name, *args, **kwargs)
-
-        namespace.model = model
-        return namespace
 
 
 class ProjectUI(ProjectLoaderMixin):
