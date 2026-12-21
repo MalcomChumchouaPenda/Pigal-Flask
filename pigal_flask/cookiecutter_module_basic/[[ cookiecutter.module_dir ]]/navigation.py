@@ -1,7 +1,7 @@
-from app.extensions import nav
+from app.extensions import ui
 
 
-nav.add_link(
+ui.add_link(
     "[[ cookiecutter.module_dir ]]",
     label="[[ cookiecutter.module_name ]]",
     to="public_primary_nav",
