@@ -40,7 +40,8 @@ def create_project(directory, name, version):
 @click.command("create-module")
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
-def create_module(directory, name):
+@click.option("-t", "--template", default='basic')
+def create_module(directory, name, template):
     """Create new module"""
     cur_dir = os.getcwd()
     modules_dir = os.path.join(cur_dir, "modules")
@@ -48,7 +49,7 @@ def create_module(directory, name):
         msg = "create-module must be executed from project dir"
         raise InvalidCommandContext(msg)
 
-    template = os.path.join(template_dir, "cookiecutter_module")
+    template = os.path.join(template_dir, f"cookiecutter_module_{template}")
     cookiecutter(
         template,
         no_input=True,
