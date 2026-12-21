@@ -4,14 +4,12 @@ import importlib
 from functools import wraps
 
 from flask import Blueprint
+from flask_admin import Admin
 from flask_restx import Api, Namespace
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.orm import declared_attr
 from sqlalchemy.exc import SAWarning
 
-from . import exceptions as exc
-from . import utils
-from .utils import ProjectLoaderMixin
+from .utils import ProjectLoaderMixin, tablename, bind_key
 
 
 class ProjectAPI(ProjectLoaderMixin):
@@ -90,8 +88,8 @@ class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
     def __init__(self, *args, **kwargs):
         kwargs["disable_autonaming"] = True
         super().__init__(*args, **kwargs)
-        setattr(self.Model, "__tablename__", utils.tablename)
-        setattr(self.Model, "__bind_key__", utils.bind_key)
+        setattr(self.Model, "__tablename__", tablename)
+        setattr(self.Model, "__bind_key__", bind_key)
 
 
     def init_app(self, app):
@@ -268,3 +266,12 @@ class ProjectNavigation(ProjectLoaderMixin):
             if os.path.isfile(file_path):
                 root = f"modules.{module_name}.{file_name}"
                 importlib.import_module(root)
+
+
+class ProjectAdmin(ProjectLoaderMixin, Admin):
+
+    def init_app(self, app, *args, **kwargs):
+        super().init_app(app, *args, **kwargs)
+        project_name = app.config["PIGAL_PROJECT_NAME"]
+        self.name = f"{project_name} Admin"
+        self.load_project(app)

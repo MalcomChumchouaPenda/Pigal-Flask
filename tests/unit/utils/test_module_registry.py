@@ -113,6 +113,19 @@ def test_inspect_app_registers_module_models(app, project_dir, registry):
     assert registry.models["demo"] == sys.modules["modules.demo.models"]
 
 
+def test_inspect_app_imports_module_admin(app, project_dir, registry):
+    # Given
+    (project_dir / "modules/demo").mkdir(parents=True)
+    (project_dir / "modules/demo/admin.py").touch()
+    (project_dir / "modules/demo/models.py").touch()
+
+    # When
+    registry.inspect_app(app)
+
+    # Then
+    assert sys.modules["modules.demo.admin"]
+
+
 def test_inspect_app_ignores_private_module_navigation(app, project_dir, registry):
     # Given
     (project_dir / "modules/_demo").mkdir(parents=True)

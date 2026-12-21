@@ -76,11 +76,13 @@ class ModuleRegistry:
             self.resources[module_name] = module
 
     def __import_models(self, modules_dir, module_name):
-        file_path = os.path.join(modules_dir, module_name, "models.py")
-        if os.path.isfile(file_path):
+        module_dir = os.path.join(modules_dir, module_name)
+        if os.path.isfile(os.path.join(module_dir, "models.py")):
             root = f"modules.{module_name}.models"
             module = importlib.import_module(root)
             self.models[module_name] = module
+            if os.path.isfile(os.path.join(module_dir, "admin.py")):
+                importlib.import_module(f"modules.{module_name}.admin")
 
 
 class ProjectChecker:
