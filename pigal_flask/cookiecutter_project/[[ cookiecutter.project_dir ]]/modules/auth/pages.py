@@ -21,7 +21,8 @@ def login():
         user = USERS.get(username)
         if user:
             login_user(user)
-            return redirect(url_for("home.dashboard"))
+            next_url = request.args.get("next")
+            return redirect(next_url or url_for("home.dashboard"))
 
     return render_template("auth/login.jinja")
 
