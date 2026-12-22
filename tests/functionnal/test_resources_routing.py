@@ -33,7 +33,7 @@ def test_get_basic_response(app, api, ns, client):
     @ns.route("/hello")
     class HelloWorld(api.Resource):
         def get(self):
-            return {'message': 'Hello, World!'}
+            return {"message": "Hello, World!"}
 
     # When
     api.add_namespace(ns)
@@ -43,7 +43,6 @@ def test_get_basic_response(app, api, ns, client):
     # Then
     assert response.status_code == 200
     assert response.json == {"message": "Hello, World!"}
-
 
 
 class FakeRBAC(RBACMixin):
@@ -70,7 +69,6 @@ class FakeRBAC(RBACMixin):
                 return True
 
 
-
 @pytest.fixture
 def secured_ns(api):
     # Given
@@ -78,12 +76,11 @@ def secured_ns(api):
 
     @api.unauthenticated_handler
     def on_unauthenticated():
-        return {"message":"unauthenticated"}, 401
-    
+        return {"message": "unauthenticated"}, 401
 
     @api.access_denied_handler
     def on_access_denied():
-        return {"message":"access denied"}, 403
+        return {"message": "access denied"}, 403
 
     return api.Namespace("demo")
 
@@ -102,8 +99,8 @@ def test_get_success_response_if_authenticated_user(app, api, secured_ns, client
     class HelloWorld(api.Resource):
         @secured_ns.require_login
         def get(self):
-            return {'message': 'Hello, World!'}
-        
+            return {"message": "Hello, World!"}
+
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
@@ -115,16 +112,14 @@ def test_get_success_response_if_authenticated_user(app, api, secured_ns, client
     assert response.json == {"message": "Hello, World!"}
 
 
-
-
 def test_get_error_reponse_if_unauthenticated_user(app, api, secured_ns, client):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
         @secured_ns.require_login
         def get(self):
-            return {'message': 'Hello, World!'}
-        
+            return {"message": "Hello, World!"}
+
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
@@ -135,15 +130,14 @@ def test_get_error_reponse_if_unauthenticated_user(app, api, secured_ns, client)
     assert response.json == {"message": "unauthenticated"}
 
 
-
 def test_get_success_response_if_access(app, api, secured_ns, client, user):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
         @secured_ns.accept_roles("role_a")
         def get(self):
-            return {'message': 'Hello, World!'}
-        
+            return {"message": "Hello, World!"}
+
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
@@ -161,8 +155,8 @@ def test_get_error_reponse_if_access_denied(app, api, secured_ns, client, user):
     class HelloWorld(api.Resource):
         @secured_ns.accept_roles("role_c")
         def get(self):
-            return {'message': 'Hello, World!'}
-        
+            return {"message": "Hello, World!"}
+
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)

@@ -4,4 +4,3 @@ from .models import Item
 
 
 ui.add_admin_view(ModelView(Item, db.session))
-

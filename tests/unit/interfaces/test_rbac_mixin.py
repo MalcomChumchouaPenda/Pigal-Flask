@@ -37,6 +37,3 @@ def test_has_roles_is_abstract_method():
     # Then
     assert method.__isabstractmethod__ is True
     assert list(signature.parameters) == ["self", "user", "roles"]
-
-
-

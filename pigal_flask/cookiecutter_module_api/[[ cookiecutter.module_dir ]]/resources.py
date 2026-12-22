@@ -6,10 +6,14 @@ from .models import Item
 ns = api.Namespace("[[ cookiecutter.module_dir ]]")
 
 
-item_model = ns.model("[[ cookiecutter.module_dir ]].Item", {
-    "id": fields.Integer(readonly=True),
-    "title": fields.String(required=True, max_length=120),
-})
+item_model = ns.model(
+    "[[ cookiecutter.module_dir ]].Item",
+    {
+        "id": fields.Integer(readonly=True),
+        "title": fields.String(required=True, max_length=120),
+    },
+)
+
 
 @ns.route("/items")
 class ItemList(Resource):
@@ -55,5 +59,3 @@ class ItemResource(Resource):
         db.session.delete(item)
         db.session.commit()
         return "", 204
-
-    

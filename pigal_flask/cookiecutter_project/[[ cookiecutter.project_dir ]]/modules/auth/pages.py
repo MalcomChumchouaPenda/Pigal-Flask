@@ -7,7 +7,6 @@ from .models import USERS
 bp = ui.Blueprint("auth", __name__)
 
 
-
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":

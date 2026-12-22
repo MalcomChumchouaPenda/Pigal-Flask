@@ -48,7 +48,7 @@ class CoreRegistry:
                         continue
                     found_classes.append(attr)
         return found_classes
-    
+
     def _find_modules_names(self, pattern):
         modules_dir = os.path.join(self.project_dir, "modules")
         found_names = []
@@ -58,25 +58,43 @@ class CoreRegistry:
                     continue
                 module_dir = os.path.join(modules_dir, module_name)
                 file_path1 = os.path.isfile(os.path.join(module_dir, f"{pattern}.py"))
-                file_path2 = os.path.isfile(os.path.join(module_dir, pattern, "__init__.py"))
+                file_path2 = os.path.isfile(
+                    os.path.join(module_dir, pattern, "__init__.py")
+                )
                 if os.path.isfile(file_path1) or os.path.isfile(file_path2):
                     found_names.append(f"modules.{module_name}.{pattern}")
         return found_names
 
 
-
 class APINamespace(Namespace):
 
-    def __init__(self, name, description=None, path=None, decorators=None, validate=None, authorizations=None, ordered=False, **kwargs):
-        super().__init__(name, description, path, decorators, validate, authorizations, ordered, **kwargs)
+    def __init__(
+        self,
+        name,
+        description=None,
+        path=None,
+        decorators=None,
+        validate=None,
+        authorizations=None,
+        ordered=False,
+        **kwargs,
+    ):
+        super().__init__(
+            name,
+            description,
+            path,
+            decorators,
+            validate,
+            authorizations,
+            ordered,
+            **kwargs,
+        )
         self.api = None
         self.rbac = None
-        
-    
+
     def model(self, name, *args, **kwargs):
         prefixed_name = f"{self.name}_{name}"
         return super().model(prefixed_name, *args, **kwargs)
-
 
     def require_login(self, func):
         @wraps(func)
@@ -106,7 +124,7 @@ class APINamespace(Namespace):
             return wrapper
 
         return decorator
-    
+
 
 class UIBlueprint(Blueprint):
 
@@ -115,11 +133,9 @@ class UIBlueprint(Blueprint):
         self.rbac = None
         template_folder = "./templates"
         url_prefix = "/" if name == "home" else f"/{name}"
-        super().__init__(name, 
-                         import_name, 
-                         template_folder=template_folder, 
-                         url_prefix=url_prefix)
-
+        super().__init__(
+            name, import_name, template_folder=template_folder, url_prefix=url_prefix
+        )
 
     def require_login(self, func):
         @wraps(func)
@@ -149,7 +165,7 @@ class UIBlueprint(Blueprint):
             return wrapper
 
         return decorator
-    
+
 
 class ProjectLoaderMixin:
 
@@ -269,7 +285,6 @@ class DBAdmin(ProjectLoaderMixin, Admin):
         self.name = f"{project_name} Admin"
         self.load_project(app)
 
-    
 
 class ProjectRegistry:
 
@@ -346,14 +361,13 @@ class ProjectRegistry:
 
 class ProjectChecker:
 
-    REQUIRED_DIRS = ('app', 'modules')
+    REQUIRED_DIRS = ("app", "modules")
     REQUIRED_CONFIG = (
-        "PIGAL_PROJECT_NAME", 
-        "PIGAL_PROJECT_VERSION", 
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_PROJECT_VERSION",
         "PIGAL_DB_URI_TEMPLATE",
         "PIGAL_RBAC_CLASS",
     )
-
 
     def check_project(self, app):
         app.logger.debug("checking project...")

@@ -9,11 +9,16 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
 from .utils import tablename, bind_key
-from .internals import UINavigation, UIBlueprint, DBAdmin, APINamespace, ProjectLoaderMixin
+from .internals import (
+    UINavigation,
+    UIBlueprint,
+    DBAdmin,
+    APINamespace,
+    ProjectLoaderMixin,
+)
 
 
 class ProjectAPI(ProjectLoaderMixin):
-
 
     def __init__(self, app=None, **kwargs):
         super().__init__()
@@ -33,7 +38,6 @@ class ProjectAPI(ProjectLoaderMixin):
         if app is not None:
             self.init_app(app)
 
-
     def init_app(self, app):
         registry = self.load_project(app)
         rest_api = self._rest_api
@@ -46,7 +50,6 @@ class ProjectAPI(ProjectLoaderMixin):
                     self.add_namespace(attr)
                     app.logger.info(f"Register api namespace: {name}")
 
-    
     def add_namespace(self, ns):
         ns.api = self
         ns.rbac = self.rbac
@@ -67,18 +70,14 @@ class ProjectAPI(ProjectLoaderMixin):
         return self._access_denied_handler()
 
 
-
-
-
 class ProjectUI(ProjectLoaderMixin):
-
 
     def __init__(self, app=None):
         super().__init__()
         self._unauthenticated_handler = None
         self._access_denied_handler = None
         self.rbac = None
-        
+
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
         self.admin = DBAdmin()
@@ -97,8 +96,6 @@ class ProjectUI(ProjectLoaderMixin):
                     app.register_blueprint(attr)
                     app.logger.info(f"Register ui pages: {name}")
 
-
-
     def unauthenticated_handler(self, func):
         self._unauthenticated_handler = func
         return func
@@ -113,7 +110,6 @@ class ProjectUI(ProjectLoaderMixin):
     def handle_access_denied(self):
         return self._access_denied_handler()
 
-    
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)
 
@@ -140,7 +136,6 @@ class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
         setattr(self.Model, "__tablename__", tablename)
         setattr(self.Model, "__bind_key__", bind_key)
 
-
     def init_app(self, app):
         app.logger.debug("looking for databases...")
         registry = self.load_project(app)
@@ -148,10 +143,9 @@ class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
         self._prepare_modules_db_config(app, registry)
         super().init_app(app)
 
-
     def _prepare_default_db_config(self, app, registry):
         uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
-        uri_args = {"project_dir": registry.project_dir, "module_id":"default"}
+        uri_args = {"project_dir": registry.project_dir, "module_id": "default"}
         uri = uri_template.format_map(uri_args)
         min_uri = self.__minify_uri(uri)
         app.config["SQLALCHEMY_DATABASE_URI"] = uri
@@ -169,12 +163,8 @@ class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
             app.logger.debug(f"Prepare database: {name} => {min_uri}")
         app.config["SQLALCHEMY_BINDS"] = bind_keys
 
-
     @classmethod
     def __minify_uri(cls, uri):
         if len(uri) > 50:
             return uri[:20] + "..." + uri[-20:]
         return uri
-
-
-

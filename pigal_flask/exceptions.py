@@ -9,7 +9,6 @@ class InvalidProjectConfig(Exception):
     pass
 
 
-
 class InvalidProjectAuth(Exception):
     pass
 

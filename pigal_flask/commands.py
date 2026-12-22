@@ -40,7 +40,7 @@ def create_project(directory, name, version):
 @click.command("create-module")
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
-@click.option("-t", "--template", default='basic')
+@click.option("-t", "--template", default="basic")
 def create_module(directory, name, template):
     """Create new module"""
     cur_dir = os.getcwd()

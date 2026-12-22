@@ -5,7 +5,6 @@ from flask_restx import Api, Resource, fields
 from pigal_flask.extensions import ProjectAPI
 
 
-
 def test_uses_project_loader_mixin():
     # Given
     from pigal_flask.internals import ProjectLoaderMixin
@@ -14,9 +13,10 @@ def test_uses_project_loader_mixin():
     assert issubclass(ProjectAPI, ProjectLoaderMixin)
 
 
-#----------------------------------------------------
+# ----------------------------------------------------
 #  PROPERTIES
-#----------------------------------------------------
+# ----------------------------------------------------
+
 
 class FakeNamespace:
     pass
@@ -73,14 +73,14 @@ def test_has_rbac(api):
     assert api.rbac is None
 
 
-#----------------------------------------------------
+# ----------------------------------------------------
 #  DECORATORS
-#----------------------------------------------------
+# ----------------------------------------------------
 
 
 def test_unauthenticated_handler_sets_private_unauthenticated_handler(api):
     # Given
-    func = lambda : True
+    func = lambda: True
 
     # When
     api.unauthenticated_handler(func)
@@ -91,7 +91,7 @@ def test_unauthenticated_handler_sets_private_unauthenticated_handler(api):
 
 def test_access_denied_handler_sets_private_access_denied_handler(api):
     # Given
-    func = lambda : True
+    func = lambda: True
 
     # When
     api.access_denied_handler(func)
@@ -100,10 +100,10 @@ def test_access_denied_handler_sets_private_access_denied_handler(api):
     assert api._access_denied_handler is func
 
 
-
-#----------------------------------------------------
+# ----------------------------------------------------
 #  BEHAVIORS
-#----------------------------------------------------
+# ----------------------------------------------------
+
 
 def test_handle_unauthenticated_calls_private_unauthenticated_handler(api):
     # Given
@@ -115,7 +115,6 @@ def test_handle_unauthenticated_calls_private_unauthenticated_handler(api):
     # Then
     api._unauthenticated_handler.assert_called_with()
 
-    
 
 def test_handle_access_denied_calls_private_access_denied_handler(api):
     # Given
@@ -147,8 +146,6 @@ def test_add_namespaces_uses_private_rest_api(api_without_namespaces):
 
     # Then
     api._rest_api.add_namespace.assert_called_with(ns, path="/demo")
-    
-
 
 
 def test_add_namespaces_sets_namespace_api(api_without_namespaces):
@@ -162,7 +159,7 @@ def test_add_namespaces_sets_namespace_api(api_without_namespaces):
 
     # Then
     assert ns.api is api
-    
+
 
 def test_add_namespaces_sets_namespace_rbac(api_without_namespaces):
     # Given
@@ -175,7 +172,6 @@ def test_add_namespaces_sets_namespace_rbac(api_without_namespaces):
 
     # Then
     assert ns.rbac is api.rbac
-
 
 
 @pytest.fixture

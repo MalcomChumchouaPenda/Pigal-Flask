@@ -79,16 +79,15 @@ class FakeRBAC(RBACMixin):
 def secured_bp():
     # Given
     ui = ProjectUI()
-    
+
     @ui.unauthenticated_handler
     def on_unauthenticated():
         return "Please login"
-    
 
     @ui.access_denied_handler
     def on_access_denied():
         return "Insufficient privileges"
-    
+
     bp = ui.Blueprint("demo", __name__)
     bp.rbac = FakeRBAC()
     bp.ui = ui

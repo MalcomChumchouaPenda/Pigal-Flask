@@ -3,9 +3,10 @@ import pytest
 from pigal_flask.extensions import ProjectUI
 
 
-#----------------------------------------------------
+# ----------------------------------------------------
 #  HIERARCHY
-#----------------------------------------------------
+# ----------------------------------------------------
+
 
 def test_uses_project_loader_mixin():
     # Given
@@ -15,9 +16,10 @@ def test_uses_project_loader_mixin():
     assert issubclass(ProjectUI, ProjectLoaderMixin)
 
 
-#----------------------------------------------------
+# ----------------------------------------------------
 #  PROPERTIES
-#----------------------------------------------------
+# ----------------------------------------------------
+
 
 class FakeUIBlueprint:
     pass
@@ -69,15 +71,15 @@ def test_has_rbac(ui):
     # Then
     assert ui.rbac is None
 
-    
-#----------------------------------------------------
+
+# ----------------------------------------------------
 #  DECORATORS
-#----------------------------------------------------
+# ----------------------------------------------------
 
 
 def test_unauthenticated_handler_sets_private_unauthenticated_handler(ui):
     # Given
-    func = lambda : True
+    func = lambda: True
 
     # When
     ui.unauthenticated_handler(func)
@@ -88,7 +90,7 @@ def test_unauthenticated_handler_sets_private_unauthenticated_handler(ui):
 
 def test_access_denied_handler_sets_private_access_denied_handler(ui):
     # Given
-    func = lambda : True
+    func = lambda: True
 
     # When
     ui.access_denied_handler(func)
@@ -97,10 +99,10 @@ def test_access_denied_handler_sets_private_access_denied_handler(ui):
     assert ui._access_denied_handler is func
 
 
-
-#----------------------------------------------------
+# ----------------------------------------------------
 #  BEHAVIORS
-#----------------------------------------------------
+# ----------------------------------------------------
+
 
 def test_handle_unauthenticated_calls_private_unauthenticated_handler(ui):
     # Given
@@ -112,7 +114,6 @@ def test_handle_unauthenticated_calls_private_unauthenticated_handler(ui):
     # Then
     ui._unauthenticated_handler.assert_called_with()
 
-    
 
 def test_handle_access_denied_calls_private_access_denied_handler(ui):
     # Given
@@ -205,7 +206,6 @@ def test_init_app_link_pages_blueprints_to_rbac(app, ui_before_init):
 
     # Then
     assert demo.bp.rbac is ui.rbac
-    
 
 
 def test_init_app_link_pages_blueprints_to_ui(app, ui_before_init):

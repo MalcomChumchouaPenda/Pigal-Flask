@@ -20,5 +20,3 @@ def tablename(cls):
     key = find_key(cls.__module__, "models")
     name = cls.__name__.lower()
     return f"{key}_{name}"
-
-

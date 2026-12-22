@@ -15,14 +15,18 @@ def index():
 @bp.require_login
 def get_items():
     items = Item.query.order_by(Item.id.desc()).all()
-    return render_template("[[ cookiecutter.module_dir ]]/items/index.jinja", items=items)
+    return render_template(
+        "[[ cookiecutter.module_dir ]]/items/index.jinja", items=items
+    )
 
 
 @bp.get("/items/<int:item_id>")
 @bp.require_login
 def get_item(item_id):
     item = db.get_or_404(Item, item_id)
-    return render_template("[[ cookiecutter.module_dir ]]/items/detail.jinja", item=item)
+    return render_template(
+        "[[ cookiecutter.module_dir ]]/items/detail.jinja", item=item
+    )
 
 
 @bp.route("/items/create", methods=["GET", "POST"])
@@ -53,7 +57,9 @@ def edit_item(item_id):
 
         if not title:
             flash("Title is required.", "danger")
-            return render_template("[[ cookiecutter.module_dir ]]/items/edit.jinja", item=item)
+            return render_template(
+                "[[ cookiecutter.module_dir ]]/items/edit.jinja", item=item
+            )
 
         item.title = title
         db.session.commit()

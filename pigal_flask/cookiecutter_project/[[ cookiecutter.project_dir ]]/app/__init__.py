@@ -25,4 +25,3 @@ ui.init_app(app)
 # create db
 with app.app_context():
     db.create_all()
-    

@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-    
+
 
 class RBACMixin(ABC):
 
@@ -14,7 +14,3 @@ class RBACMixin(ABC):
     @abstractmethod
     def has_roles(self, user, *roles):
         """Check if user has accepted roles"""
-
-
-
-

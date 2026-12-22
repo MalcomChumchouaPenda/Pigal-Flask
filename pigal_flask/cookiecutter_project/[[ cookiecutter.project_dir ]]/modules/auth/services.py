@@ -37,4 +37,3 @@ class RBAC(RBACMixin):
 
     def on_ui_unauthorized_user(self):
         return "Hey"
-        
