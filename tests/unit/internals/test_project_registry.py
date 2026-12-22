@@ -2,13 +2,13 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
-from pigal_flask.internals import ModuleRegistry
+from pigal_flask.internals import ProjectRegistry
 
 
 @pytest.fixture
 def registry():
     # Given
-    return ModuleRegistry()
+    return ProjectRegistry()
 
 
 

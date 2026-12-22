@@ -143,13 +143,13 @@
                                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 88px; height: 1px; padding-top: 188px; margin-left: 131px;">
                                         <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
                                             <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
-                                                ModuleRegistry
+                                                ProjectRegistry
                                             </div>
                                         </div>
                                     </div>
                                 </foreignObject>
                                 <text x="175" y="191" fill="#000000" font-family="Helvetica" font-size="10px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    ModuleRegistry
+                                    ProjectRegistry
                                 </text>
                             </switch>
                         </g>

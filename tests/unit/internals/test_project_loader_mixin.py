@@ -20,7 +20,7 @@ class FakeAPI(ProjectLoaderMixin):
 def registry_cls(monkeypatch):
     # Given
     registry_cls = MagicMock()
-    monkeypatch.setattr("pigal_flask.internals.ModuleRegistry", registry_cls)
+    monkeypatch.setattr("pigal_flask.internals.ProjectRegistry", registry_cls)
     return registry_cls
 
 
@@ -54,7 +54,7 @@ def test_load_project_calls_project_checker_only_once(app, checker_cls):
 
 
 @pytest.mark.usefixtures("checker_cls")
-def test_load_project_calls_module_registry_only_once(app, registry_cls):
+def test_load_project_calls_project_registry_only_once(app, registry_cls):
     # Given
     ui = FakeUI()
     api = FakeAPI()

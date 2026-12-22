@@ -65,7 +65,7 @@ class ProjectLoaderMixin:
         default_state = {"checked": False, "registry": None}
         state = app.extensions.setdefault(self._project_state_key, default_state)
         self._check_project_structure(app, state)
-        return self._create_module_registry(app, state)
+        return self._create_project_registry(app, state)
 
     def _check_project_structure(self, app, state):
         if not state["checked"]:
@@ -73,9 +73,9 @@ class ProjectLoaderMixin:
             checker.check_project(app)
             state["checked"] = True
 
-    def _create_module_registry(self, app, state):
+    def _create_project_registry(self, app, state):
         if state["registry"] is None:
-            registry = ModuleRegistry()
+            registry = ProjectRegistry()
             registry.inspect_app(app)
             state["registry"] = registry
         return state["registry"]
@@ -177,7 +177,7 @@ class DBAdmin(ProjectLoaderMixin, Admin):
 
     
 
-class ModuleRegistry:
+class ProjectRegistry:
 
     def __init__(self):
         super().__init__()
