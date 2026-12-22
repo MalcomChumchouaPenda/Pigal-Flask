@@ -66,7 +66,6 @@ def test_check_config_raises_error_when_config_missing(checker, expected):
         checker._check_config(config)
 
 
-
 @pytest.fixture
 def checker_with_steps(checker):
     # Given

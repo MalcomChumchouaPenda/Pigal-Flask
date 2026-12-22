@@ -12,6 +12,7 @@ def ns():
     # Given
     return APINamespace("demo")
 
+
 def test_has_name(ns):
     # Then
     assert ns.name == "demo"
@@ -25,4 +26,3 @@ def test_model_creates_prefixed_api_model(ns):
     assert "id" in model
     assert "demo_User" in ns.models
     assert model.name == "demo_User"
-

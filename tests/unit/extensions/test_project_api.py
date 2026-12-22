@@ -10,9 +10,9 @@ def test_uses_project_loader_mixin():
     assert issubclass(ProjectAPI, ProjectLoaderMixin)
 
 
-
 class FakeNamespace:
     pass
+
 
 @pytest.fixture
 def api(monkeypatch):
@@ -42,11 +42,10 @@ def test_has_private_preconfigured_rest_api(api):
     assert api._api_bp.import_name == "pigal_flask.extensions"
     assert api._api_bp.url_prefix == "/api"
 
+
 def test_has_private_preconfigured_api_blueprint(api):
     assert isinstance(api._rest_api, Api)
     assert api._rest_api.app is api._api_bp
-
-
 
 
 @pytest.fixture
@@ -70,7 +69,6 @@ def api_before_init(api):
     return api
 
 
-
 def test_init_app_updates_rest_api_title_and_version(app, api_before_init):
     # Given
     api = api_before_init
@@ -92,7 +90,6 @@ def test_init_app_load_project(app, api_before_init):
 
     # Then
     api.load_project.assert_called_once_with(app)
-
 
 
 def test_init_app_register_preconfigured_blueprint(app, api_before_init):

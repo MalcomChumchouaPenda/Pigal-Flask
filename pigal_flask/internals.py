@@ -1,4 +1,5 @@
 import os
+import re
 import inspect
 import importlib
 from functools import wraps
@@ -7,6 +8,61 @@ from flask_admin import Admin
 from flask_restx import Namespace
 from .exceptions import InvalidProjectConfig, InvalidProjectStructure
 from .interfaces import RBACMixin
+
+
+class CoreRegistry:
+
+    def __init__(self, filename):
+        super().__init__()
+        self.project_dir = self._find_project_dir(filename)
+
+    def _find_project_dir(self, filename):
+        project_dir = os.path.dirname(filename)
+        while "app" in project_dir:
+            project_dir = os.path.dirname(project_dir)
+        return project_dir
+
+    def load_files(self, pattern):
+        module_names = self._find_modules_names(pattern)
+        for module_name in module_names:
+            importlib.import_module(module_name)
+
+    def find_instances(self, pattern, target_cls):
+        module_names = self._find_modules_names(pattern)
+        found_instances = []
+        for module_name in module_names:
+            module = importlib.import_module(module_name)
+            for attr in vars(module).values():
+                if isinstance(attr, target_cls):
+                    found_instances.append(attr)
+        return found_instances
+
+    def find_subclasses(self, pattern, target_cls):
+        module_names = self._find_modules_names(pattern)
+        found_classes = []
+        for module_name in module_names:
+            module = importlib.import_module(module_name)
+            for attr in vars(module).values():
+                if inspect.isclass(attr) and issubclass(attr, target_cls):
+                    if attr is target_cls:
+                        continue
+                    found_classes.append(attr)
+        return found_classes
+    
+    def _find_modules_names(self, pattern):
+        modules_dir = os.path.join(self.project_dir, "modules")
+        found_names = []
+        if os.path.isdir(modules_dir):
+            for module_name in os.listdir(modules_dir):
+                if module_name.startswith("_"):
+                    continue
+                module_dir = os.path.join(modules_dir, module_name)
+                file_path1 = os.path.isfile(os.path.join(module_dir, f"{pattern}.py"))
+                file_path2 = os.path.isfile(os.path.join(module_dir, pattern, "__init__.py"))
+                if os.path.isfile(file_path1) or os.path.isfile(file_path2):
+                    found_names.append(f"modules.{module_name}.{pattern}")
+        return found_names
+
 
 
 class APINamespace(Namespace):

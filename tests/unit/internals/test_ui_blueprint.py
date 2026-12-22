@@ -13,6 +13,7 @@ def bp():
     # Given
     return UIBlueprint("demo", "any.pages")
 
+
 def test_has_name(bp):
     # Then
     assert bp.name == "demo"
@@ -44,7 +45,6 @@ def test_has_no_prefix_for_home():
 def test_has_rbac_property(bp):
     # Then
     assert bp.rbac is None
-
 
 
 @pytest.fixture
@@ -129,4 +129,3 @@ def test_roles_accepted_rejects_anonymous(bp_with_rbac):
 
     # Then
     assert view() == "Login please"
-

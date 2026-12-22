@@ -27,7 +27,7 @@ def test_is_authenticated_is_abstract_method():
     # Then
     assert method.__isabstractmethod__ is True
     assert list(signature.parameters) == ["self", "user"]
-    
+
 
 def test_has_roles_is_abstract_method():
     # Given
@@ -37,8 +37,8 @@ def test_has_roles_is_abstract_method():
     # Then
     assert method.__isabstractmethod__ is True
     assert list(signature.parameters) == ["self", "user", "roles"]
-    
-    
+
+
 def test_on_ui_unauthenticated_user_is_abstract_method():
     # Given
     method = RBACMixin.on_ui_unauthenticated_user
@@ -47,8 +47,8 @@ def test_on_ui_unauthenticated_user_is_abstract_method():
     # Then
     assert method.__isabstractmethod__ is True
     assert list(signature.parameters) == ["self"]
-    
-    
+
+
 def test_on_ui_unauthorized_user_is_abstract_method():
     # Given
     method = RBACMixin.on_ui_unauthorized_user
@@ -57,9 +57,8 @@ def test_on_ui_unauthorized_user_is_abstract_method():
     # Then
     assert method.__isabstractmethod__ is True
     assert list(signature.parameters) == ["self"]
-    
-    
-    
+
+
 def test_on_api_unauthenticated_user_is_abstract_method():
     # Given
     method = RBACMixin.on_api_unauthenticated_user
@@ -68,8 +67,8 @@ def test_on_api_unauthenticated_user_is_abstract_method():
     # Then
     assert method.__isabstractmethod__ is True
     assert list(signature.parameters) == ["self"]
-    
-    
+
+
 def test_on_api_unauthorized_user_is_abstract_method():
     # Given
     method = RBACMixin.on_api_unauthorized_user

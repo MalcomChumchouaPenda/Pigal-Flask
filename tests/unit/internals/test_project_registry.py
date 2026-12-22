@@ -11,12 +11,11 @@ def registry():
     return ProjectRegistry()
 
 
-
 def test_has_rbac_reference(registry):
     # Then
     assert registry.rbac is None
 
-    
+
 def test_has_project_dir(registry):
     # Then
     assert registry.project_dir is None
@@ -25,7 +24,6 @@ def test_has_project_dir(registry):
 def test_has_navigations_dict(registry):
     # Then
     assert registry.navigations == {}
-
 
 
 def test_has_pages_dict(registry):
@@ -54,7 +52,6 @@ def project_dir(tmp_path_factory, monkeypatch):
     for name in list(sys.modules):
         if name.startswith("modules"):
             sys.modules.pop(name)
-
 
 
 @pytest.fixture

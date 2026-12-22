@@ -11,8 +11,10 @@ def test_uses_project_loader_mixin():
 class FakeUIBlueprint:
     pass
 
+
 class FakeUINavigation:
     pass
+
 
 class FakeDBAdmin:
     pass
