@@ -75,6 +75,10 @@ class ProjectUI(ProjectLoaderMixin):
 
     def __init__(self, app=None):
         super().__init__()
+        self._unauthenticated_handler = None
+        self._access_denied_handler = None
+        self.rbac = None
+        
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
         self.admin = DBAdmin()
@@ -88,11 +92,28 @@ class ProjectUI(ProjectLoaderMixin):
         for name, module in registry.pages.items():
             for attr in vars(module).values():
                 if isinstance(attr, UIBlueprint):
-                    attr.rbac = registry.rbac
+                    attr.ui = self
+                    attr.rbac = self.rbac
                     app.register_blueprint(attr)
                     app.logger.info(f"Register ui pages: {name}")
 
 
+
+    def unauthenticated_handler(self, func):
+        self._unauthenticated_handler = func
+        return func
+
+    def access_denied_handler(self, func):
+        self._access_denied_handler = func
+        return func
+
+    def handle_unauthenticated(self):
+        return self._unauthenticated_handler()
+
+    def handle_access_denied(self):
+        return self._access_denied_handler()
+
+    
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)
 

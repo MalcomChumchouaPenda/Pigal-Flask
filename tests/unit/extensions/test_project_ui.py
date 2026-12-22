@@ -1,12 +1,23 @@
 from unittest.mock import MagicMock
 import pytest
 from pigal_flask.extensions import ProjectUI
-from pigal_flask.internals import ProjectLoaderMixin
 
+
+#----------------------------------------------------
+#  HIERARCHY
+#----------------------------------------------------
 
 def test_uses_project_loader_mixin():
+    # Given
+    from pigal_flask.internals import ProjectLoaderMixin
+
+    # Then
     assert issubclass(ProjectUI, ProjectLoaderMixin)
 
+
+#----------------------------------------------------
+#  PROPERTIES
+#----------------------------------------------------
 
 class FakeUIBlueprint:
     pass
@@ -44,6 +55,76 @@ def test_has_ui_blueprint_class(ui):
     assert ui.Blueprint is FakeUIBlueprint
 
 
+def test_has_private_unauthenticated_handler(ui):
+    # Then
+    assert ui._unauthenticated_handler is None
+
+
+def test_has_private_access_denied_handler(ui):
+    # Then
+    assert ui._access_denied_handler is None
+
+
+def test_has_rbac(ui):
+    # Then
+    assert ui.rbac is None
+
+    
+#----------------------------------------------------
+#  DECORATORS
+#----------------------------------------------------
+
+
+def test_unauthenticated_handler_sets_private_unauthenticated_handler(ui):
+    # Given
+    func = lambda : True
+
+    # When
+    ui.unauthenticated_handler(func)
+
+    # Then
+    assert ui._unauthenticated_handler is func
+
+
+def test_access_denied_handler_sets_private_access_denied_handler(ui):
+    # Given
+    func = lambda : True
+
+    # When
+    ui.access_denied_handler(func)
+
+    # Then
+    assert ui._access_denied_handler is func
+
+
+
+#----------------------------------------------------
+#  BEHAVIORS
+#----------------------------------------------------
+
+def test_handle_unauthenticated_calls_private_unauthenticated_handler(ui):
+    # Given
+    ui._unauthenticated_handler = MagicMock()
+
+    # When
+    ui.handle_unauthenticated()
+
+    # Then
+    ui._unauthenticated_handler.assert_called_with()
+
+    
+
+def test_handle_access_denied_calls_private_access_denied_handler(ui):
+    # Given
+    ui._access_denied_handler = MagicMock()
+
+    # When
+    ui.handle_access_denied()
+
+    # Then
+    ui._access_denied_handler.assert_called_with()
+
+
 @pytest.fixture
 def app():
     # Given
@@ -58,6 +139,7 @@ def app():
 @pytest.fixture
 def ui_before_init(ui):
     # Given
+    ui.rbac = MagicMock()
     ui.admin = MagicMock()
     ui.navigation = MagicMock()
     ui.load_project = MagicMock()
@@ -122,7 +204,22 @@ def test_init_app_link_pages_blueprints_to_rbac(app, ui_before_init):
     ui.init_app(app)
 
     # Then
-    assert demo.bp.rbac is registry.rbac
+    assert demo.bp.rbac is ui.rbac
+    
+
+
+def test_init_app_link_pages_blueprints_to_ui(app, ui_before_init):
+    # Given
+    demo = MagicMock(bp=FakeUIBlueprint())
+    registry = MagicMock(pages={"demo": demo})
+    ui = ui_before_init
+    ui.load_project.return_value = registry
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    assert demo.bp.ui is ui
 
 
 def test_add_menu_uses_ui_navigation(ui):

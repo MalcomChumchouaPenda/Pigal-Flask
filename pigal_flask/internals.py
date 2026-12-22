@@ -111,6 +111,7 @@ class APINamespace(Namespace):
 class UIBlueprint(Blueprint):
 
     def __init__(self, name, import_name):
+        self.ui = None
         self.rbac = None
         template_folder = "./templates"
         url_prefix = "/" if name == "home" else f"/{name}"
@@ -123,10 +124,11 @@ class UIBlueprint(Blueprint):
     def require_login(self, func):
         @wraps(func)
         def wrapper(*args, **kwargs):
+            ui = self.ui
             rbac = self.rbac
             user = rbac.get_current_user()
             if not rbac.is_authenticated(user):
-                return rbac.on_ui_unauthenticated_user()
+                return ui.handle_unauthenticated()
             return func(*args, **kwargs)
 
         return wrapper
@@ -135,12 +137,13 @@ class UIBlueprint(Blueprint):
         def decorator(func):
             @wraps(func)
             def wrapper(*args, **kwargs):
+                ui = self.ui
                 rbac = self.rbac
                 user = rbac.get_current_user()
                 if not rbac.is_authenticated(user):
-                    return rbac.on_ui_unauthenticated_user()
+                    return ui.handle_unauthenticated()
                 if not rbac.has_roles(user, *roles):
-                    return rbac.on_ui_unauthorized_user()
+                    return ui.handle_access_denied()
                 return func(*args, **kwargs)
 
             return wrapper
