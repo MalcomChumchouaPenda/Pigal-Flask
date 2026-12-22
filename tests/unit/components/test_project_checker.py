@@ -2,7 +2,7 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
-from pigal_flask.utils import ProjectChecker
+from pigal_flask.components import ProjectChecker
 from pigal_flask.exceptions import InvalidProjectStructure, InvalidProjectConfig
 
 
@@ -43,6 +43,7 @@ EXPECTED_CONFIG = [
     "PIGAL_PROJECT_NAME",
     "PIGAL_PROJECT_VERSION",
     "PIGAL_DB_URI_TEMPLATE",
+    "PIGAL_RBAC_CLASS",
 ]
 
 
@@ -64,37 +65,6 @@ def test_check_config_raises_error_when_config_missing(checker, expected):
     with pytest.raises(InvalidProjectConfig, match=match_):
         checker._check_config(config)
 
-
-EXPECTED_AUTH_SERVICES = [
-    "@rbac.is_authenticated",
-    "@rbac.is_authorized",
-]
-
-
-@pytest.fixture
-def auth_dir(tmp_path_factory):
-    # Given
-    project_dir = tmp_path_factory.mktemp("fake")
-    return project_dir
-
-
-def test_check_auth_doesnt_raise_error_if_no_missing_services(checker):
-    # Given
-    config = {name: None for name in EXPECTED_CONFIG}
-
-    # Then
-    checker._check_config(config)
-
-
-@pytest.mark.parametrize("expected", EXPECTED_CONFIG)
-def test_check_config_raises_error_when_config_missing(checker, expected):
-    # Given
-    config = {}
-
-    # Then
-    match_ = f"'{expected}' is missing in app.config"
-    with pytest.raises(InvalidProjectConfig, match=match_):
-        checker._check_config(config)
 
 
 @pytest.fixture

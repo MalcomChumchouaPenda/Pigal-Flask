@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 import pytest
-from pigal_flask.extensions import ProjectUI, UIBlueprint
-from pigal_flask.utils import ProjectLoaderMixin
+from pigal_flask.extensions import ProjectUI
+from pigal_flask.components import ProjectLoaderMixin
 
 
 def test_uses_project_loader_mixin():
@@ -107,6 +107,20 @@ def test_init_app_registers_pages_blueprints(app, ui_before_init):
 
     # Then
     app.register_blueprint.assert_any_call(demo.bp)
+
+
+def test_init_app_link_pages_blueprints_to_rbac(app, ui_before_init):
+    # Given
+    demo = MagicMock(bp=FakeUIBlueprint())
+    registry = MagicMock(pages={"demo": demo})
+    ui = ui_before_init
+    ui.load_project.return_value = registry
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    assert demo.bp.rbac is registry.rbac
 
 
 def test_add_menu_uses_ui_navigation(ui):

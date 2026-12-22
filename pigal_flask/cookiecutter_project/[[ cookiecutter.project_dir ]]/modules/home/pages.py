@@ -1,5 +1,5 @@
 from flask import render_template
-from app.extensions import ui, rbac
+from app.extensions import ui
 
 
 bp = ui.Blueprint("home", __name__)
@@ -11,6 +11,6 @@ def index():
 
 
 @bp.route("/dashboard")
-@rbac.login_required
+@bp.require_login
 def dashboard():
     return render_template("home/dashboard.jinja")

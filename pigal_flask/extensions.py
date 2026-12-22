@@ -4,21 +4,24 @@ import importlib
 from functools import wraps
 
 from flask import Blueprint
-from flask_restx import Api
+from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
-from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
-from .utils import ProjectLoaderMixin, tablename, bind_key
+from .utils import tablename, bind_key
+from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace, ProjectLoaderMixin
 
 
 class ProjectAPI(ProjectLoaderMixin):
 
-    def __init__(self, app=None):
+
+    def __init__(self, app=None, **kwargs):
         super().__init__()
         self._api_bp = Blueprint("api", __name__, url_prefix="/api")
-        self._rest_api = Api(self._api_bp)
+        self._rest_api = Api(self._api_bp, **kwargs)
         self.Namespace = APINamespace
+        self.Resource = Resource
+        self.fields = fields
         if app is not None:
             self.init_app(app)
 
@@ -55,6 +58,7 @@ class ProjectUI(ProjectLoaderMixin):
         for name, module in registry.pages.items():
             for attr in vars(module).values():
                 if isinstance(attr, UIBlueprint):
+                    attr.rbac = registry.rbac
                     app.register_blueprint(attr)
                     app.logger.info(f"Register ui pages: {name}")
 
@@ -89,12 +93,12 @@ class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
     def init_app(self, app):
         app.logger.debug("looking for databases...")
         registry = self.load_project(app)
-        self.__prepare_default_db_config(app, registry)
-        self.__prepare_modules_db_config(app, registry)
+        self._prepare_default_db_config(app, registry)
+        self._prepare_modules_db_config(app, registry)
         super().init_app(app)
 
 
-    def __prepare_default_db_config(self, app, registry):
+    def _prepare_default_db_config(self, app, registry):
         uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
         uri_args = {"project_dir": registry.project_dir, "module_id":"default"}
         uri = uri_template.format_map(uri_args)
@@ -102,7 +106,7 @@ class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
         app.config["SQLALCHEMY_DATABASE_URI"] = uri
         app.logger.debug(f"Prepare database: default => {min_uri}")
 
-    def __prepare_modules_db_config(self, app, registry):
+    def _prepare_modules_db_config(self, app, registry):
         uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
         uri_args = {"project_dir": registry.project_dir}
         bind_keys = {}
@@ -121,58 +125,5 @@ class ProjectDB(ProjectLoaderMixin, SQLAlchemy):
             return uri[:20] + "..." + uri[-20:]
         return uri
 
-
-class ProjectRBAC:
-
-    def __init__(self, app=None):
-        super().__init__()
-        self._is_authenticated = None
-        self._has_roles = None
-        self._on_unauthenticated = None
-        self._on_unauthorized = None
-        if app is not None:
-            self.init_app(app)
-
-    def init_app(self, app):
-        _ = importlib.import_module(f"modules.auth.services")
-
-    def identity_checker(self, method):
-        self._is_authenticated = method
-        return method
-
-    def role_checker(self, method):
-        self._has_roles = method
-        return method
-
-    def unauthenticated_handler(self, method):
-        self._on_unauthenticated = method
-        return method
-
-    def unauthorized_handler(self, method):
-        self._on_unauthorized = method
-        return method
-
-    def login_required(self, func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            if not self._is_authenticated():
-                return self._on_unauthenticated()
-            return func(*args, **kwargs)
-
-        return wrapper
-
-    def roles_accepted(self, *roles):
-        def decorator(func):
-            @wraps(func)
-            def wrapper(*args, **kwargs):
-                if not self._is_authenticated():
-                    return self._on_unauthenticated()
-                if not self._has_roles(*roles):
-                    return self._on_unauthorized()
-                return func(*args, **kwargs)
-
-            return wrapper
-
-        return decorator
 
 

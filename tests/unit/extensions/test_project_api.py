@@ -1,9 +1,9 @@
 from unittest.mock import MagicMock
 import pytest
 from flask import Blueprint
-from flask_restx import Api
+from flask_restx import Api, Resource, fields
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.utils import ProjectLoaderMixin
+from pigal_flask.components import ProjectLoaderMixin
 
 
 def test_uses_project_loader_mixin():
@@ -13,7 +13,6 @@ def test_uses_project_loader_mixin():
 
 class FakeNamespace:
     pass
-
 
 @pytest.fixture
 def api(monkeypatch):
@@ -25,6 +24,17 @@ def api(monkeypatch):
 def test_has_api_namespace(api):
     # Then
     assert api.Namespace is FakeNamespace
+
+
+def test_has_ressource_cls(api):
+    # Then
+    assert api.Resource is Resource
+
+
+def test_has_fields_ref(api):
+    # Then
+    assert api.fields is fields
+
 
 def test_has_private_preconfigured_rest_api(api):
     assert isinstance(api._api_bp, Blueprint)

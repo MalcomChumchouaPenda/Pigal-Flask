@@ -1,5 +1,7 @@
+from flask import redirect, url_for, request
 from flask_login import current_user
-from app.extensions import login_manager, rbac
+from pigal_flask.interfaces import RBACMixin
+from app.extensions import login_manager
 from .models import USERS
 
 
@@ -11,14 +13,28 @@ def load_user(user_id):
     return None
 
 
-@rbac.identity_checker
-def is_authenticated():
-    return current_user.is_authenticated
+class RBAC(RBACMixin):
 
+    def get_current_user(self):
+        return current_user
 
-@rbac.role_checker
-def is_authorized(*roles):
-    for role in roles:
-        if role in current_user.roles:
-            return True
+    def is_authenticated(self, user):
+        return user.is_authenticated
+
+    def has_roles(self, user, *roles):
+        for role in roles:
+            if role in user.roles:
+                return True
+
+    def on_api_unauthenticated_user(self):
+        pass
+
+    def on_api_unauthorized_user(self):
+        pass
+
+    def on_ui_unauthenticated_user(self):
+        return redirect(url_for("auth.login", next=request.path))
+
+    def on_ui_unauthorized_user(self):
+        return "Hey"
         

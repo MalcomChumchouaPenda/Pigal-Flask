@@ -2,7 +2,7 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
-from pigal_flask.utils import ModuleRegistry
+from pigal_flask.components import ModuleRegistry
 
 
 @pytest.fixture
@@ -11,6 +11,12 @@ def registry():
     return ModuleRegistry()
 
 
+
+def test_has_rbac_reference(registry):
+    # Then
+    assert registry.rbac is None
+
+    
 def test_has_project_dir(registry):
     # Then
     assert registry.project_dir is None
@@ -19,6 +25,7 @@ def test_has_project_dir(registry):
 def test_has_navigations_dict(registry):
     # Then
     assert registry.navigations == {}
+
 
 
 def test_has_pages_dict(registry):
@@ -49,12 +56,27 @@ def project_dir(tmp_path_factory, monkeypatch):
             sys.modules.pop(name)
 
 
+
 @pytest.fixture
 def app(project_dir):
     # Given
     app = MagicMock()
+    app.config = {}
     app.instance_path = str(project_dir / "app/__init__.py")
     return app
+
+
+def test_inspect_app_registers_auth_rbac(app, project_dir, registry):
+    # Given
+    app.config["PIGAL_RBAC_CLASS"] = "RBAC"
+    (project_dir / "modules/auth").mkdir(parents=True)
+    (project_dir / "modules/auth/services.py").write_text("\nclass RBAC:pass")
+
+    # When
+    registry.inspect_app(app)
+
+    # Then
+    assert isinstance(registry.rbac, sys.modules["modules.auth.services"].RBAC)
 
 
 def test_inspect_app_sets_project_dir(app, project_dir, registry):

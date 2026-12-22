@@ -5,3 +5,4 @@ class Config:
     PIGAL_PROJECT_NAME = "[[ cookiecutter.project_name ]]"
     PIGAL_PROJECT_VERSION = "[[ cookiecutter.project_version ]]"
     PIGAL_DB_URI_TEMPLATE = "sqlite:///{project_dir}/databases/{module_id}.db"
+    PIGAL_RBAC_CLASS = "RBAC"

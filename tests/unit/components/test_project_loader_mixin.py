@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 import pytest
 from flask import Flask
-from pigal_flask.utils import ProjectLoaderMixin
+from pigal_flask.components import ProjectLoaderMixin
 
 
 class FakeUI(ProjectLoaderMixin):
@@ -20,7 +20,7 @@ class FakeAPI(ProjectLoaderMixin):
 def registry_cls(monkeypatch):
     # Given
     registry_cls = MagicMock()
-    monkeypatch.setattr("pigal_flask.utils.ModuleRegistry", registry_cls)
+    monkeypatch.setattr("pigal_flask.components.ModuleRegistry", registry_cls)
     return registry_cls
 
 
@@ -28,7 +28,7 @@ def registry_cls(monkeypatch):
 def checker_cls(monkeypatch):
     # Given
     checker_cls = MagicMock()
-    monkeypatch.setattr("pigal_flask.utils.ProjectChecker", checker_cls)
+    monkeypatch.setattr("pigal_flask.components.ProjectChecker", checker_cls)
     return checker_cls
 
 

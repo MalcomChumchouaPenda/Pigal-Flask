@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 import pytest
 from flask_sqlalchemy import SQLAlchemy
 from pigal_flask.extensions import ProjectDB
-from pigal_flask.utils import ProjectLoaderMixin
+from pigal_flask.components import ProjectLoaderMixin
 
 
 def test_is_sqlachemy_instance():
