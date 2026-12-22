@@ -15,20 +15,6 @@ class RBACMixin(ABC):
     def has_roles(self, user, *roles):
         """Check if user has accepted roles"""
 
-    @abstractmethod
-    def on_ui_unauthenticated_user(self):
-        """handle UI unauthenticated user"""
 
-    @abstractmethod
-    def on_ui_unauthorized_user(self):
-        """handle UI unauthorized user"""
-
-    @abstractmethod
-    def on_api_unauthenticated_user(self):
-        """handle API unauthenticated user"""
-
-    @abstractmethod
-    def on_api_unauthorized_user(self):
-        """handle API unauthorized user"""
 
 

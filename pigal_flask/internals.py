@@ -66,12 +66,47 @@ class CoreRegistry:
 
 
 class APINamespace(Namespace):
+
+    def __init__(self, name, description=None, path=None, decorators=None, validate=None, authorizations=None, ordered=False, **kwargs):
+        super().__init__(name, description, path, decorators, validate, authorizations, ordered, **kwargs)
+        self.api = None
+        self.rbac = None
+        
     
     def model(self, name, *args, **kwargs):
         prefixed_name = f"{self.name}_{name}"
         return super().model(prefixed_name, *args, **kwargs)
 
 
+    def require_login(self, func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            api = self.api
+            rbac = self.rbac
+            user = rbac.get_current_user()
+            if not rbac.is_authenticated(user):
+                return api.handle_unauthenticated()
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    def accept_roles(self, *roles):
+        def decorator(func):
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                api = self.api
+                rbac = self.rbac
+                user = rbac.get_current_user()
+                if not rbac.is_authenticated(user):
+                    return api.handle_unauthenticated()
+                if not rbac.has_roles(user, *roles):
+                    return api.handle_access_denied()
+                return func(*args, **kwargs)
+
+            return wrapper
+
+        return decorator
+    
 
 class UIBlueprint(Blueprint):
 

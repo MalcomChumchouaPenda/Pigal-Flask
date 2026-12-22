@@ -39,41 +39,4 @@ def test_has_roles_is_abstract_method():
     assert list(signature.parameters) == ["self", "user", "roles"]
 
 
-def test_on_ui_unauthenticated_user_is_abstract_method():
-    # Given
-    method = RBACMixin.on_ui_unauthenticated_user
-    signature = inspect.signature(method)
 
-    # Then
-    assert method.__isabstractmethod__ is True
-    assert list(signature.parameters) == ["self"]
-
-
-def test_on_ui_unauthorized_user_is_abstract_method():
-    # Given
-    method = RBACMixin.on_ui_unauthorized_user
-    signature = inspect.signature(method)
-
-    # Then
-    assert method.__isabstractmethod__ is True
-    assert list(signature.parameters) == ["self"]
-
-
-def test_on_api_unauthenticated_user_is_abstract_method():
-    # Given
-    method = RBACMixin.on_api_unauthenticated_user
-    signature = inspect.signature(method)
-
-    # Then
-    assert method.__isabstractmethod__ is True
-    assert list(signature.parameters) == ["self"]
-
-
-def test_on_api_unauthorized_user_is_abstract_method():
-    # Given
-    method = RBACMixin.on_api_unauthorized_user
-    signature = inspect.signature(method)
-
-    # Then
-    assert method.__isabstractmethod__ is True
-    assert list(signature.parameters) == ["self"]

@@ -3,12 +3,20 @@ import pytest
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.internals import ProjectLoaderMixin
+
 
 
 def test_uses_project_loader_mixin():
+    # Given
+    from pigal_flask.internals import ProjectLoaderMixin
+
+    # Then
     assert issubclass(ProjectAPI, ProjectLoaderMixin)
 
+
+#----------------------------------------------------
+#  PROPERTIES
+#----------------------------------------------------
 
 class FakeNamespace:
     pass
@@ -37,6 +45,7 @@ def test_has_fields_ref(api):
 
 
 def test_has_private_preconfigured_blueprint(api):
+    # Then
     assert isinstance(api.blueprint, Blueprint)
     assert api.blueprint.name == "api"
     assert api.blueprint.import_name == "pigal_flask.extensions"
@@ -44,21 +53,129 @@ def test_has_private_preconfigured_blueprint(api):
 
 
 def test_has_private_preconfigured_rest_api(api):
+    # Then
     assert isinstance(api._rest_api, Api)
     assert api._rest_api.app is api.blueprint
 
 
-def test_add_namespaces_uses_private_rest_api(api):
+def test_has_private_unauthenticated_handler(api):
+    # Then
+    assert api._unauthenticated_handler is None
+
+
+def test_has_private_access_denied_handler(api):
+    # Then
+    assert api._access_denied_handler is None
+
+
+def test_has_rbac(api):
+    # Then
+    assert api.rbac is None
+
+
+#----------------------------------------------------
+#  DECORATORS
+#----------------------------------------------------
+
+
+def test_unauthenticated_handler_sets_private_unauthenticated_handler(api):
     # Given
+    func = lambda : True
+
+    # When
+    api.unauthenticated_handler(func)
+
+    # Then
+    assert api._unauthenticated_handler is func
+
+
+def test_access_denied_handler_sets_private_access_denied_handler(api):
+    # Given
+    func = lambda : True
+
+    # When
+    api.access_denied_handler(func)
+
+    # Then
+    assert api._access_denied_handler is func
+
+
+
+#----------------------------------------------------
+#  BEHAVIORS
+#----------------------------------------------------
+
+def test_handle_unauthenticated_calls_private_unauthenticated_handler(api):
+    # Given
+    api._unauthenticated_handler = MagicMock()
+
+    # When
+    api.handle_unauthenticated()
+
+    # Then
+    api._unauthenticated_handler.assert_called_with()
+
+    
+
+def test_handle_access_denied_calls_private_access_denied_handler(api):
+    # Given
+    api._access_denied_handler = MagicMock()
+
+    # When
+    api.handle_access_denied()
+
+    # Then
+    api._access_denied_handler.assert_called_with()
+
+
+@pytest.fixture
+def api_without_namespaces(api):
+    # Given
+    api._rest_api = MagicMock()
+    api.rbac = MagicMock()
+    return api
+
+
+def test_add_namespaces_uses_private_rest_api(api_without_namespaces):
+    # Given
+    api = api_without_namespaces
     ns = MagicMock()
     ns.name = "demo"
-    inner_api = api._rest_api = MagicMock()
 
     # When
     api.add_namespace(ns)
 
     # Then
-    inner_api.add_namespace.assert_called_with(ns, path="/demo")
+    api._rest_api.add_namespace.assert_called_with(ns, path="/demo")
+    
+
+
+
+def test_add_namespaces_sets_namespace_api(api_without_namespaces):
+    # Given
+    api = api_without_namespaces
+    ns = MagicMock()
+    ns.name = "demo"
+
+    # When
+    api.add_namespace(ns)
+
+    # Then
+    assert ns.api is api
+    
+
+def test_add_namespaces_sets_namespace_rbac(api_without_namespaces):
+    # Given
+    api = api_without_namespaces
+    ns = MagicMock()
+    ns.name = "demo"
+
+    # When
+    api.add_namespace(ns)
+
+    # Then
+    assert ns.rbac is api.rbac
+
 
 
 @pytest.fixture
