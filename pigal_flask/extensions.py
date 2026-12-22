@@ -17,8 +17,8 @@ class ProjectAPI(ProjectLoaderMixin):
 
     def __init__(self, app=None, **kwargs):
         super().__init__()
-        self._api_bp = Blueprint("api", __name__, url_prefix="/api")
-        self._rest_api = Api(self._api_bp, **kwargs)
+        self.blueprint = Blueprint("api", __name__, url_prefix="/api")
+        self._rest_api = Api(self.blueprint, **kwargs)
         self.Namespace = APINamespace
         self.Resource = Resource
         self.fields = fields
@@ -30,12 +30,17 @@ class ProjectAPI(ProjectLoaderMixin):
         rest_api = self._rest_api
         rest_api.title = app.config["PIGAL_PROJECT_NAME"] + " API"
         rest_api.version = app.config["PIGAL_PROJECT_VERSION"]
-        app.register_blueprint(self._api_bp)
+        app.register_blueprint(self.blueprint)
         for name, module in registry.resources.items():
             for attr in vars(module).values():
                 if isinstance(attr, APINamespace):
-                    rest_api.add_namespace(attr, path=f"/{name}")
+                    self.add_namespace(attr)
                     app.logger.info(f"Register api namespace: {name}")
+
+
+    def add_namespace(self, ns):
+        self._rest_api.add_namespace(ns, path=f"/{ns.name}")
+
 
 
 

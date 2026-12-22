@@ -36,16 +36,29 @@ def test_has_fields_ref(api):
     assert api.fields is fields
 
 
+def test_has_private_preconfigured_blueprint(api):
+    assert isinstance(api.blueprint, Blueprint)
+    assert api.blueprint.name == "api"
+    assert api.blueprint.import_name == "pigal_flask.extensions"
+    assert api.blueprint.url_prefix == "/api"
+
+
 def test_has_private_preconfigured_rest_api(api):
-    assert isinstance(api._api_bp, Blueprint)
-    assert api._api_bp.name == "api"
-    assert api._api_bp.import_name == "pigal_flask.extensions"
-    assert api._api_bp.url_prefix == "/api"
-
-
-def test_has_private_preconfigured_api_blueprint(api):
     assert isinstance(api._rest_api, Api)
-    assert api._rest_api.app is api._api_bp
+    assert api._rest_api.app is api.blueprint
+
+
+def test_add_namespaces_uses_private_rest_api(api):
+    # Given
+    ns = MagicMock()
+    ns.name = "demo"
+    inner_api = api._rest_api = MagicMock()
+
+    # When
+    api.add_namespace(ns)
+
+    # Then
+    inner_api.add_namespace.assert_called_with(ns, path="/demo")
 
 
 @pytest.fixture
@@ -65,7 +78,7 @@ def api_before_init(api):
     api.load_project = MagicMock()
     api.add_namespace = MagicMock()
     api._rest_api = MagicMock()
-    api._api_bp = MagicMock()
+    api.blueprint = MagicMock()
     return api
 
 
@@ -101,7 +114,7 @@ def test_init_app_register_preconfigured_blueprint(app, api_before_init):
     api.init_app(app)
 
     # Then
-    app.register_blueprint.assert_called_once_with(api._api_bp)
+    app.register_blueprint.assert_called_once_with(api.blueprint)
 
 
 def test_init_app_registers_ressources_namespaces(app, api_before_init):
@@ -115,4 +128,4 @@ def test_init_app_registers_ressources_namespaces(app, api_before_init):
     api.init_app(app)
 
     # Then
-    api._rest_api.add_namespace.assert_any_call(demo.ns, path="/demo")
+    api.add_namespace.assert_any_call(demo.ns)
