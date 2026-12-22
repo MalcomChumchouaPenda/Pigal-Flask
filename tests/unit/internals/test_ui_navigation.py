@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 import pytest
-from pigal_flask.components import UINavigation, ProjectLoaderMixin
+from pigal_flask.internals import UINavigation, ProjectLoaderMixin
 
 
 def test_uses_project_loader_mixin():

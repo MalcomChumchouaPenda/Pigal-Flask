@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 import pytest
 from flask_admin import Admin
-from pigal_flask.components import DBAdmin, ProjectLoaderMixin
+from pigal_flask.internals import DBAdmin, ProjectLoaderMixin
 
 
 def test_is_admin_subclass():

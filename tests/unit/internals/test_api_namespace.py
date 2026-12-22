@@ -1,6 +1,6 @@
 import pytest
 from flask_restx import Namespace, fields
-from pigal_flask.components import APINamespace
+from pigal_flask.internals import APINamespace
 
 
 def test_is_namespace():

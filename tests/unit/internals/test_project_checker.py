@@ -2,7 +2,7 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
-from pigal_flask.components import ProjectChecker
+from pigal_flask.internals import ProjectChecker
 from pigal_flask.exceptions import InvalidProjectStructure, InvalidProjectConfig
 
 

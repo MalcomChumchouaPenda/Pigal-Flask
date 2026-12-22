@@ -3,7 +3,7 @@ import pytest
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.components import ProjectLoaderMixin
+from pigal_flask.internals import ProjectLoaderMixin
 
 
 def test_uses_project_loader_mixin():

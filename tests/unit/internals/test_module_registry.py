@@ -2,7 +2,7 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
-from pigal_flask.components import ModuleRegistry
+from pigal_flask.internals import ModuleRegistry
 
 
 @pytest.fixture

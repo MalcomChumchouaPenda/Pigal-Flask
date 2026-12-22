@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 import pytest
 from flask import Blueprint
-from pigal_flask.components import UIBlueprint
+from pigal_flask.internals import UIBlueprint
 
 
 def test_is_blueprint():

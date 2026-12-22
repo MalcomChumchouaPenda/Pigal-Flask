@@ -9,7 +9,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 
 from .utils import tablename, bind_key
-from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace, ProjectLoaderMixin
+from .internals import UINavigation, UIBlueprint, DBAdmin, APINamespace, ProjectLoaderMixin
 
 
 class ProjectAPI(ProjectLoaderMixin):
