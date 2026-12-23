@@ -144,7 +144,7 @@ def app():
 def registry():
     # Given
     registry = MagicMock()
-    registry.load_files.return_value = []
+    registry.load_modules.return_value = []
     registry.find_instances.return_value = []
     return registry
 
@@ -202,7 +202,7 @@ def test_load_project_loads_navigation_files(ui_before_load, app, registry):
     ui.load_project(app, registry)
 
     # Then
-    registry.load_files.assert_called_with("navigation")
+    registry.load_modules.assert_called_with("navigation")
 
 
 @pytest.fixture

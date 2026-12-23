@@ -98,7 +98,7 @@ def test_calls_init_rbac_error_handlers(api):
 def registry():
     # Given
     registry = MagicMock()
-    registry.load_files.return_value = []
+    registry.load_modules.return_value = []
     registry.find_instances.return_value = []
     return registry
 
