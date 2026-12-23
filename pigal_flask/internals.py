@@ -6,7 +6,7 @@ from pathlib import Path
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
-from .exceptions import InvalidProjectConfig, InvalidProjectStructure
+from .exceptions import InvalidProjectStructure
 from .interfaces import RBACProtectionMixin
 from .utils import to_import_path, is_public_module
 
@@ -213,44 +213,3 @@ class DBAdmin(Admin):
         super().init_app(app, *args, **kwargs)
         project_name = app.config["PIGAL_PROJECT_NAME"]
         self.name = f"{project_name} Admin"
-
-
-class ProjectChecker:
-
-    REQUIRED_DIRS = ("app", "modules")
-    REQUIRED_CONFIG = (
-        "PIGAL_PROJECT_NAME",
-        "PIGAL_PROJECT_VERSION",
-        "PIGAL_DB_URI_TEMPLATE",
-        "PIGAL_RBAC_CLASS",
-    )
-
-    def check_project(self, app):
-        app.logger.debug("checking project...")
-        project_dir = self._find_project_dir(app)
-        self._check_dir(project_dir)
-        self._check_config(app.config)
-
-    def _find_project_dir(self, app):
-        project_dir = os.path.dirname(app.instance_path)
-        while "app" in project_dir:
-            project_dir = os.path.dirname(project_dir)
-        return project_dir
-
-    def _check_dir(self, project_dir):
-        missing = []
-        for name in self.REQUIRED_DIRS:
-            required_dir = os.path.join(project_dir, name)
-            if not os.path.isdir(required_dir):
-                msg = f"'{name}' directory is required but not found"
-                missing.append(msg)
-        if len(missing) > 0:
-            raise InvalidProjectStructure("\n".join(missing))
-
-    def _check_config(self, config):
-        missing = []
-        for name in self.REQUIRED_CONFIG:
-            if name not in config:
-                missing.append(f"'{name}' is missing in app.config")
-        if len(missing) > 0:
-            raise InvalidProjectConfig("\n".join(missing))
