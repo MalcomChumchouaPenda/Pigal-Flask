@@ -12,7 +12,7 @@ from sqlalchemy.exc import SAWarning
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 
 from .interfaces import RBACErrorHandlerMixin, RBACMixin
-from .utils import check_config, to_import_path
+from .utils import check_config
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
 
@@ -82,13 +82,26 @@ class ProjectRegistry:
             *root.glob(f"{glob_pattern}.py"),
             *root.glob(f"{glob_pattern}/__init__.py"),
         ]
+        filter_ = self._is_public_module
+        converter = self._to_import_path
         return sorted(
             {
-                to_import_path(path, root)
+                converter(path, root)
                 for path in paths
-                if path.is_file() and self._is_public_module(path, root)
+                if path.is_file() and filter_(path, root)
             }
         )
+
+    @classmethod
+    def _to_import_path(cls, path, root):
+        path = Path(path)
+        root = Path(root)
+        relative = path.relative_to(root)
+        if relative.name == "__init__.py":
+            relative = relative.parent
+        else:
+            relative = relative.with_suffix("")
+        return ".".join(relative.parts)
 
     @classmethod
     def _is_public_module(cls, path, root):

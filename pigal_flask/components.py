@@ -8,40 +8,18 @@ from .interfaces import RBACProtectionMixin
 
 class APINamespace(RBACProtectionMixin, Namespace):
 
-    def __init__(
-        self,
-        name,
-        description=None,
-        path=None,
-        decorators=None,
-        validate=None,
-        authorizations=None,
-        ordered=False,
-        **kwargs,
-    ):
-        super().__init__(
-            name,
-            description,
-            path,
-            decorators,
-            validate,
-            authorizations,
-            ordered,
-            **kwargs,
-        )
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.init_rbac_protection()
 
 
 class UIBlueprint(RBACProtectionMixin, Blueprint):
 
-    def __init__(self, name, import_name):
+    def __init__(self, name, import_name, **kwargs):
+        kwargs.setdefault("template_folder", "./templates")
+        kwargs.setdefault("url_prefix", "/" if name == "home" else f"/{name}")
+        super().__init__(name, import_name, **kwargs)
         self.init_rbac_protection()
-        super().__init__(
-            name,
-            import_name,
-            template_folder="./templates",
-            url_prefix="/" if name == "home" else f"/{name}",
-        )
 
 
 class UINavigation:

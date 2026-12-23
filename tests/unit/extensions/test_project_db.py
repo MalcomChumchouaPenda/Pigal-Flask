@@ -1,6 +1,5 @@
 import pytest
 from unittest.mock import MagicMock
-from sqlalchemy.orm import DeclarativeBase
 from pigal_flask.extensions import ProjectDB
 from pigal_flask.exceptions import InvalidAppConfig
 

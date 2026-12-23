@@ -1,17 +1,6 @@
 from pathlib import Path
 
 
-def to_import_path(path, root):
-    path = Path(path)
-    root = Path(root)
-    relative = path.relative_to(root)
-    if relative.name == "__init__.py":
-        relative = relative.parent
-    else:
-        relative = relative.with_suffix("")
-    return ".".join(relative.parts)
-
-
 def check_config(required, config, exception_cls):
     missing = []
     for name in required:
