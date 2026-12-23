@@ -1,44 +1,23 @@
 import sys
-from unittest.mock import MagicMock
-
 import pytest
 from pigal_flask.internals import ProjectRegistry
 
 
-@pytest.fixture
-def registry():
+@pytest.mark.parametrize(
+    "filename, expected",
+    [
+        ("C:/demo/app.py", "C:/demo"),
+        ("C:/root/demo/app.py", "C:/root/demo"),
+        ("C:/root/demo/app/__init__.py", "C:/root/demo"),
+        ("C:/root/demo/app/somefile.py", "C:/root/demo"),
+    ],
+)
+def test_autodetects_project_dir(filename, expected):
     # Given
-    return ProjectRegistry()
+    registry = ProjectRegistry(filename)
 
-
-def test_has_rbac_reference(registry):
     # Then
-    assert registry.rbac is None
-
-
-def test_has_project_dir(registry):
-    # Then
-    assert registry.project_dir is None
-
-
-def test_has_navigations_dict(registry):
-    # Then
-    assert registry.navigations == {}
-
-
-def test_has_pages_dict(registry):
-    # Then
-    assert registry.pages == {}
-
-
-def test_has_resources_dict(registry):
-    # Then
-    assert registry.resources == {}
-
-
-def test_has_models_dict(registry):
-    # Then
-    assert registry.models == {}
+    assert registry.project_dir == expected
 
 
 @pytest.fixture
@@ -55,143 +34,154 @@ def project_dir(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture
-def app(project_dir):
+def registry(project_dir):
     # Given
-    app = MagicMock()
-    app.config = {}
-    app.instance_path = str(project_dir / "app/__init__.py")
-    return app
+    filename = project_dir / "app/__init__.py"
+    filename.touch()
+    return ProjectRegistry(str(filename))
 
 
-def test_inspect_app_registers_auth_rbac(app, project_dir, registry):
-    # Given
-    app.config["PIGAL_RBAC_CLASS"] = "RBAC"
-    (project_dir / "modules/auth").mkdir(parents=True)
-    (project_dir / "modules/auth/services.py").write_text("\nclass RBAC:pass")
-
-    # When
-    registry.inspect_app(app)
-
-    # Then
-    assert isinstance(registry.rbac, sys.modules["modules.auth.services"].RBAC)
-
-
-def test_inspect_app_sets_project_dir(app, project_dir, registry):
-    # When
-    registry.inspect_app(app)
-
-    # Then
-    assert registry.project_dir == str(project_dir)
-
-
-def test_inspect_app_registers_module_pages(app, project_dir, registry):
+def test_load_modules_imports_appropriate_python_modules(project_dir, registry):
     # Given
     (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/pages.py").touch()
+    (project_dir / "modules/demo/any.py").touch()
+    (project_dir / "modules/demo/other.py").touch()
 
     # When
-    registry.inspect_app(app)
+    registry.load_modules("modules.*/any")
 
     # Then
-    assert registry.pages["demo"] == sys.modules["modules.demo.pages"]
+    assert "modules.demo.any" in sys.modules
+    assert "modules.demo.other" not in sys.modules
 
 
-def test_inspect_app_registers_module_navigations(app, project_dir, registry):
+def test_load_modules_imports_appropriate_python_packages(project_dir, registry):
+    # Given
+    (project_dir / "modules/demo/any").mkdir(parents=True)
+    (project_dir / "modules/demo/any/__init__.py").touch()
+    (project_dir / "modules/demo/any/some.py").touch()
+
+    # When
+    registry.load_modules("modules.*/any")
+
+    # Then
+    assert "modules.demo.any" in sys.modules
+    assert "modules.demo.any.some" not in sys.modules
+
+
+def test_load_modules_ignores_private_modules(project_dir, registry):
+    # Given
+    (project_dir / "modules/_demo1").mkdir(parents=True)
+    (project_dir / "modules/_demo1/any.py").touch()
+    (project_dir / "modules/_demo2/any").mkdir(parents=True)
+    (project_dir / "modules/_demo2/any/__init__.py").touch()
+
+    # When
+    registry.load_modules("modules.*/any")
+
+    # Then
+    assert "modules._demo1.any" not in sys.modules
+    assert "modules._demo2.any2" not in sys.modules
+
+
+def test_load_modules_returns_module_names(project_dir, registry):
     # Given
     (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/navigation.py").touch()
+    (project_dir / "modules/demo/any.py").touch()
 
     # When
-    registry.inspect_app(app)
+    names = registry.load_modules("modules.*/any")
 
     # Then
-    assert registry.navigations["demo"] == sys.modules["modules.demo.navigation"]
+    assert names == ["modules.demo.any"]
 
 
-def test_inspect_app_registers_module_resources(app, project_dir, registry):
+@pytest.fixture
+def mock_classes():
+    # Given
+    test_module = sys.modules[__name__]
+    sys.modules["mock_classes"] = test_module
+    yield test_module
+    sys.modules.pop("mock_classes", None)
+
+
+class MockService:
+    pass
+
+
+@pytest.mark.usefixtures("mock_classes")
+def test_find_instances_returns_appropriate_instances(project_dir, registry):
     # Given
     (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/resources.py").touch()
+    (project_dir / "modules/demo/any.py").write_text(
+        """
+        \nfrom mock_classes import MockService
+        \nclass UserService(MockService):pass
+        \nuser_service = UserService()
+        \nother_service = object()
+        """
+    )
 
     # When
-    registry.inspect_app(app)
+    result = registry.find_instances("modules.*/any", MockService)
 
     # Then
-    assert registry.resources["demo"] == sys.modules["modules.demo.resources"]
+    assert len(result) == 1
+    assert isinstance(result[0], MockService)
 
 
-def test_inspect_app_registers_module_models(app, project_dir, registry):
-    # Given
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/models.py").touch()
-
-    # When
-    registry.inspect_app(app)
-
-    # Then
-    assert registry.models["demo"] == sys.modules["modules.demo.models"]
-
-
-def test_inspect_app_imports_module_admin(app, project_dir, registry):
-    # Given
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/admin.py").touch()
-    (project_dir / "modules/demo/models.py").touch()
-
-    # When
-    registry.inspect_app(app)
-
-    # Then
-    assert sys.modules["modules.demo.admin"]
-
-
-def test_inspect_app_ignores_private_module_navigation(app, project_dir, registry):
+@pytest.mark.usefixtures("mock_classes")
+def test_find_instances_ignores_private_modules(project_dir, registry):
     # Given
     (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/navigation.py").touch()
+    (project_dir / "modules/_demo/any.py").write_text(
+        """
+        \nfrom mock_classes import MockService
+        \nclass UserService(MockService):pass
+        \nuser_service = UserService()
+        """
+    )
 
     # When
-    registry.inspect_app(app)
+    result = registry.find_instances("modules.*/any", MockService)
 
     # Then
-    assert "modules._demo.navigation" not in sys.modules
-    assert "_demo" not in registry.navigations
+    assert len(result) == 0
 
 
-def test_inspect_app_ignores_private_module_pages(app, project_dir, registry):
+@pytest.mark.usefixtures("mock_classes")
+def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
+    # Given
+    (project_dir / "modules/demo").mkdir(parents=True)
+    (project_dir / "modules/demo/any.py").write_text(
+        """
+        \nfrom mock_classes import MockService
+        \nclass UserService(MockService):pass
+        \nclass OtherService:pass
+        """
+    )
+
+    # When
+    result = registry.find_subclasses("modules.*/any", MockService)
+
+    # Then
+    assert len(result) == 1
+    assert issubclass(result[0], MockService)
+
+
+@pytest.mark.usefixtures("mock_classes")
+def test_find_subclasses_ignores_private_modules(project_dir, registry):
     # Given
     (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/pages.py").touch()
+    (project_dir / "modules/_demo/any.py").write_text(
+        """
+        \nfrom mock_classes import MockService
+        \nclass UserService(MockService):pass
+        """
+    )
 
     # When
-    registry.inspect_app(app)
+    result = registry.find_subclasses("modules.*/any", MockService)
 
     # Then
-    assert "modules._demo.pages" not in sys.modules
-    assert "_demo" not in registry.pages
-
-
-def test_inspect_app_ignores_private_module_resources(app, project_dir, registry):
-    # Given
-    (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/resources.py").touch()
-
-    # When
-    registry.inspect_app(app)
-
-    # Then
-    assert "modules._demo.resources" not in sys.modules
-    assert "_demo" not in registry.resources
-
-
-def test_inspect_app_ignores_private_module_models(app, project_dir, registry):
-    # Given
-    (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/models.py").touch()
-
-    # When
-    registry.inspect_app(app)
-
-    # Then
-    assert "modules._demo.models" not in sys.modules
-    assert "_demo" not in registry.models
+    assert len(result) == 0
