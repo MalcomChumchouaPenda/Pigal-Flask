@@ -1,23 +1,12 @@
 import sys
 import pytest
 from pigal_flask.internals import ProjectRegistry
+from pigal_flask.exceptions import InvalidProjectStructure
 
 
-@pytest.mark.parametrize(
-    "filename, expected",
-    [
-        ("C:/demo/app.py", "C:/demo"),
-        ("C:/root/demo/app.py", "C:/root/demo"),
-        ("C:/root/demo/app/__init__.py", "C:/root/demo"),
-        ("C:/root/demo/app/somefile.py", "C:/root/demo"),
-    ],
-)
-def test_autodetects_project_dir(filename, expected):
-    # Given
-    registry = ProjectRegistry(filename)
-
-    # Then
-    assert registry.project_dir == expected
+# ----------------------------------------------------
+#  PROPERTIES
+# ----------------------------------------------------
 
 
 @pytest.fixture
@@ -25,12 +14,56 @@ def project_dir(tmp_path_factory, monkeypatch):
     # Given
     project_dir = tmp_path_factory.mktemp("fake")
     (project_dir / "app").mkdir()
-    (project_dir / "modules").mkdir()
+    (project_dir / "modules/auth").mkdir(parents=True)
+    (project_dir / "modules/home").mkdir(parents=True)
     monkeypatch.syspath_prepend(str(project_dir))
     yield project_dir
     for name in list(sys.modules):
         if name.startswith("modules"):
             sys.modules.pop(name)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "app.py",
+        "app/__init__.py",
+        "app/somefile.py",
+    ],
+)
+def test_autodetects_project_dir(filename, project_dir):
+    # Given
+    filename = str(project_dir / filename)
+    registry = ProjectRegistry(filename)
+
+    # Then
+    assert registry.project_dir == str(project_dir)
+
+
+@pytest.mark.parametrize(
+    "expected",
+    [
+        "app",
+        "modules",
+        "modules/auth",
+        "modules/home",
+    ],
+)
+def test_raises_error_when_dir_missing(tmp_path_factory, expected):
+    # Given
+    project_dir = tmp_path_factory.mktemp("fake")
+    filename = project_dir / "__init__.py"
+    filename.touch()
+
+    # Then
+    match_ = f"'{expected}' directory is required but not found"
+    with pytest.raises(InvalidProjectStructure, match=match_):
+        ProjectRegistry(str(filename))
+
+
+# ----------------------------------------------------
+#  BEHAVIORS
+# ----------------------------------------------------
 
 
 @pytest.fixture

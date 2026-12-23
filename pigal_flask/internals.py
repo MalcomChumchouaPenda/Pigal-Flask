@@ -13,15 +13,33 @@ from .utils import to_import_path, is_public_module
 
 class ProjectRegistry:
 
+    REQUIRED_DIRS = (
+        "app",
+        "modules",
+        "modules/auth",
+        "modules/home",
+    )
+
     def __init__(self, filename):
         super().__init__()
         self.project_dir = self._find_project_dir(filename)
+        self._check_dir(self.project_dir)
 
     def _find_project_dir(self, filename):
         project_dir = os.path.dirname(filename)
         while "app" in project_dir:
             project_dir = os.path.dirname(project_dir)
         return project_dir
+
+    def _check_dir(self, project_dir):
+        missing = []
+        for name in self.REQUIRED_DIRS:
+            required_dir = os.path.join(project_dir, name)
+            if not os.path.isdir(required_dir):
+                msg = f"'{name}' directory is required but not found"
+                missing.append(msg)
+        if len(missing) > 0:
+            raise InvalidProjectStructure("\n".join(missing))
 
     def load_modules(self, pattern):
         module_names = self._find_python_modules(pattern)

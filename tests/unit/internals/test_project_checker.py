@@ -19,26 +19,6 @@ def project_dir(tmp_path_factory):
     return project_dir
 
 
-EXPECTED_DIR = ["app", "modules"]
-
-
-def test_check_dir_doesnt_raise_error_if_no_missing_dir(checker, project_dir):
-    # Given
-    for expected in EXPECTED_DIR:
-        (project_dir / expected).mkdir()
-
-    # Then
-    checker._check_dir(project_dir)
-
-
-@pytest.mark.parametrize("expected", EXPECTED_DIR)
-def test_check_dir_raises_error_when_dir_missing(checker, project_dir, expected):
-    # Then
-    match_ = f"'{expected}' directory is required but not found"
-    with pytest.raises(InvalidProjectStructure, match=match_):
-        checker._check_dir(project_dir)
-
-
 EXPECTED_CONFIG = [
     "PIGAL_PROJECT_NAME",
     "PIGAL_PROJECT_VERSION",
