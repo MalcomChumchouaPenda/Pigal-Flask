@@ -73,6 +73,7 @@ class FakeRBAC(RBACMixin):
             if permission in user["permissions"]:
                 return True
 
+
 @pytest.fixture
 def secured_ns(api):
     # Given

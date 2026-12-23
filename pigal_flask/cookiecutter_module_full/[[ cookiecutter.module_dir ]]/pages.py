@@ -16,7 +16,8 @@ def index():
 def get_items():
     items = Item.query.order_by(Item.id.desc()).all()
     return render_template(
-        "[[ cookiecutter.module_dir ]]/items/index.jinja", items=items
+        "[[ cookiecutter.module_dir ]]/items/index.jinja",
+        items=items,
     )
 
 
@@ -25,7 +26,8 @@ def get_items():
 def get_item(item_id):
     item = db.get_or_404(Item, item_id)
     return render_template(
-        "[[ cookiecutter.module_dir ]]/items/detail.jinja", item=item
+        "[[ cookiecutter.module_dir ]]/items/detail.jinja",
+        item=item,
     )
 
 
@@ -58,7 +60,8 @@ def edit_item(item_id):
         if not title:
             flash("Title is required.", "danger")
             return render_template(
-                "[[ cookiecutter.module_dir ]]/items/edit.jinja", item=item
+                "[[ cookiecutter.module_dir ]]/items/edit.jinja",
+                item=item,
             )
 
         item.title = title

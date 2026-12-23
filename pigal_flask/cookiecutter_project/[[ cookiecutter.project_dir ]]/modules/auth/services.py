@@ -1,4 +1,3 @@
-from flask import redirect, url_for, request
 from flask_login import current_user
 from pigal_flask.interfaces import RBACMixin
 from app.extensions import login_manager
