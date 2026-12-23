@@ -7,7 +7,7 @@ from flask_sqlalchemy.model import Model
 from flask_sqlalchemy.query import Query
 from sqlalchemy.exc import SAWarning
 from .interfaces import RBACErrorHandlerMixin
-from .utils import tablename, bind_key
+from .utils import tablename, bind_key, check_config
 from .exceptions import InvalidAppConfig
 from .internals import (
     UINavigation,
@@ -68,19 +68,11 @@ class ProjectUI(RBACErrorHandlerMixin):
             self.init_app(app)
 
     def init_app(self, app):
-        self._check_config(app.config)
+        check_config(self.REQUIRED_CONFIG, app.config, InvalidAppConfig)
         self.admin.init_app(app)
         if self.registry:
             self.load_project(app, self.registry)
         self._prepare_navigation(app)
-
-    def _check_config(self, config):
-        missing = []
-        for name in self.REQUIRED_CONFIG:
-            if name not in config:
-                missing.append(f"'{name}' is missing in app.config")
-        if len(missing) > 0:
-            raise InvalidAppConfig("\n".join(missing))
 
     def _prepare_navigation(self, app):
         nav = self.navigation
@@ -116,6 +108,8 @@ warnings.filterwarnings(
 
 class ProjectDB(SQLAlchemy):
 
+    REQUIRED_CONFIG = ("PIGAL_DB_URI_TEMPLATE",)
+
     def __init__(
         self,
         registry,
@@ -145,6 +139,7 @@ class ProjectDB(SQLAlchemy):
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
+        check_config(self.REQUIRED_CONFIG, app.config, InvalidAppConfig)
         self._prepare_default_db(app)
         self._prepare_modules_db(app)
         super().init_app(app)

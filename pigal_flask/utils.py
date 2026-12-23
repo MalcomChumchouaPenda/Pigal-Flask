@@ -39,3 +39,12 @@ def is_public_module(path, root):
     relative = path.relative_to(root)
     parts = relative.parts
     return all(not part.startswith("_") for part in parts if part != "__init__.py")
+
+
+def check_config(required, config, exception_cls):
+    missing = []
+    for name in required:
+        if name not in config:
+            missing.append(f"'{name}' is missing in app.config")
+    if len(missing) > 0:
+        raise exception_cls("\n".join(missing))
