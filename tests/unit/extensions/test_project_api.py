@@ -118,7 +118,7 @@ def test_load_project_finds_api_namespaces(api_before_load, app, registry):
     api.load_project(app, registry)
 
     # Then
-    registry.find_instances.assert_called_with("resources", FakeNamespace)
+    registry.find_instances.assert_called_with("modules.*/resources", FakeNamespace)
 
 
 def test_load_project_adds_api_namespaces(api_before_load, app, registry):

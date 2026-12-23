@@ -2,11 +2,13 @@ import os
 import re
 import inspect
 import importlib
+from pathlib import Path
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
 from .exceptions import InvalidProjectConfig, InvalidProjectStructure
 from .interfaces import RBACProtectionMixin
+from .utils import to_import_path, is_public_module
 
 
 class CoreRegistry:
@@ -22,13 +24,13 @@ class CoreRegistry:
         return project_dir
 
     def load_modules(self, pattern):
-        module_names = self._find_modules_names(pattern)
+        module_names = self._find_python_modules(pattern)
         for module_name in module_names:
             importlib.import_module(module_name)
         return module_names
 
     def find_instances(self, pattern, target_cls):
-        module_names = self._find_modules_names(pattern)
+        module_names = self._find_python_modules(pattern)
         found_instances = []
         for module_name in module_names:
             module = importlib.import_module(module_name)
@@ -38,7 +40,7 @@ class CoreRegistry:
         return found_instances
 
     def find_subclasses(self, pattern, target_cls):
-        module_names = self._find_modules_names(pattern)
+        module_names = self._find_python_modules(pattern)
         found_classes = []
         for module_name in module_names:
             module = importlib.import_module(module_name)
@@ -49,21 +51,20 @@ class CoreRegistry:
                     found_classes.append(attr)
         return found_classes
 
-    def _find_modules_names(self, pattern):
-        modules_dir = os.path.join(self.project_dir, "modules")
-        found_names = []
-        if os.path.isdir(modules_dir):
-            for module_name in os.listdir(modules_dir):
-                if module_name.startswith("_"):
-                    continue
-                module_dir = os.path.join(modules_dir, module_name)
-                file_path1 = os.path.isfile(os.path.join(module_dir, f"{pattern}.py"))
-                file_path2 = os.path.isfile(
-                    os.path.join(module_dir, pattern, "__init__.py")
-                )
-                if os.path.isfile(file_path1) or os.path.isfile(file_path2):
-                    found_names.append(f"modules.{module_name}.{pattern}")
-        return found_names
+    def _find_python_modules(self, pattern):
+        root = Path(self.project_dir)
+        glob_pattern = pattern.replace(".", "/").replace("*", "**")
+        paths = [
+            *root.glob(f"{glob_pattern}.py"),
+            *root.glob(f"{glob_pattern}/__init__.py"),
+        ]
+        return sorted(
+            {
+                to_import_path(path, root)
+                for path in paths
+                if path.is_file() and is_public_module(path, root)
+            }
+        )
 
 
 class APINamespace(RBACProtectionMixin, Namespace):

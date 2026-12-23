@@ -48,7 +48,7 @@ def test_load_modules_imports_appropriate_python_modules(project_dir, registry):
     (project_dir / "modules/demo/other.py").touch()
 
     # When
-    registry.load_modules("any")
+    registry.load_modules("modules.*/any")
 
     # Then
     assert "modules.demo.any" in sys.modules
@@ -62,7 +62,7 @@ def test_load_modules_imports_appropriate_python_packages(project_dir, registry)
     (project_dir / "modules/demo/any/some.py").touch()
 
     # When
-    registry.load_modules("any")
+    registry.load_modules("modules.*/any")
 
     # Then
     assert "modules.demo.any" in sys.modules
@@ -77,7 +77,7 @@ def test_load_modules_ignores_private_modules(project_dir, registry):
     (project_dir / "modules/_demo2/any/__init__.py").touch()
 
     # When
-    registry.load_modules("any")
+    registry.load_modules("modules.*/any")
 
     # Then
     assert "modules._demo1.any" not in sys.modules
@@ -90,7 +90,7 @@ def test_load_modules_returns_module_names(project_dir, registry):
     (project_dir / "modules/demo/any.py").touch()
 
     # When
-    names = registry.load_modules("any")
+    names = registry.load_modules("modules.*/any")
 
     # Then
     assert names == ["modules.demo.any"]
@@ -123,7 +123,7 @@ def test_find_instances_returns_appropriate_instances(project_dir, registry):
     )
 
     # When
-    result = registry.find_instances("any", MockService)
+    result = registry.find_instances("modules.*/any", MockService)
 
     # Then
     assert len(result) == 1
@@ -143,7 +143,7 @@ def test_find_instances_ignores_private_modules(project_dir, registry):
     )
 
     # When
-    result = registry.find_instances("any", MockService)
+    result = registry.find_instances("modules.*/any", MockService)
 
     # Then
     assert len(result) == 0
@@ -162,7 +162,7 @@ def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
     )
 
     # When
-    result = registry.find_subclasses("any", MockService)
+    result = registry.find_subclasses("modules.*/any", MockService)
 
     # Then
     assert len(result) == 1
@@ -181,7 +181,7 @@ def test_find_subclasses_ignores_private_modules(project_dir, registry):
     )
 
     # When
-    result = registry.find_subclasses("any", MockService)
+    result = registry.find_subclasses("modules.*/any", MockService)
 
     # Then
     assert len(result) == 0

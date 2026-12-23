@@ -39,7 +39,7 @@ class ProjectAPI(RBACErrorHandlerMixin):
         app.register_blueprint(self.blueprint)
 
     def load_project(self, app, registry):
-        for ns in registry.find_instances("resources", APINamespace):
+        for ns in registry.find_instances("modules.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
 
@@ -68,8 +68,8 @@ class ProjectUI(RBACErrorHandlerMixin):
             self.load_project(app, self.registry)
 
     def load_project(self, app, registry):
-        registry.load_modules("navigation")
-        for bp in registry.find_instances("pages", UIBlueprint):
+        registry.load_modules("modules.*/navigation")
+        for bp in registry.find_instances("modules.*/pages", UIBlueprint):
             bp.rbac_error_handler = self
             bp.rbac = self.rbac
             app.register_blueprint(bp)
@@ -137,13 +137,13 @@ class ProjectDB(SQLAlchemy):
     def _prepare_modules_db(self, app):
         bind_keys = {}
         registry = self.registry
-        for module_name in registry.load_modules("models"):
+        for module_name in registry.load_modules("modules.*/models"):
             module_id = re.search(r"^modules\.(.+)\.models$", module_name).group(1)
             uri = self._prepare_uri(app, registry, module_id)
             bind_keys[module_id] = uri
             app.logger.debug(f"Prepare database: {module_id} => {uri}")
         app.config["SQLALCHEMY_BINDS"] = bind_keys
-        registry.load_modules("admin")
+        registry.load_modules("modules.*/admin")
 
     @classmethod
     def _prepare_uri(cls, app, registry, module_id):

@@ -164,7 +164,7 @@ def test_load_project_finds_ui_blueprints(ui_before_load, app, registry):
     ui.load_project(app, registry)
 
     # Then
-    registry.find_instances.assert_called_with("pages", FakeUIBlueprint)
+    registry.find_instances.assert_called_with("modules.*/pages", FakeUIBlueprint)
 
 
 def test_load_project_registers_ui_blueprints(ui_before_load, app, registry):
@@ -202,7 +202,7 @@ def test_load_project_loads_navigation_files(ui_before_load, app, registry):
     ui.load_project(app, registry)
 
     # Then
-    registry.load_modules.assert_called_with("navigation")
+    registry.load_modules.assert_called_with("modules.*/navigation")
 
 
 @pytest.fixture

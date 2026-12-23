@@ -73,7 +73,7 @@ def test_init_app_loads_models_files(app, db, registry):
     db.init_app(app)
 
     # Then
-    registry.load_modules.assert_any_call("models")
+    registry.load_modules.assert_any_call("modules.*/models")
 
 
 def test_init_app_loads_admins_files(app, db, registry):
@@ -81,7 +81,7 @@ def test_init_app_loads_admins_files(app, db, registry):
     db.init_app(app)
 
     # Then
-    registry.load_modules.assert_any_call("admin")
+    registry.load_modules.assert_any_call("modules.*/admin")
 
 
 def test_init_app_creates_sqlalchemy_database_uri(app, db):
