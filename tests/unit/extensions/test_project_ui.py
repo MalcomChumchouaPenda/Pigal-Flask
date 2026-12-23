@@ -8,14 +8,6 @@ from pigal_flask.extensions import ProjectUI
 # ----------------------------------------------------
 
 
-def test_extends_project_loader_mixin():
-    # Given
-    from pigal_flask.internals import ProjectLoaderMixin
-
-    # Then
-    assert issubclass(ProjectUI, ProjectLoaderMixin)
-
-
 def test_extends_rbac_error_handler_mixin():
     # Given
     from pigal_flask.interfaces import RBACErrorHandlerMixin
@@ -42,7 +34,7 @@ class FakeDBAdmin:
 
 
 @pytest.fixture
-def ui(monkeypatch):
+def before_instanciation(monkeypatch):
     # Given
     init_method_name = "init_rbac_error_handlers"
     mixin_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
@@ -50,6 +42,24 @@ def ui(monkeypatch):
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
     monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
+
+
+@pytest.mark.usefixtures("before_instanciation")
+def test_can_be_instantiated_with_registry():
+    # Given
+    registry = MagicMock()
+
+    # When
+    ui = ProjectUI(registry=registry)
+
+    # Then
+    assert ui.registry is registry
+
+
+@pytest.fixture
+def ui(before_instanciation):
+    # Given
+    before_instanciation
     return ProjectUI()
 
 
@@ -76,102 +86,6 @@ def test_calls_init_rbac_error_handlers(ui):
 # ----------------------------------------------------
 #  BEHAVIORS
 # ----------------------------------------------------
-
-
-@pytest.fixture
-def app():
-    # Given
-    app = MagicMock()
-    app.config = {
-        "PIGAL_PROJECT_NAME": "demo",
-        "PIGAL_PROJECT_VERSION": "0.1",
-    }
-    return app
-
-
-@pytest.fixture
-def ui_before_init(ui):
-    # Given
-    ui.rbac = MagicMock()
-    ui.admin = MagicMock()
-    ui.navigation = MagicMock()
-    ui.load_project = MagicMock()
-    return ui
-
-
-def test_init_app_loads_project(app, ui_before_init):
-    # Given
-    ui = ui_before_init
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    ui.load_project.assert_called_once_with(app)
-
-
-def test_init_app_calls_db_admin(app, ui_before_init):
-    # Given
-    ui = ui_before_init
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    ui.admin.init_app.assert_called_once_with(app)
-
-
-def test_init_app_calls_ui_navigation(app, ui_before_init):
-    # Given
-    ui = ui_before_init
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    ui.navigation.init_app.assert_called_once_with(app)
-
-
-def test_init_app_registers_page_blueprints(app, ui_before_init):
-    # Given
-    demo = MagicMock(bp=FakeUIBlueprint())
-    registry = MagicMock(pages={"demo": demo})
-    ui = ui_before_init
-    ui.load_project.return_value = registry
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    app.register_blueprint.assert_any_call(demo.bp)
-
-
-def test_init_app_sets_page_blueprints_rbac(app, ui_before_init):
-    # Given
-    demo = MagicMock(bp=FakeUIBlueprint())
-    registry = MagicMock(pages={"demo": demo})
-    ui = ui_before_init
-    ui.load_project.return_value = registry
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    assert demo.bp.rbac is ui.rbac
-
-
-def test_init_app_sets_page_blueprints_rbac_error_handler(app, ui_before_init):
-    # Given
-    demo = MagicMock(bp=FakeUIBlueprint())
-    registry = MagicMock(pages={"demo": demo})
-    ui = ui_before_init
-    ui.load_project.return_value = registry
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    assert demo.bp.rbac_error_handler is ui
 
 
 def test_add_menu_uses_ui_navigation(ui):
@@ -213,3 +127,134 @@ def test_add_admin_view_uses_db_admin(ui):
 
     # Then
     admin.add_view.assert_called_with(view)
+
+
+@pytest.fixture
+def app():
+    # Given
+    app = MagicMock()
+    app.config = {
+        "PIGAL_PROJECT_NAME": "demo",
+        "PIGAL_PROJECT_VERSION": "0.1",
+    }
+    return app
+
+
+@pytest.fixture
+def registry():
+    # Given
+    registry = MagicMock()
+    registry.load_files.return_value = []
+    registry.find_instances.return_value = []
+    return registry
+
+
+@pytest.fixture
+def ui_before_load(ui):
+    # Given
+    ui.rbac = MagicMock()
+    return ui
+
+
+def test_load_project_finds_ui_blueprints(ui_before_load, app, registry):
+    # Given
+    ui = ui_before_load
+
+    # When
+    ui.load_project(app, registry)
+
+    # Then
+    registry.find_instances.assert_called_with("pages", FakeUIBlueprint)
+
+
+def test_load_project_registers_ui_blueprints(ui_before_load, app, registry):
+    # Given
+    ui = ui_before_load
+    bp = MagicMock()
+    registry.find_instances.return_value = [bp]
+
+    # When
+    ui.load_project(app, registry)
+
+    # Then
+    app.register_blueprint.assert_any_call(bp)
+
+
+def test_load_project_sets_ui_blueprints_rbac(ui_before_load, app, registry):
+    # Given
+    ui = ui_before_load
+    bp = MagicMock()
+    registry.find_instances.return_value = [bp]
+
+    # When
+    ui.load_project(app, registry)
+
+    # Then
+    assert bp.rbac is ui.rbac
+    assert bp.rbac_error_handler is ui
+
+def test_load_project_loads_navigation_files(ui_before_load, app, registry):
+    # Given
+    ui = ui_before_load
+
+    # When
+    ui.load_project(app, registry)
+
+    # Then
+    registry.load_files.assert_called_with("navigation")
+
+
+@pytest.fixture
+def ui_before_init(ui):
+    # Given
+    ui.rbac = MagicMock()
+    ui.admin = MagicMock()
+    ui.navigation = MagicMock()
+    ui.load_project = MagicMock()
+    return ui
+
+
+def test_init_app_loads_project_if_registry(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+    ui.registry = MagicMock()
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    ui.load_project.assert_called_once_with(app, ui.registry)
+
+
+def test_init_app_doesnt_load_project_if_no_registry(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+    ui.registry = None
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    ui.load_project.assert_not_called()
+
+
+def test_init_app_calls_db_admin(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    ui.admin.init_app.assert_called_once_with(app)
+
+
+def test_init_app_calls_ui_navigation(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    ui.navigation.init_app.assert_called_once_with(app)

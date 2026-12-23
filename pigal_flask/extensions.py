@@ -48,10 +48,11 @@ class ProjectAPI(ProjectLoaderMixin, RBACErrorHandlerMixin):
         self._rest_api.add_namespace(ns, path=f"/{ns.name}")
 
 
-class ProjectUI(ProjectLoaderMixin, RBACErrorHandlerMixin):
+class ProjectUI(RBACErrorHandlerMixin):
 
-    def __init__(self, app=None):
+    def __init__(self, registry=None, app=None):
         super().__init__()
+        self.registry = registry
         self.init_rbac_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
@@ -62,14 +63,16 @@ class ProjectUI(ProjectLoaderMixin, RBACErrorHandlerMixin):
     def init_app(self, app):
         self.navigation.init_app(app)
         self.admin.init_app(app)
-        registry = self.load_project(app)
-        for name, module in registry.pages.items():
-            for attr in vars(module).values():
-                if isinstance(attr, UIBlueprint):
-                    attr.rbac_error_handler = self
-                    attr.rbac = self.rbac
-                    app.register_blueprint(attr)
-                    app.logger.info(f"Register ui pages: {name}")
+        if self.registry:
+            self.load_project(app, self.registry)
+
+    def load_project(self, app, registry):
+        registry.load_files("navigation")
+        for bp in registry.find_instances("pages", UIBlueprint):
+            bp.rbac_error_handler = self
+            bp.rbac = self.rbac
+            app.register_blueprint(bp)
+            app.logger.info(f"Register ui pages: {bp.name}")
 
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)
