@@ -8,12 +8,20 @@ from pigal_flask.internals import UIBlueprint
 # ----------------------------------------------------
 
 
-def test_is_blueprint():
+def test_extends_blueprint():
     # Given
     from flask import Blueprint
 
     # Then
     assert issubclass(UIBlueprint, Blueprint)
+
+
+def test_extends_rbac_protection_mixin():
+    # Given
+    from pigal_flask.interfaces import RBACProtectionMixin
+
+    # Then
+    assert issubclass(UIBlueprint, RBACProtectionMixin)
 
 
 # ----------------------------------------------------
@@ -22,8 +30,11 @@ def test_is_blueprint():
 
 
 @pytest.fixture
-def bp():
+def bp(monkeypatch):
     # Given
+    init_method_name = "init_rbac_protection"
+    mixin_name = "pigal_flask.internals.RBACProtectionMixin"
+    monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     return UIBlueprint("demo", __name__)
 
 
@@ -55,100 +66,6 @@ def test_has_no_prefix_for_home():
     assert bp.url_prefix == "/"
 
 
-def test_has_rbac(bp):
+def test_calls_init_rbac_protection(bp):
     # Then
-    assert bp.rbac is None
-
-
-def test_has_ui(bp):
-    # Then
-    assert bp.ui is None
-
-
-# ----------------------------------------------------
-#  DECORATORS
-# ----------------------------------------------------
-
-
-@pytest.fixture
-def bp_for_rbac(bp):
-    # Given
-    bp.ui = MagicMock()
-    bp.rbac = MagicMock()
-    return bp
-
-
-def test_login_required_allows_authenticated_user(bp_for_rbac):
-    # Given
-    bp = bp_for_rbac
-    bp.rbac.is_authenticated.return_value = True
-
-    # When
-    @bp.require_login
-    def view():
-        return "Hello"
-
-    # Then
-    assert view() == "Hello"
-
-
-def test_login_required_rejects_anonymous(bp_for_rbac):
-    # Given
-    bp = bp_for_rbac
-    bp.rbac.is_authenticated.return_value = False
-    bp.ui.handle_unauthenticated.return_value = "Login please"
-
-    # When
-    @bp.require_login
-    def view():
-        return "Hello"
-
-    # Then
-    assert view() == "Login please"
-
-
-def test_roles_accepted_allows_authorized_user(bp_for_rbac):
-    # Given
-    bp = bp_for_rbac
-    bp.rbac.is_authenticated.return_value = True
-    bp.rbac.has_roles.return_value = True
-    bp.ui.handle_access_denied.return_value = "No permission"
-
-    # When
-    @bp.accept_roles("admin")
-    def view():
-        return "Hi"
-
-    # Then
-    assert view() == "Hi"
-
-
-def test_roles_accepted_rejects_missing_role(bp_for_rbac):
-    # Given
-    bp = bp_for_rbac
-    bp.rbac.is_authenticated.return_value = True
-    bp.rbac.has_roles.return_value = False
-    bp.ui.handle_access_denied.return_value = "No permission"
-
-    # When
-    @bp.accept_roles("admin")
-    def view():
-        return "Hi"
-
-    # Then
-    assert view() == "No permission"
-
-
-def test_roles_accepted_rejects_anonymous(bp_for_rbac):
-    # Given
-    bp = bp_for_rbac
-    bp.rbac.is_authenticated.return_value = False
-    bp.ui.handle_unauthenticated.return_value = "Login please"
-
-    # When
-    @bp.accept_roles("admin")
-    def view():
-        return "Hi"
-
-    # Then
-    assert view() == "Login please"
+    bp.init_rbac_protection.assert_called_once()

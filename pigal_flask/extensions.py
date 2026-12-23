@@ -1,13 +1,9 @@
-import os
 import warnings
-import importlib
-from functools import wraps
-
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
-
+from .interfaces import RBACErrorHandlerMixin
 from .utils import tablename, bind_key
 from .internals import (
     UINavigation,
@@ -18,23 +14,16 @@ from .internals import (
 )
 
 
-class ProjectAPI(ProjectLoaderMixin):
+class ProjectAPI(ProjectLoaderMixin, RBACErrorHandlerMixin):
 
     def __init__(self, app=None, **kwargs):
         super().__init__()
-        # private configuration
+        self.init_rbac_error_handlers()
         self.blueprint = Blueprint("api", __name__, url_prefix="/api")
         self._rest_api = Api(self.blueprint, **kwargs)
-        self._unauthenticated_handler = None
-        self._access_denied_handler = None
-
-        # public tools
         self.Namespace = APINamespace
         self.Resource = Resource
         self.fields = fields
-        self.rbac = None
-
-        # final configuration
         if app is not None:
             self.init_app(app)
 
@@ -51,33 +40,16 @@ class ProjectAPI(ProjectLoaderMixin):
                     app.logger.info(f"Register api namespace: {name}")
 
     def add_namespace(self, ns):
-        ns.api = self
         ns.rbac = self.rbac
+        ns.rbac_error_handler = self
         self._rest_api.add_namespace(ns, path=f"/{ns.name}")
 
-    def unauthenticated_handler(self, func):
-        self._unauthenticated_handler = func
-        return func
 
-    def access_denied_handler(self, func):
-        self._access_denied_handler = func
-        return func
-
-    def handle_unauthenticated(self):
-        return self._unauthenticated_handler()
-
-    def handle_access_denied(self):
-        return self._access_denied_handler()
-
-
-class ProjectUI(ProjectLoaderMixin):
+class ProjectUI(ProjectLoaderMixin, RBACErrorHandlerMixin):
 
     def __init__(self, app=None):
         super().__init__()
-        self._unauthenticated_handler = None
-        self._access_denied_handler = None
-        self.rbac = None
-
+        self.init_rbac_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
         self.admin = DBAdmin()
@@ -91,24 +63,10 @@ class ProjectUI(ProjectLoaderMixin):
         for name, module in registry.pages.items():
             for attr in vars(module).values():
                 if isinstance(attr, UIBlueprint):
-                    attr.ui = self
+                    attr.rbac_error_handler = self
                     attr.rbac = self.rbac
                     app.register_blueprint(attr)
                     app.logger.info(f"Register ui pages: {name}")
-
-    def unauthenticated_handler(self, func):
-        self._unauthenticated_handler = func
-        return func
-
-    def access_denied_handler(self, func):
-        self._access_denied_handler = func
-        return func
-
-    def handle_unauthenticated(self):
-        return self._unauthenticated_handler()
-
-    def handle_access_denied(self):
-        return self._access_denied_handler()
 
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)

@@ -8,12 +8,20 @@ from pigal_flask.extensions import ProjectUI
 # ----------------------------------------------------
 
 
-def test_uses_project_loader_mixin():
+def test_extends_project_loader_mixin():
     # Given
     from pigal_flask.internals import ProjectLoaderMixin
 
     # Then
     assert issubclass(ProjectUI, ProjectLoaderMixin)
+
+
+def test_extends_rbac_error_handler_mixin():
+    # Given
+    from pigal_flask.interfaces import RBACErrorHandlerMixin
+
+    # Then
+    assert issubclass(ProjectUI, RBACErrorHandlerMixin)
 
 
 # ----------------------------------------------------
@@ -36,6 +44,9 @@ class FakeDBAdmin:
 @pytest.fixture
 def ui(monkeypatch):
     # Given
+    init_method_name = "init_rbac_error_handlers"
+    mixin_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
+    monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
     monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
@@ -57,73 +68,14 @@ def test_has_ui_blueprint_class(ui):
     assert ui.Blueprint is FakeUIBlueprint
 
 
-def test_has_private_unauthenticated_handler(ui):
+def test_calls_init_rbac_error_handlers(ui):
     # Then
-    assert ui._unauthenticated_handler is None
-
-
-def test_has_private_access_denied_handler(ui):
-    # Then
-    assert ui._access_denied_handler is None
-
-
-def test_has_rbac(ui):
-    # Then
-    assert ui.rbac is None
-
-
-# ----------------------------------------------------
-#  DECORATORS
-# ----------------------------------------------------
-
-
-def test_unauthenticated_handler_sets_private_unauthenticated_handler(ui):
-    # Given
-    func = lambda: True
-
-    # When
-    ui.unauthenticated_handler(func)
-
-    # Then
-    assert ui._unauthenticated_handler is func
-
-
-def test_access_denied_handler_sets_private_access_denied_handler(ui):
-    # Given
-    func = lambda: True
-
-    # When
-    ui.access_denied_handler(func)
-
-    # Then
-    assert ui._access_denied_handler is func
+    ui.init_rbac_error_handlers.assert_called_once()
 
 
 # ----------------------------------------------------
 #  BEHAVIORS
 # ----------------------------------------------------
-
-
-def test_handle_unauthenticated_calls_private_unauthenticated_handler(ui):
-    # Given
-    ui._unauthenticated_handler = MagicMock()
-
-    # When
-    ui.handle_unauthenticated()
-
-    # Then
-    ui._unauthenticated_handler.assert_called_with()
-
-
-def test_handle_access_denied_calls_private_access_denied_handler(ui):
-    # Given
-    ui._access_denied_handler = MagicMock()
-
-    # When
-    ui.handle_access_denied()
-
-    # Then
-    ui._access_denied_handler.assert_called_with()
 
 
 @pytest.fixture
@@ -180,7 +132,7 @@ def test_init_app_calls_ui_navigation(app, ui_before_init):
     ui.navigation.init_app.assert_called_once_with(app)
 
 
-def test_init_app_registers_pages_blueprints(app, ui_before_init):
+def test_init_app_registers_page_blueprints(app, ui_before_init):
     # Given
     demo = MagicMock(bp=FakeUIBlueprint())
     registry = MagicMock(pages={"demo": demo})
@@ -194,7 +146,7 @@ def test_init_app_registers_pages_blueprints(app, ui_before_init):
     app.register_blueprint.assert_any_call(demo.bp)
 
 
-def test_init_app_link_pages_blueprints_to_rbac(app, ui_before_init):
+def test_init_app_sets_page_blueprints_rbac(app, ui_before_init):
     # Given
     demo = MagicMock(bp=FakeUIBlueprint())
     registry = MagicMock(pages={"demo": demo})
@@ -208,7 +160,7 @@ def test_init_app_link_pages_blueprints_to_rbac(app, ui_before_init):
     assert demo.bp.rbac is ui.rbac
 
 
-def test_init_app_link_pages_blueprints_to_ui(app, ui_before_init):
+def test_init_app_sets_page_blueprints_rbac_error_handler(app, ui_before_init):
     # Given
     demo = MagicMock(bp=FakeUIBlueprint())
     registry = MagicMock(pages={"demo": demo})
@@ -219,7 +171,7 @@ def test_init_app_link_pages_blueprints_to_ui(app, ui_before_init):
     ui.init_app(app)
 
     # Then
-    assert demo.bp.ui is ui
+    assert demo.bp.rbac_error_handler is ui
 
 
 def test_add_menu_uses_ui_navigation(ui):

@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from functools import wraps
 
 
 class RBACMixin(ABC):
@@ -14,3 +15,62 @@ class RBACMixin(ABC):
     @abstractmethod
     def has_roles(self, user, *roles):
         """Check if user has accepted roles"""
+
+
+class RBACErrorHandlerMixin:
+
+    def init_rbac_error_handlers(self):
+        self._unauthenticated_handler = None
+        self._access_denied_handler = None
+        self.rbac = None
+
+    def unauthenticated_handler(self, func):
+        self._unauthenticated_handler = func
+        return func
+
+    def access_denied_handler(self, func):
+        self._access_denied_handler = func
+        return func
+
+    def handle_unauthenticated(self):
+        return self._unauthenticated_handler()
+
+    def handle_access_denied(self):
+        return self._access_denied_handler()
+
+
+class RBACProtectionMixin:
+
+    def init_rbac_protection(self):
+        self.rbac = None
+        self.rbac_error_handler = None
+
+    def require_login(self, func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            rbac = self.rbac
+            user = rbac.get_current_user()
+            if not rbac.is_authenticated(user):
+                error_handler = self.rbac_error_handler
+                return error_handler.handle_unauthenticated()
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    def accept_roles(self, *roles):
+        def decorator(func):
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                rbac = self.rbac
+                user = rbac.get_current_user()
+                if not rbac.is_authenticated(user):
+                    error_handler = self.rbac_error_handler
+                    return error_handler.handle_unauthenticated()
+                if not rbac.has_roles(user, *roles):
+                    error_handler = self.rbac_error_handler
+                    return error_handler.handle_access_denied()
+                return func(*args, **kwargs)
+
+            return wrapper
+
+        return decorator

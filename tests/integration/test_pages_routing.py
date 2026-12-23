@@ -62,17 +62,6 @@ class FakeRBAC(RBACMixin):
             if role in user["roles"]:
                 return True
 
-    def on_ui_unauthenticated_user(self):
-        return "Please login"
-
-    def on_ui_unauthorized_user(self):
-        return "Insufficient privileges"
-
-    def on_api_unauthenticated_user(self):
-        pass
-
-    def on_api_unauthorized_user(self):
-        pass
 
 
 @pytest.fixture
@@ -89,8 +78,8 @@ def secured_bp():
         return "Insufficient privileges"
 
     bp = ui.Blueprint("demo", __name__)
+    bp.rbac_error_handler = ui
     bp.rbac = FakeRBAC()
-    bp.ui = ui
     return bp
 
 
