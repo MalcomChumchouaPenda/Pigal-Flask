@@ -8,12 +8,11 @@ import warnings
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
-from flask_sqlalchemy.model import Model
-from flask_sqlalchemy.query import Query
 from sqlalchemy.exc import SAWarning
+from sqlalchemy.orm import DeclarativeBase, declared_attr
 
 from .interfaces import RBACErrorHandlerMixin, RBACMixin
-from .utils import tablename, bind_key, check_config, to_import_path
+from .utils import check_config, to_import_path
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
 
@@ -199,32 +198,28 @@ class ProjectDB(SQLAlchemy):
 
     REQUIRED_CONFIG = ("PIGAL_DB_URI_TEMPLATE",)
 
-    def __init__(
-        self,
-        registry,
-        app=None,
-        *,
-        metadata=None,
-        session_options=None,
-        query_class=Query,
-        model_class=Model,
-        engine_options=None,
-        add_models_to_shell=True,
-        disable_autonaming=True,
-    ):
-        super().__init__(
-            app,
-            metadata=metadata,
-            session_options=session_options,
-            query_class=query_class,
-            model_class=model_class,
-            engine_options=engine_options,
-            add_models_to_shell=add_models_to_shell,
-            disable_autonaming=disable_autonaming,
-        )
+    class __Model(DeclarativeBase):
+
+        @classmethod
+        def _find_key(cls, import_name, near):
+            name_parts = import_name.split(".")
+            i = name_parts.index(near)
+            return name_parts[i - 1]
+
+        @declared_attr
+        def __bind_key__(cls):
+            return cls._find_key(cls.__module__, "models")
+
+        @declared_attr
+        def __tablename__(cls):
+            key = cls._find_key(cls.__module__, "models")
+            name = cls.__name__.lower()
+            return f"{key}_{name}"
+
+    def __init__(self, registry, *args, **kwargs):
+        kwargs.setdefault("model_class", self.__Model)
+        super().__init__(*args, **kwargs)
         self.registry = registry
-        setattr(self.Model, "__tablename__", tablename)
-        setattr(self.Model, "__bind_key__", bind_key)
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")

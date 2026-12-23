@@ -12,7 +12,7 @@ def test_is_admin_subclass():
     # Given
     from flask_admin import Admin
 
-    # Then
+    # When / Then
     assert issubclass(DBAdmin, Admin)
 
 

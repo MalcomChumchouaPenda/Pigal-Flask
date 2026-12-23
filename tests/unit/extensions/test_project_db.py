@@ -1,5 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
+from sqlalchemy.orm import DeclarativeBase
 from pigal_flask.extensions import ProjectDB
 from pigal_flask.exceptions import InvalidAppConfig
 
@@ -40,7 +41,7 @@ def db(registry):
 
 
 def test_has_registry(db, registry):
-    # Then
+    # When / Then
     assert db.registry is registry
 
 
@@ -73,7 +74,7 @@ def test_init_app_raises_error_when_config_missing(app, db, expected):
     # Given
     app.config = {}
 
-    # Then
+    # When / Then
     match_ = f"'{expected}' is missing in app.config"
     with pytest.raises(InvalidAppConfig, match=match_):
         db.init_app(app)
