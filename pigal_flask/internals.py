@@ -21,10 +21,11 @@ class CoreRegistry:
             project_dir = os.path.dirname(project_dir)
         return project_dir
 
-    def load_files(self, pattern):
+    def load_modules(self, pattern):
         module_names = self._find_modules_names(pattern)
         for module_name in module_names:
             importlib.import_module(module_name)
+        return module_names
 
     def find_instances(self, pattern, target_cls):
         module_names = self._find_modules_names(pattern)

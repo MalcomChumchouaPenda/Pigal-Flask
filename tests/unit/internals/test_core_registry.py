@@ -41,35 +41,35 @@ def registry(project_dir):
     return CoreRegistry(str(filename))
 
 
-def test_load_files_imports_appropriate_python_modules(project_dir, registry):
+def test_load_modules_imports_appropriate_python_modules(project_dir, registry):
     # Given
     (project_dir / "modules/demo").mkdir(parents=True)
     (project_dir / "modules/demo/any.py").touch()
     (project_dir / "modules/demo/other.py").touch()
 
     # When
-    registry.load_files("any")
+    registry.load_modules("any")
 
     # Then
     assert "modules.demo.any" in sys.modules
     assert "modules.demo.other" not in sys.modules
 
 
-def test_load_files_imports_appropriate_python_packages(project_dir, registry):
+def test_load_modules_imports_appropriate_python_packages(project_dir, registry):
     # Given
     (project_dir / "modules/demo/any").mkdir(parents=True)
     (project_dir / "modules/demo/any/__init__.py").touch()
     (project_dir / "modules/demo/any/some.py").touch()
 
     # When
-    registry.load_files("any")
+    registry.load_modules("any")
 
     # Then
     assert "modules.demo.any" in sys.modules
     assert "modules.demo.any.some" not in sys.modules
 
 
-def test_load_files_ignores_private_modules(project_dir, registry):
+def test_load_modules_ignores_private_modules(project_dir, registry):
     # Given
     (project_dir / "modules/_demo1").mkdir(parents=True)
     (project_dir / "modules/_demo1/any.py").touch()
@@ -77,11 +77,23 @@ def test_load_files_ignores_private_modules(project_dir, registry):
     (project_dir / "modules/_demo2/any/__init__.py").touch()
 
     # When
-    registry.load_files("any")
+    registry.load_modules("any")
 
     # Then
     assert "modules._demo1.any" not in sys.modules
     assert "modules._demo2.any2" not in sys.modules
+
+
+def test_load_modules_returns_module_names(project_dir, registry):
+    # Given
+    (project_dir / "modules/demo").mkdir(parents=True)
+    (project_dir / "modules/demo/any.py").touch()
+
+    # When
+    names = registry.load_modules("any")
+
+    # Then
+    assert names == ["modules.demo.any"]
 
 
 @pytest.fixture

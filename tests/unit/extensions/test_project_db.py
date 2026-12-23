@@ -1,76 +1,47 @@
-from unittest.mock import MagicMock
 import pytest
-from flask_sqlalchemy import SQLAlchemy
+from unittest.mock import MagicMock
 from pigal_flask.extensions import ProjectDB
 from pigal_flask.internals import ProjectLoaderMixin
 
+# ----------------------------------------------------
+#  HIERARCHY
+# ----------------------------------------------------
+
 
 def test_is_sqlachemy_instance():
+    # Given
+    from flask_sqlalchemy import SQLAlchemy
+
+    # Then
     assert issubclass(ProjectDB, SQLAlchemy)
 
 
-def test_uses_project_loader_mixin():
-    assert issubclass(ProjectDB, ProjectLoaderMixin)
+# ----------------------------------------------------
+#  PROPERTIES
+# ----------------------------------------------------
+
+
+def test_cannot_be_instantiated_without_registry():
+    # Given / When / Then
+    with pytest.raises(TypeError, match="registry"):
+        ProjectDB()
 
 
 @pytest.fixture
-def app():
+def registry():
     # Given
-    app = MagicMock()
-    app.config = {}
-    return app
+    return MagicMock(project_dir="C:/demo")
 
 
 @pytest.fixture
-def db():
+def db(registry):
     # Given
-    db = ProjectDB()
-    db.load_project = MagicMock()
-    return db
+    return ProjectDB(registry)
 
 
-@pytest.mark.parametrize(
-    "uri_template",
-    [
-        "sqlite:///{project_dir}/{module_id}.db",
-        "sqlite:///{project_dir}/test_{module_id}.db",
-        "sqlite:///{project_dir}/{module_id}_test.db",
-    ],
-)
-def test_creates_default_sqlalchemy_uri(app, db, uri_template):
-    # Given
-    app.config["PIGAL_DB_URI_TEMPLATE"] = uri_template
-    registry = MagicMock(project_dir="C:/demo", models={})
-    db.load_project.return_value = registry
-
-    # When
-    db.init_app(app)
-
+def test_has_registry(db, registry):
     # Then
-    kwargs = {"project_dir": "C:/demo", "module_id": "default"}
-    assert uri_template.format_map(kwargs) == app.config["SQLALCHEMY_DATABASE_URI"]
-
-
-@pytest.mark.parametrize(
-    "uri_template",
-    [
-        "sqlite:///{project_dir}/{module_id}.db",
-        "sqlite:///{project_dir}/test_{module_id}.db",
-        "sqlite:///{project_dir}/{module_id}_test.db",
-    ],
-)
-def test_creates_sqlalchemy_binds_by_module_models(app, db, uri_template):
-    # Given
-    app.config["PIGAL_DB_URI_TEMPLATE"] = uri_template
-    registry = MagicMock(project_dir="C:/demo", models={"any": object()})
-    db.load_project.return_value = registry
-
-    # When
-    db.init_app(app)
-
-    # Then
-    kwargs = {"project_dir": "C:/demo", "module_id": "any"}
-    assert uri_template.format_map(kwargs) == app.config["SQLALCHEMY_BINDS"]["any"]
+    assert db.registry is registry
 
 
 def test_provides_model_class_which_generated_attrs(db):
@@ -82,3 +53,56 @@ def test_provides_model_class_which_generated_attrs(db):
     # Then
     assert Person.__tablename__ == "demo_person"
     assert Person.__bind_key__ == "demo"
+
+
+# ----------------------------------------------------
+#  BEHAVIORS
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def app():
+    # Given
+    app = MagicMock()
+    app.config = {"PIGAL_DB_URI_TEMPLATE": "sqlite:///:memory:"}
+    return app
+
+
+def test_init_app_loads_models_files(app, db, registry):
+    # When
+    db.init_app(app)
+
+    # Then
+    registry.load_files.assert_any_call("models")
+
+
+def test_init_app_loads_admins_files(app, db, registry):
+    # When
+    db.init_app(app)
+
+    # Then
+    registry.load_files.assert_any_call("admin")
+
+
+def test_init_app_creates_sqlalchemy_database_uri(app, db):
+    # Given
+    app.config["PIGAL_DB_URI_TEMPLATE"] = "sqlite:///{project_dir}/{module_id}.db"
+
+    # When
+    db.init_app(app)
+
+    # Then
+    assert app.config["SQLALCHEMY_DATABASE_URI"] == "sqlite:///C:/demo/default.db"
+
+
+def test_init_app_creates_sqlalchemy_binds_by_module(app, db, registry):
+    # Given
+    registry = db.registry
+    registry.load_files.return_value = ["modules.any.models"]
+    app.config["PIGAL_DB_URI_TEMPLATE"] = "sqlite:///{project_dir}/{module_id}.db"
+
+    # When
+    db.init_app(app)
+
+    # Then
+    assert app.config["SQLALCHEMY_BINDS"]["any"] == "sqlite:///C:/demo/any.db"

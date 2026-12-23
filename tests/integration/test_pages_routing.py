@@ -63,7 +63,6 @@ class FakeRBAC(RBACMixin):
                 return True
 
 
-
 @pytest.fixture
 def secured_bp():
     # Given
