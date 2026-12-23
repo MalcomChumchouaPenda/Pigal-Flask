@@ -1,6 +1,7 @@
 import pytest
 from unittest.mock import MagicMock
 from pigal_flask.extensions import ProjectUI
+from pigal_flask.exceptions import InvalidAppConfig
 
 
 # ----------------------------------------------------
@@ -214,6 +215,24 @@ def ui_before_init(ui):
     ui.navigation = MagicMock()
     ui.load_project = MagicMock()
     return ui
+
+
+@pytest.mark.parametrize(
+    "expected",
+    [
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_PROJECT_VERSION",
+    ],
+)
+def test_init_app_raises_error_when_config_missing(app, ui_before_init, expected):
+    # Given
+    ui = ui_before_init
+    app.config = {}
+
+    # Then
+    match_ = f"'{expected}' is missing in app.config"
+    with pytest.raises(InvalidAppConfig, match=match_):
+        ui.init_app(app)
 
 
 def test_init_app_loads_project_if_registry(app, ui_before_init):

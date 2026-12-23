@@ -8,6 +8,7 @@ from flask_sqlalchemy.query import Query
 from sqlalchemy.exc import SAWarning
 from .interfaces import RBACErrorHandlerMixin
 from .utils import tablename, bind_key
+from .exceptions import InvalidAppConfig
 from .internals import (
     UINavigation,
     UIBlueprint,
@@ -51,6 +52,11 @@ class ProjectAPI(RBACErrorHandlerMixin):
 
 class ProjectUI(RBACErrorHandlerMixin):
 
+    REQUIRED_CONFIG = (
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_PROJECT_VERSION",
+    )
+
     def __init__(self, registry=None, app=None):
         super().__init__()
         self.registry = registry
@@ -62,10 +68,25 @@ class ProjectUI(RBACErrorHandlerMixin):
             self.init_app(app)
 
     def init_app(self, app):
+        self._check_config(app.config)
         self.admin.init_app(app)
         if self.registry:
             self.load_project(app, self.registry)
         self._prepare_navigation(app)
+
+    def _check_config(self, config):
+        missing = []
+        for name in self.REQUIRED_CONFIG:
+            if name not in config:
+                missing.append(f"'{name}' is missing in app.config")
+        if len(missing) > 0:
+            raise InvalidAppConfig("\n".join(missing))
+
+    def _prepare_navigation(self, app):
+        nav = self.navigation
+        nav.build_navigation()
+        nav.build_menus()
+        app.jinja_env.globals.update(menus=nav.menus)
 
     def load_project(self, app, registry):
         registry.load_modules("modules.*/navigation")
@@ -74,12 +95,6 @@ class ProjectUI(RBACErrorHandlerMixin):
             bp.rbac = self.rbac
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
-
-    def _prepare_navigation(self, app):
-        nav = self.navigation
-        nav.build_navigation()
-        nav.build_menus()
-        app.jinja_env.globals.update(menus=nav.menus)
 
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)
