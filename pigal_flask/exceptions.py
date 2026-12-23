@@ -2,27 +2,21 @@ from click import ClickException
 
 
 class InvalidProjectStructure(Exception):
-    pass
+    """This exception is raised if a theme file does not contains one of
+    the following folders or files:
 
+    - a ``static`` folder
+    - a ``layouts`` folder
+    - a ``layouts/public.jinja`` file
+    - a ``layouts/dashboard.jinja`` file
+    - a ``layouts/auth.jinja`` file
+    - a ``home`` folder
+    - a ``home/login.jinja`` file
+    - a ``home/index.jinja`` file
+    - a ``home/dashboard.jinja`` file
+    - a ``examples`` folder
 
-class InvalidProjectConfig(Exception):
-    pass
-
-
-class InvalidProjectAuth(Exception):
-    pass
-
-
-class InvalidProjectHome(Exception):
-    pass
-
-
-class InvalidUi(Exception):
-    pass
-
-
-class InvalidApi(Exception):
-    pass
+    """
 
 
 class InvalidAppConfig(Exception):
