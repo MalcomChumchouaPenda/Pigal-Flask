@@ -1,9 +1,5 @@
-import os
-import importlib
-import re
 from pathlib import Path
 from sqlalchemy.orm import declared_attr
-from .exceptions import InvalidProjectConfig, InvalidProjectStructure
 
 
 def find_key(import_name, near):

@@ -4,12 +4,14 @@ import inspect
 import importlib
 from pathlib import Path
 import warnings
+
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from flask_sqlalchemy.model import Model
 from flask_sqlalchemy.query import Query
 from sqlalchemy.exc import SAWarning
+
 from .interfaces import RBACErrorHandlerMixin
 from .utils import tablename, bind_key, check_config, to_import_path, is_public_module
 from .exceptions import InvalidAppConfig, InvalidProjectStructure

@@ -1,14 +1,9 @@
 import os
-import re
-import inspect
 import importlib
-from pathlib import Path
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
-from .exceptions import InvalidProjectStructure
 from .interfaces import RBACProtectionMixin
-from .utils import to_import_path, is_public_module
 
 
 class APINamespace(RBACProtectionMixin, Namespace):
