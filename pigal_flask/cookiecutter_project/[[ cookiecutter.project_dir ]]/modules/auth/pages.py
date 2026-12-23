@@ -11,7 +11,7 @@ def on_unauthenticated():
 
 @ui.access_denied_handler
 def on_access_denied():
-    return "Hey"
+    return render_template("errors/403.hmtl"), 403
 
 
 bp = ui.Blueprint("auth", __name__)

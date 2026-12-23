@@ -3,6 +3,11 @@ import pytest
 from pigal_flask.interfaces import RBACMixin
 
 
+# ---------------------------------------------------
+#  ARCHITECTURE
+# ----------------------------------------------------
+
+
 def test_rbac_mixin_cannot_be_instantiated():
     # Then
     with pytest.raises(TypeError, match="abstract"):
