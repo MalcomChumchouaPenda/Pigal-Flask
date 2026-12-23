@@ -31,10 +31,6 @@ class APINamespace(RBACProtectionMixin, Namespace):
         )
         self.init_rbac_protection()
 
-    def model(self, name, *args, **kwargs):
-        prefixed_name = f"{self.name}_{name}"
-        return super().model(prefixed_name, *args, **kwargs)
-
 
 class UIBlueprint(RBACProtectionMixin, Blueprint):
 

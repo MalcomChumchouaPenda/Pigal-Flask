@@ -46,17 +46,3 @@ def test_has_name(ns):
 def test_calls_init_rbac_protection(ns):
     # Then
     ns.init_rbac_protection.assert_called_once()
-
-
-# ----------------------------------------------------
-#  BEHAVIORS
-# ----------------------------------------------------
-
-
-def test_model_creates_prefixed_api_model(ns):
-    # When
-    model = ns.model("User", {})
-
-    # Then
-    assert "demo_User" in ns.models
-    assert model.name == "demo_User"
