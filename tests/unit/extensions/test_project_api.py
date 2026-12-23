@@ -10,14 +10,6 @@ from pigal_flask.extensions import ProjectAPI
 # ----------------------------------------------------
 
 
-def test_extends_project_loader_mixin():
-    # Given
-    from pigal_flask.internals import ProjectLoaderMixin
-
-    # Then
-    assert issubclass(ProjectAPI, ProjectLoaderMixin)
-
-
 def test_extends_rbac_error_handler_mixin():
     # Given
     from pigal_flask.interfaces import RBACErrorHandlerMixin
@@ -36,12 +28,30 @@ class FakeNamespace:
 
 
 @pytest.fixture
-def api(monkeypatch):
+def before_instanciation(monkeypatch):
     # Given
     init_method_name = "init_rbac_error_handlers"
     mixin_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.APINamespace", FakeNamespace)
+
+
+@pytest.mark.usefixtures("before_instanciation")
+def test_can_be_instantiated_with_registry():
+    # Given
+    registry = MagicMock()
+
+    # When
+    api = ProjectAPI(registry=registry)
+
+    # Then
+    assert api.registry is registry
+
+
+@pytest.fixture
+def api(before_instanciation):
+    # Given
+    before_instanciation
     return ProjectAPI()
 
 
@@ -82,6 +92,46 @@ def test_calls_init_rbac_error_handlers(api):
 # ----------------------------------------------------
 #  BEHAVIORS
 # ----------------------------------------------------
+
+
+@pytest.fixture
+def registry():
+    # Given
+    registry = MagicMock()
+    registry.load_files.return_value = []
+    registry.find_instances.return_value = []
+    return registry
+
+
+@pytest.fixture
+def api_before_load(api):
+    # Given
+    api.add_namespace = MagicMock()
+    return api
+
+
+def test_load_project_finds_api_namespaces(api_before_load, app, registry):
+    # Given
+    api = api_before_load
+
+    # When
+    api.load_project(app, registry)
+
+    # Then
+    registry.find_instances.assert_called_with("resources", FakeNamespace)
+
+
+def test_load_project_adds_api_namespaces(api_before_load, app, registry):
+    # Given
+    api = api_before_load
+    ns = MagicMock()
+    registry.find_instances.return_value = [ns]
+
+    # When
+    api.load_project(app, registry)
+
+    # Then
+    api.add_namespace.assert_any_call(ns)
 
 
 @pytest.fixture
@@ -149,6 +199,7 @@ def api_before_init(api):
     api.add_namespace = MagicMock()
     api._rest_api = MagicMock()
     api.blueprint = MagicMock()
+    api.registry = MagicMock()
     return api
 
 
@@ -164,15 +215,28 @@ def test_init_app_updates_rest_api_title_and_version(app, api_before_init):
     assert api._rest_api.version == "0.1"
 
 
-def test_init_app_load_project(app, api_before_init):
+def test_init_app_loads_project_if_registry(app, api_before_init):
     # Given
     api = api_before_init
+    api.registry = MagicMock()
 
     # When
     api.init_app(app)
 
     # Then
-    api.load_project.assert_called_once_with(app)
+    api.load_project.assert_called_once_with(app, api.registry)
+
+
+def test_init_app_doesnt_load_project_if_no_registry(app, api_before_init):
+    # Given
+    api = api_before_init
+    api.registry = None
+
+    # When
+    api.init_app(app)
+
+    # Then
+    api.load_project.assert_not_called()
 
 
 def test_init_app_register_preconfigured_blueprint(app, api_before_init):
@@ -185,17 +249,3 @@ def test_init_app_register_preconfigured_blueprint(app, api_before_init):
 
     # Then
     app.register_blueprint.assert_called_once_with(api.blueprint)
-
-
-def test_init_app_registers_ressources_namespaces(app, api_before_init):
-    # Given
-    demo = MagicMock(ns=FakeNamespace())
-    registry = MagicMock(resources={"demo": demo})
-    api = api_before_init
-    api.load_project.return_value = registry
-
-    # When
-    api.init_app(app)
-
-    # Then
-    api.add_namespace.assert_any_call(demo.ns)

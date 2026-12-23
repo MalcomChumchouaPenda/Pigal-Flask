@@ -13,14 +13,14 @@ from .internals import (
     UIBlueprint,
     DBAdmin,
     APINamespace,
-    ProjectLoaderMixin,
 )
 
 
-class ProjectAPI(ProjectLoaderMixin, RBACErrorHandlerMixin):
+class ProjectAPI(RBACErrorHandlerMixin):
 
-    def __init__(self, app=None, **kwargs):
+    def __init__(self, registry=None, app=None, **kwargs):
         super().__init__()
+        self.registry = registry
         self.init_rbac_error_handlers()
         self.blueprint = Blueprint("api", __name__, url_prefix="/api")
         self._rest_api = Api(self.blueprint, **kwargs)
@@ -31,16 +31,17 @@ class ProjectAPI(ProjectLoaderMixin, RBACErrorHandlerMixin):
             self.init_app(app)
 
     def init_app(self, app):
-        registry = self.load_project(app)
+        if self.registry:
+            self.load_project(app, self.registry)
         rest_api = self._rest_api
         rest_api.title = app.config["PIGAL_PROJECT_NAME"] + " API"
         rest_api.version = app.config["PIGAL_PROJECT_VERSION"]
         app.register_blueprint(self.blueprint)
-        for name, module in registry.resources.items():
-            for attr in vars(module).values():
-                if isinstance(attr, APINamespace):
-                    self.add_namespace(attr)
-                    app.logger.info(f"Register api namespace: {name}")
+
+    def load_project(self, app, registry):
+        for ns in registry.find_instances("resources", APINamespace):
+            self.add_namespace(ns)
+            app.logger.info(f"Register api namespace: {ns.name}")
 
     def add_namespace(self, ns):
         ns.rbac = self.rbac

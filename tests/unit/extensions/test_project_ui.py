@@ -193,6 +193,7 @@ def test_load_project_sets_ui_blueprints_rbac(ui_before_load, app, registry):
     assert bp.rbac is ui.rbac
     assert bp.rbac_error_handler is ui
 
+
 def test_load_project_loads_navigation_files(ui_before_load, app, registry):
     # Given
     ui = ui_before_load
