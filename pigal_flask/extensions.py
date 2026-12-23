@@ -62,10 +62,10 @@ class ProjectUI(RBACErrorHandlerMixin):
             self.init_app(app)
 
     def init_app(self, app):
-        self.navigation.init_app(app)
         self.admin.init_app(app)
         if self.registry:
             self.load_project(app, self.registry)
+        self._prepare_navigation(app)
 
     def load_project(self, app, registry):
         registry.load_modules("modules.*/navigation")
@@ -74,6 +74,12 @@ class ProjectUI(RBACErrorHandlerMixin):
             bp.rbac = self.rbac
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
+
+    def _prepare_navigation(self, app):
+        nav = self.navigation
+        nav.build_navigation()
+        nav.build_menus()
+        app.jinja_env.globals.update(menus=nav.menus)
 
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)

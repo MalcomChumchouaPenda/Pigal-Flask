@@ -1,7 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
 from pigal_flask.extensions import ProjectDB
-from pigal_flask.internals import ProjectLoaderMixin
 
 # ----------------------------------------------------
 #  HIERARCHY

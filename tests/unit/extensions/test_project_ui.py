@@ -1,5 +1,5 @@
-from unittest.mock import MagicMock
 import pytest
+from unittest.mock import MagicMock
 from pigal_flask.extensions import ProjectUI
 
 
@@ -133,6 +133,7 @@ def test_add_admin_view_uses_db_admin(ui):
 def app():
     # Given
     app = MagicMock()
+    app.jinja_env.globals = {}
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_PROJECT_VERSION": "0.1",
@@ -250,12 +251,37 @@ def test_init_app_calls_db_admin(app, ui_before_init):
     ui.admin.init_app.assert_called_once_with(app)
 
 
-def test_init_app_calls_ui_navigation(app, ui_before_init):
+def test_init_app_builds_ui_navigation(app, ui_before_init):
     # Given
     ui = ui_before_init
+    nav = ui.navigation
 
     # When
     ui.init_app(app)
 
     # Then
-    ui.navigation.init_app.assert_called_once_with(app)
+    nav.build_navigation.assert_called_once()
+
+
+def test_init_app_builds_ui_navigation_menus(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+    nav = ui.navigation
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    nav.build_menus.assert_called_once()
+
+
+def test_init_app_registers_ui_navigation_menus_into_jinja_env(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+    nav = ui.navigation
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    assert app.jinja_env.globals["menus"] == nav.menus

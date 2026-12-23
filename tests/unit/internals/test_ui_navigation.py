@@ -1,10 +1,11 @@
-from unittest.mock import MagicMock
 import pytest
-from pigal_flask.internals import UINavigation, ProjectLoaderMixin
+from unittest.mock import MagicMock
+from pigal_flask.internals import UINavigation
 
 
-def test_uses_project_loader_mixin():
-    assert issubclass(UINavigation, ProjectLoaderMixin)
+# ----------------------------------------------------
+#  PROPERTIES
+# ----------------------------------------------------
 
 
 @pytest.fixture
@@ -18,9 +19,9 @@ def test_has_private_entries_list(nav):
     assert nav._entries == []
 
 
-def test_has_private_menus_dict(nav):
+def test_has_public_menus_dict(nav):
     # Then
-    assert nav._menus == {}
+    assert nav.menus == {}
 
 
 def test_add_menu_as_root_menu(nav):
@@ -97,7 +98,7 @@ def test_build_navigation_add_default_root_entries(nav, uid):
     nav.add_menu = MagicMock()
 
     # When
-    nav._build_navigation()
+    nav.build_navigation()
 
     # Then
     nav.add_menu.assert_any_call(uid)
@@ -108,10 +109,10 @@ def test_build_menus_with_empty_entries(nav):
     nav._entries = []
 
     # When
-    nav._build_menus()
+    nav.build_menus()
 
     # Then
-    assert nav._menus == {}
+    assert nav.menus == {}
 
 
 def test_build_menus_with_single_root_menu_entry(nav):
@@ -119,10 +120,10 @@ def test_build_menus_with_single_root_menu_entry(nav):
     nav._entries = [{"id": "a", "label": "A", "parent": None}]
 
     # When
-    nav._build_menus()
+    nav.build_menus()
 
     # Then
-    assert nav._menus == {"a": {"id": "a", "label": "A", "children": []}}
+    assert nav.menus == {"a": {"id": "a", "label": "A", "children": []}}
 
 
 def test_build_menus_with_sibling_menu_entries(nav):
@@ -134,10 +135,10 @@ def test_build_menus_with_sibling_menu_entries(nav):
     ]
 
     # When
-    nav._build_menus()
+    nav.build_menus()
 
     # Then
-    assert nav._menus["y"]["children"] == [
+    assert nav.menus["y"]["children"] == [
         {"id": "x", "label": "X", "children": []},
         {"id": "z", "label": "Z", "children": []},
     ]
@@ -152,11 +153,11 @@ def test_build_menus_with_nested_menu_entries(nav):
     ]
 
     # When
-    nav._build_menus()
+    nav.build_menus()
 
     # Then
-    assert nav._menus["a"]["children"][0]["id"] == "b"
-    assert nav._menus["a"]["children"][0]["children"][0]["id"] == "c"
+    assert nav.menus["a"]["children"][0]["id"] == "b"
+    assert nav.menus["a"]["children"][0]["children"][0]["id"] == "c"
 
 
 def test_build_menus_with_link_entries(nav):
@@ -168,72 +169,10 @@ def test_build_menus_with_link_entries(nav):
     ]
 
     # When
-    nav._build_menus()
+    nav.build_menus()
 
     # Then
-    assert nav._menus["x"]["children"] == [
+    assert nav.menus["x"]["children"] == [
         {"id": "y", "label": "Y", "url": "/y", "endpoint": None},
         {"id": "z", "label": "Z", "url": None, "endpoint": "demo.z"},
     ]
-
-
-@pytest.fixture
-def app():
-    # Given
-    app = MagicMock()
-    app.jinja_env.globals = {}
-    return app
-
-
-@pytest.fixture
-def nav_before_init(nav):
-    # Given
-    nav.load_project = MagicMock()
-    nav._build_navigation = MagicMock()
-    nav._build_menus = MagicMock()
-    nav._menus = MagicMock()
-    return nav
-
-
-def test_init_app_inspects_project(app, nav_before_init):
-    # Given
-    nav = nav_before_init
-
-    # When
-    nav.init_app(app)
-
-    # Then
-    nav.load_project.assert_called_once_with(app)
-
-
-def test_init_app_builds_navigation(app, nav_before_init):
-    # Given
-    nav = nav_before_init
-
-    # When
-    nav.init_app(app)
-
-    # Then
-    nav._build_navigation.assert_called_once()
-
-
-def test_init_app_builds_menus(app, nav_before_init):
-    # Given
-    nav = nav_before_init
-
-    # When
-    nav.init_app(app)
-
-    # Then
-    nav._build_menus.assert_called_once()
-
-
-def test_init_app_registers_menus_into_jinja_env(app, nav_before_init):
-    # Given
-    nav = nav_before_init
-
-    # When
-    nav.init_app(app)
-
-    # Then
-    assert app.jinja_env.globals["menus"] == nav._menus

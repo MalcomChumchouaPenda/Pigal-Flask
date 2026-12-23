@@ -133,12 +133,12 @@ class ProjectLoaderMixin:
         return state["registry"]
 
 
-class UINavigation(ProjectLoaderMixin):
+class UINavigation:
 
     def __init__(self):
         super().__init__()
         self._entries = []
-        self._menus = {}
+        self.menus = {}
 
     def add_menu(self, id, label=None, to=None):
         self._entries.append(dict(id=id, label=label, parent=to))
@@ -147,13 +147,7 @@ class UINavigation(ProjectLoaderMixin):
         link = dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
         self._entries.append(link)
 
-    def init_app(self, app):
-        self.load_project(app)
-        self._build_navigation()
-        self._build_menus()
-        app.jinja_env.globals.update(menus=self._menus)
-
-    def _build_navigation(self):
+    def build_navigation(self):
         self.add_menu("public_primary_nav")
         self.add_menu("public_secondary_nav")
         self.add_menu("public_utility_nav")
@@ -167,12 +161,12 @@ class UINavigation(ProjectLoaderMixin):
         self.add_menu("dashboard_utility_nav")
         self.add_menu("dashboard_account_nav")
 
-    def _build_menus(self):
+    def build_menus(self):
         self.__create_all_menus()
         self.__build_menu_tree()
 
     def __create_all_menus(self):
-        menus = self._menus
+        menus = self.menus
         for entry in self._entries:
             if "url" in entry or "endpoint" in entry:
                 continue
@@ -183,7 +177,7 @@ class UINavigation(ProjectLoaderMixin):
             }
 
     def __build_menu_tree(self):
-        menus = self._menus
+        menus = self.menus
         for entry in self._entries:
             child_id = entry["id"]
             parent_id = entry.pop("parent")
