@@ -42,3 +42,13 @@ def test_has_roles_is_abstract_method():
     # Then
     assert method.__isabstractmethod__ is True
     assert list(signature.parameters) == ["self", "user", "roles"]
+
+
+def test_has_permissions_is_abstract_method():
+    # Given
+    method = RBACMixin.has_permissions
+    signature = inspect.signature(method)
+
+    # Then
+    assert method.__isabstractmethod__ is True
+    assert list(signature.parameters) == ["self", "user", "permissions"]

@@ -7,6 +7,7 @@ class User(UserMixin):
         self.id = id
         self.username = username
         self.roles = list(roles)
+        self.permissions = []
 
 
 USERS = {"admin": User(1, "admin", "admin")}

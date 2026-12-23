@@ -16,6 +16,10 @@ class RBACMixin(ABC):
     def has_roles(self, user, *roles):
         """Check if user has accepted roles"""
 
+    @abstractmethod
+    def has_permissions(self, user, *permissions):
+        """Check if user has accepted permissions"""
+
 
 class RBACErrorHandlerMixin:
 
@@ -67,6 +71,24 @@ class RBACProtectionMixin:
                     error_handler = self.rbac_error_handler
                     return error_handler.handle_unauthenticated()
                 if not rbac.has_roles(user, *roles):
+                    error_handler = self.rbac_error_handler
+                    return error_handler.handle_access_denied()
+                return func(*args, **kwargs)
+
+            return wrapper
+
+        return decorator
+
+    def accept_permissions(self, *permissions):
+        def decorator(func):
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                rbac = self.rbac
+                user = rbac.get_current_user()
+                if not rbac.is_authenticated(user):
+                    error_handler = self.rbac_error_handler
+                    return error_handler.handle_unauthenticated()
+                if not rbac.has_permissions(user, *permissions):
                     error_handler = self.rbac_error_handler
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)

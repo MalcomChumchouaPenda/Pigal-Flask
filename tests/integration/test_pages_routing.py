@@ -62,6 +62,11 @@ class FakeRBAC(RBACMixin):
             if role in user["roles"]:
                 return True
 
+    def has_permissions(self, user, *permissions):
+        for permission in permissions:
+            if permission in user["permissions"]:
+                return True
+
 
 @pytest.fixture
 def secured_bp():
@@ -87,6 +92,7 @@ def user():
     return {
         "name": "user_1",
         "roles": ["role_a", "role_b"],
+        "permissions": ["do_x", "do_y"],
     }
 
 
@@ -144,6 +150,23 @@ def test_get_error_page_if_unauthorized_user(app, secured_bp, client, user):
     # Given
     @secured_bp.route("/hello")
     @secured_bp.accept_roles("role_c")
+    def hello():
+        return "Hello World"
+
+    # When
+    app.register_blueprint(secured_bp)
+    secured_bp.rbac.login(user)
+    response = client.get("/demo/hello")
+
+    # Then
+    assert response.status_code == 200
+    assert response.data == b"Insufficient privileges"
+
+
+def test_get_error_page_if_insufficient_permissions(app, secured_bp, client, user):
+    # Given
+    @secured_bp.route("/hello")
+    @secured_bp.accept_permissions("do_z")
     def hello():
         return "Hello World"
 

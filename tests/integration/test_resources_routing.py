@@ -68,6 +68,10 @@ class FakeRBAC(RBACMixin):
             if role in user["roles"]:
                 return True
 
+    def has_permissions(self, user, *permissions):
+        for permission in permissions:
+            if permission in user["permissions"]:
+                return True
 
 @pytest.fixture
 def secured_ns(api):
@@ -90,6 +94,7 @@ def user():
     return {
         "name": "user_1",
         "roles": ["role_a", "role_b"],
+        "permissions": ["do_x", "do_y"],
     }
 
 

@@ -105,3 +105,37 @@ def test_accept_roles_rejects_missing_role(configured_mixin):
 
     # Then
     assert func() == "No permission"
+
+
+def test_accept_permissions_allows_authorized_user(configured_mixin):
+    # Given
+    mixin = configured_mixin
+    mixin.rbac.is_authenticated.return_value = True
+    mixin.rbac.has_permissions.return_value = True
+    error_handler = mixin.rbac_error_handler
+    error_handler.handle_access_denied.return_value = "No permission"
+
+    # When
+    @mixin.accept_permissions("any.do_something")
+    def func():
+        return "Hi"
+
+    # Then
+    assert func() == "Hi"
+
+
+def test_accept_permissions_rejects_missing_role(configured_mixin):
+    # Given
+    mixin = configured_mixin
+    mixin.rbac.is_authenticated.return_value = True
+    mixin.rbac.has_permissions.return_value = False
+    error_handler = mixin.rbac_error_handler
+    error_handler.handle_access_denied.return_value = "No permission"
+
+    # When
+    @mixin.accept_permissions("any.do_something")
+    def func():
+        return "Hi"
+
+    # Then
+    assert func() == "No permission"

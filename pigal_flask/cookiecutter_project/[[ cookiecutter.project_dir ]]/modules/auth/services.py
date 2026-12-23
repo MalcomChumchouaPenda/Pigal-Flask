@@ -25,3 +25,8 @@ class RBAC(RBACMixin):
         for role in roles:
             if role in user.roles:
                 return True
+
+    def has_permissions(self, user, *permissions):
+        for permission in permissions:
+            if permission in user.permissions:
+                return True
