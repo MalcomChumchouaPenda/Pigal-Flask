@@ -109,30 +109,6 @@ class UIBlueprint(RBACProtectionMixin, Blueprint):
         )
 
 
-class ProjectLoaderMixin:
-
-    _project_state_key = "pigal_flask.project"
-
-    def load_project(self, app):
-        default_state = {"checked": False, "registry": None}
-        state = app.extensions.setdefault(self._project_state_key, default_state)
-        self._check_project_structure(app, state)
-        return self._create_project_registry(app, state)
-
-    def _check_project_structure(self, app, state):
-        if not state["checked"]:
-            checker = ProjectChecker()
-            checker.check_project(app)
-            state["checked"] = True
-
-    def _create_project_registry(self, app, state):
-        if state["registry"] is None:
-            registry = ProjectRegistry()
-            registry.inspect_app(app)
-            state["registry"] = registry
-        return state["registry"]
-
-
 class UINavigation:
 
     def __init__(self):
