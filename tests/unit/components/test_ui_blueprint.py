@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.internals import UIBlueprint
+from pigal_flask.components import UIBlueprint
 
 
 # ----------------------------------------------------
@@ -33,7 +33,7 @@ def test_extends_rbac_protection_mixin():
 def bp(monkeypatch):
     # Given
     init_method_name = "init_rbac_protection"
-    mixin_name = "pigal_flask.internals.RBACProtectionMixin"
+    mixin_name = "pigal_flask.components.RBACProtectionMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     return UIBlueprint("demo", __name__)
 

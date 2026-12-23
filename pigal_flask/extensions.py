@@ -15,7 +15,7 @@ from sqlalchemy.exc import SAWarning
 from .interfaces import RBACErrorHandlerMixin, RBACMixin
 from .utils import tablename, bind_key, check_config, to_import_path, is_public_module
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
-from .internals import UINavigation, UIBlueprint, DBAdmin, APINamespace
+from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
 
 
 class ProjectRegistry:

@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.internals import UINavigation
+from pigal_flask.components import UINavigation
 
 
 # ----------------------------------------------------

@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.internals import DBAdmin
+from pigal_flask.components import DBAdmin
 
 
 # ----------------------------------------------------
