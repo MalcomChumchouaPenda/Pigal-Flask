@@ -1,42 +1,37 @@
-from unittest.mock import MagicMock
 import pytest
-from flask_admin import Admin
-from pigal_flask.internals import DBAdmin, ProjectLoaderMixin
+from unittest.mock import MagicMock
+from pigal_flask.internals import DBAdmin
+
+
+# ----------------------------------------------------
+#  HIERARCHY
+# ----------------------------------------------------
 
 
 def test_is_admin_subclass():
+    # Given
+    from flask_admin import Admin
+
+    # Then
     assert issubclass(DBAdmin, Admin)
 
 
-def test_uses_project_loader_mixin():
-    assert issubclass(DBAdmin, ProjectLoaderMixin)
+# ----------------------------------------------------
+#  BEHAVIORS
+# ----------------------------------------------------
 
 
 @pytest.fixture
 def admin():
     # Given
-    admin = DBAdmin()
-    admin.load_project = MagicMock()
-    return admin
+    return DBAdmin()
 
 
-@pytest.fixture
-def app():
+def test_init_app_sets_admin_name(admin):
     # Given
     app = MagicMock()
     app.config = {"PIGAL_PROJECT_NAME": "MyModule"}
-    return app
 
-
-def test_init_app_loads_project(app, admin):
-    # When
-    admin.init_app(app)
-
-    # Then
-    admin.load_project.assert_called_once_with(app)
-
-
-def test_init_app_sets_admin_name(app, admin):
     # When
     admin.init_app(app)
 

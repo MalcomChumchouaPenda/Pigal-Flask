@@ -213,13 +213,12 @@ class UINavigation:
                 importlib.import_module(root)
 
 
-class DBAdmin(ProjectLoaderMixin, Admin):
+class DBAdmin(Admin):
 
     def init_app(self, app, *args, **kwargs):
         super().init_app(app, *args, **kwargs)
         project_name = app.config["PIGAL_PROJECT_NAME"]
         self.name = f"{project_name} Admin"
-        self.load_project(app)
 
 
 class ProjectRegistry:
