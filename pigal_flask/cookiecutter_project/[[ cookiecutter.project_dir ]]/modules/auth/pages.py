@@ -4,6 +4,16 @@ from app.extensions import ui
 from .models import USERS
 
 
+@ui.unauthenticated_handler
+def on_unauthenticated():
+    return redirect(url_for("auth.login", next=request.path))
+
+
+@ui.access_denied_handler
+def on_access_denied():
+    return "Hey"
+
+
 bp = ui.Blueprint("auth", __name__)
 
 

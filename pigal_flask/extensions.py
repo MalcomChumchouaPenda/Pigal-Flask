@@ -12,7 +12,7 @@ from flask_sqlalchemy.model import Model
 from flask_sqlalchemy.query import Query
 from sqlalchemy.exc import SAWarning
 
-from .interfaces import RBACErrorHandlerMixin
+from .interfaces import RBACErrorHandlerMixin, RBACMixin
 from .utils import tablename, bind_key, check_config, to_import_path, is_public_module
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 from .internals import UINavigation, UIBlueprint, DBAdmin, APINamespace
@@ -115,6 +115,10 @@ class ProjectAPI(RBACErrorHandlerMixin):
         app.register_blueprint(self.blueprint)
 
     def load_project(self, app, registry):
+        rbac_classes = registry.find_subclasses("modules/auth/services", RBACMixin)
+        if len(rbac_classes) > 0:
+            rbac_cls = rbac_classes[0]
+            self.rbac = rbac_cls()
         for ns in registry.find_instances("modules.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
@@ -157,6 +161,10 @@ class ProjectUI(RBACErrorHandlerMixin):
 
     def load_project(self, app, registry):
         registry.load_modules("modules.*/navigation")
+        rbac_classes = registry.find_subclasses("modules/auth/services", RBACMixin)
+        if len(rbac_classes) > 0:
+            rbac_cls = rbac_classes[0]
+            self.rbac = rbac_cls()
         for bp in registry.find_instances("modules.*/pages", UIBlueprint):
             bp.rbac_error_handler = self
             bp.rbac = self.rbac

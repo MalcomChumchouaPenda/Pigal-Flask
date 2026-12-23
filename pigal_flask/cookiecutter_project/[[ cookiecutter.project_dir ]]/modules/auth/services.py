@@ -25,15 +25,3 @@ class RBAC(RBACMixin):
         for role in roles:
             if role in user.roles:
                 return True
-
-    def on_api_unauthenticated_user(self):
-        pass
-
-    def on_api_unauthorized_user(self):
-        pass
-
-    def on_ui_unauthenticated_user(self):
-        return redirect(url_for("auth.login", next=request.path))
-
-    def on_ui_unauthorized_user(self):
-        return "Hey"

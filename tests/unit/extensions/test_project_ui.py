@@ -151,11 +151,40 @@ def registry():
     return registry
 
 
+class FakeRBACMixin:
+    pass
+
+
 @pytest.fixture
-def ui_before_load(ui):
+def ui_before_load(ui, monkeypatch):
     # Given
+    monkeypatch.setattr("pigal_flask.extensions.RBACMixin", FakeRBACMixin)
     ui.rbac = MagicMock()
     return ui
+
+
+def test_load_project_finds_project_rbac(ui_before_load, app, registry):
+    # Given
+    ui = ui_before_load
+
+    # When
+    ui.load_project(app, registry)
+
+    # Then
+    registry.find_subclasses.assert_called_with("modules/auth/services", FakeRBACMixin)
+
+
+def test_load_project_creates_rbac_with_found_classes(ui_before_load, app, registry):
+    # Given
+    ui = ui_before_load
+    rbac_cls = MagicMock()
+    registry.find_subclasses.return_value = [rbac_cls]
+
+    # When
+    ui.load_project(app, registry)
+
+    # Then
+    assert ui.rbac is rbac_cls.return_value
 
 
 def test_load_project_finds_ui_blueprints(ui_before_load, app, registry):

@@ -100,14 +100,44 @@ def registry():
     registry = MagicMock()
     registry.load_modules.return_value = []
     registry.find_instances.return_value = []
+    registry.find_subclasses.return_value = []
     return registry
 
 
+class FakeRBACMixin:
+    pass
+
+
 @pytest.fixture
-def api_before_load(api):
+def api_before_load(api, monkeypatch):
     # Given
+    monkeypatch.setattr("pigal_flask.extensions.RBACMixin", FakeRBACMixin)
     api.add_namespace = MagicMock()
     return api
+
+
+def test_load_project_finds_project_rbac(api_before_load, app, registry):
+    # Given
+    api = api_before_load
+
+    # When
+    api.load_project(app, registry)
+
+    # Then
+    registry.find_subclasses.assert_called_with("modules/auth/services", FakeRBACMixin)
+
+
+def test_load_project_creates_rbac_with_found_classes(api_before_load, app, registry):
+    # Given
+    api = api_before_load
+    rbac_cls = MagicMock()
+    registry.find_subclasses.return_value = [rbac_cls]
+
+    # When
+    api.load_project(app, registry)
+
+    # Then
+    assert api.rbac is rbac_cls.return_value
 
 
 def test_load_project_finds_api_namespaces(api_before_load, app, registry):
