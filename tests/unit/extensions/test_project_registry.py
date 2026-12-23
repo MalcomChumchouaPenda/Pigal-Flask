@@ -1,6 +1,6 @@
 import sys
 import pytest
-from pigal_flask.internals import ProjectRegistry
+from pigal_flask.extensions import ProjectRegistry
 from pigal_flask.exceptions import InvalidProjectStructure
 
 
