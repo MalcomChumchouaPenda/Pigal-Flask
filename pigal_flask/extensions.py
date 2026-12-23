@@ -13,7 +13,7 @@ from flask_sqlalchemy.query import Query
 from sqlalchemy.exc import SAWarning
 
 from .interfaces import RBACErrorHandlerMixin, RBACMixin
-from .utils import tablename, bind_key, check_config, to_import_path, is_public_module
+from .utils import tablename, bind_key, check_config, to_import_path
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
 
@@ -87,9 +87,15 @@ class ProjectRegistry:
             {
                 to_import_path(path, root)
                 for path in paths
-                if path.is_file() and is_public_module(path, root)
+                if path.is_file() and self._is_public_module(path, root)
             }
         )
+
+    @classmethod
+    def _is_public_module(cls, path, root):
+        relative = path.relative_to(root)
+        parts = relative.parts
+        return all(not part.startswith("_") for part in parts if part != "__init__.py")
 
 
 class ProjectAPI(RBACErrorHandlerMixin):

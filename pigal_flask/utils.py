@@ -31,12 +31,6 @@ def to_import_path(path, root):
     return ".".join(relative.parts)
 
 
-def is_public_module(path, root):
-    relative = path.relative_to(root)
-    parts = relative.parts
-    return all(not part.startswith("_") for part in parts if part != "__init__.py")
-
-
 def check_config(required, config, exception_cls):
     missing = []
     for name in required:
