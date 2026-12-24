@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from functools import wraps
+from .exceptions import InvalidAppConfig
 
 
 class RBACMixin(ABC):
@@ -96,3 +97,17 @@ class RBACProtectionMixin:
             return wrapper
 
         return decorator
+
+
+class ConfigCheckerMixin:
+
+    required_config = []
+
+    def check_config(self, config):
+        missing = []
+        for name in self.required_config:
+            if name not in config:
+                missing.append(f"'{name}' is missing in app.config")
+        if len(missing) > 0:
+            raise InvalidAppConfig("\n".join(missing))
+

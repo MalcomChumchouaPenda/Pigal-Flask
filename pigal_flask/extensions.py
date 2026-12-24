@@ -11,8 +11,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 
-from .interfaces import RBACErrorHandlerMixin, RBACMixin
-from .utils import check_config
+from .interfaces import RBACErrorHandlerMixin, RBACMixin, ConfigCheckerMixin
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
 
@@ -147,9 +146,9 @@ class ProjectAPI(RBACErrorHandlerMixin):
         self._rest_api.add_namespace(ns, path=f"/{ns.name}")
 
 
-class ProjectUI(RBACErrorHandlerMixin):
+class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
 
-    REQUIRED_CONFIG = (
+    required_config = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_PROJECT_VERSION",
     )
@@ -165,7 +164,7 @@ class ProjectUI(RBACErrorHandlerMixin):
             self.init_app(app)
 
     def init_app(self, app):
-        check_config(self.REQUIRED_CONFIG, app.config, InvalidAppConfig)
+        self.check_config(app.config)
         self.admin.init_app(app)
         if self.registry:
             self.load_project(app, self.registry)
@@ -207,9 +206,9 @@ warnings.filterwarnings(
 )
 
 
-class ProjectDB(SQLAlchemy):
+class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
 
-    REQUIRED_CONFIG = ("PIGAL_DB_URI_TEMPLATE",)
+    required_config = ("PIGAL_DB_URI_TEMPLATE",)
 
     class __Model(DeclarativeBase):
 
@@ -236,7 +235,7 @@ class ProjectDB(SQLAlchemy):
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
-        check_config(self.REQUIRED_CONFIG, app.config, InvalidAppConfig)
+        self.check_config(app.config)
         self._prepare_default_db(app)
         self._prepare_modules_db(app)
         super().init_app(app)

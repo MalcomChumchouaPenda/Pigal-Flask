@@ -1,7 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
 from pigal_flask.extensions import ProjectUI
-from pigal_flask.exceptions import InvalidAppConfig
 
 
 # ----------------------------------------------------
@@ -17,9 +16,24 @@ def test_extends_rbac_error_handler_mixin():
     assert issubclass(ProjectUI, RBACErrorHandlerMixin)
 
 
+
+def test_is_config_checker_mixin():
+    # Given
+    from pigal_flask.interfaces import ConfigCheckerMixin
+
+    # Then
+    assert issubclass(ProjectUI, ConfigCheckerMixin)
+
+
 # ----------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
+
+def test_has_required_config():
+    # Given / When / Then
+    assert ProjectUI.required_config == ("PIGAL_PROJECT_NAME",
+                "PIGAL_PROJECT_VERSION",)
+            
 
 
 class FakeUIBlueprint:
@@ -243,25 +257,19 @@ def ui_before_init(ui):
     ui.admin = MagicMock()
     ui.navigation = MagicMock()
     ui.load_project = MagicMock()
+    ui.check_config =  MagicMock()
     return ui
 
 
-@pytest.mark.parametrize(
-    "expected",
-    [
-        "PIGAL_PROJECT_NAME",
-        "PIGAL_PROJECT_VERSION",
-    ],
-)
-def test_init_app_raises_error_when_config_missing(app, ui_before_init, expected):
+def test_init_app_checks_app_config(app, ui_before_init):
     # Given
     ui = ui_before_init
-    app.config = {}
+    
+    # When
+    ui.init_app(app)
 
     # Then
-    match_ = f"'{expected}' is missing in app.config"
-    with pytest.raises(InvalidAppConfig, match=match_):
-        ui.init_app(app)
+    ui.check_config.assert_called_once_with(app.config)
 
 
 def test_init_app_loads_project_if_registry(app, ui_before_init):
