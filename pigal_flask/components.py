@@ -3,7 +3,7 @@ import importlib
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
-from .interfaces import RBACProtectionMixin
+from .mixins import RBACProtectionMixin
 
 
 class APINamespace(RBACProtectionMixin, Namespace):

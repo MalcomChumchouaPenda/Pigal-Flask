@@ -1,5 +1,5 @@
 from flask_login import current_user
-from pigal_flask.interfaces import RBACMixin
+from pigal_flask.mixins import RBACMixin
 from app.extensions import login_manager
 from .models import USERS
 

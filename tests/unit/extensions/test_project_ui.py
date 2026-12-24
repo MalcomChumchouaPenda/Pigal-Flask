@@ -10,7 +10,7 @@ from pigal_flask.extensions import ProjectUI
 
 def test_extends_rbac_error_handler_mixin():
     # Given
-    from pigal_flask.interfaces import RBACErrorHandlerMixin
+    from pigal_flask.mixins import RBACErrorHandlerMixin
 
     # Then
     assert issubclass(ProjectUI, RBACErrorHandlerMixin)
@@ -18,7 +18,7 @@ def test_extends_rbac_error_handler_mixin():
 
 def test_is_config_checker_mixin():
     # Given
-    from pigal_flask.interfaces import ConfigCheckerMixin
+    from pigal_flask.mixins import ConfigCheckerMixin
 
     # Then
     assert issubclass(ProjectUI, ConfigCheckerMixin)

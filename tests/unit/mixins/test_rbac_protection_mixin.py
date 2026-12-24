@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.interfaces import RBACProtectionMixin
+from pigal_flask.mixins import RBACProtectionMixin
 
 
 # ----------------------------------------------------

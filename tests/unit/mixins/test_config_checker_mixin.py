@@ -1,6 +1,6 @@
 import pytest
 from pigal_flask.exceptions import InvalidAppConfig
-from pigal_flask.interfaces import ConfigCheckerMixin
+from pigal_flask.mixins import ConfigCheckerMixin
 
 
 # ----------------------------------------------------

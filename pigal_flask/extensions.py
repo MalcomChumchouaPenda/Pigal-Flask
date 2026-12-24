@@ -11,7 +11,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 
-from .interfaces import RBACErrorHandlerMixin, RBACMixin, ConfigCheckerMixin
+from .mixins import RBACErrorHandlerMixin, RBACMixin, ConfigCheckerMixin
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
 

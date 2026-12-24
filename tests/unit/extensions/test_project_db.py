@@ -17,7 +17,7 @@ def test_is_sqlachemy_instance():
 
 def test_is_config_checker_mixin():
     # Given
-    from pigal_flask.interfaces import ConfigCheckerMixin
+    from pigal_flask.mixins import ConfigCheckerMixin
 
     # Then
     assert issubclass(ProjectDB, ConfigCheckerMixin)

@@ -1,6 +1,6 @@
 import inspect
 import pytest
-from pigal_flask.interfaces import RBACMixin
+from pigal_flask.mixins import RBACMixin
 
 
 # ---------------------------------------------------

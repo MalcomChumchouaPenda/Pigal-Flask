@@ -1,7 +1,7 @@
 import pytest
 from flask import Flask
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.interfaces import RBACMixin
+from pigal_flask.mixins import RBACMixin
 
 
 @pytest.fixture

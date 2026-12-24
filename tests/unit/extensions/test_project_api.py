@@ -12,7 +12,7 @@ from pigal_flask.extensions import ProjectAPI
 
 def test_extends_rbac_error_handler_mixin():
     # Given
-    from pigal_flask.interfaces import RBACErrorHandlerMixin
+    from pigal_flask.mixins import RBACErrorHandlerMixin
 
     # Then
     assert issubclass(ProjectAPI, RBACErrorHandlerMixin)
