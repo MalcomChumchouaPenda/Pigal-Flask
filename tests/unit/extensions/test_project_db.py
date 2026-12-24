@@ -33,6 +33,7 @@ def test_cannot_be_instantiated_without_registry():
     with pytest.raises(TypeError, match="registry"):
         ProjectDB()
 
+
 def test_has_required_config():
     # Given / When / Then
     assert ProjectDB.required_config == ("PIGAL_DB_URI_TEMPLATE",)

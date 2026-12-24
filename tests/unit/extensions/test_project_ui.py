@@ -16,7 +16,6 @@ def test_extends_rbac_error_handler_mixin():
     assert issubclass(ProjectUI, RBACErrorHandlerMixin)
 
 
-
 def test_is_config_checker_mixin():
     # Given
     from pigal_flask.interfaces import ConfigCheckerMixin
@@ -29,11 +28,13 @@ def test_is_config_checker_mixin():
 #  PROPERTIES
 # ----------------------------------------------------
 
+
 def test_has_required_config():
     # Given / When / Then
-    assert ProjectUI.required_config == ("PIGAL_PROJECT_NAME",
-                "PIGAL_PROJECT_VERSION",)
-            
+    assert ProjectUI.required_config == (
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_PROJECT_VERSION",
+    )
 
 
 class FakeUIBlueprint:
@@ -257,14 +258,14 @@ def ui_before_init(ui):
     ui.admin = MagicMock()
     ui.navigation = MagicMock()
     ui.load_project = MagicMock()
-    ui.check_config =  MagicMock()
+    ui.check_config = MagicMock()
     return ui
 
 
 def test_init_app_checks_app_config(app, ui_before_init):
     # Given
     ui = ui_before_init
-    
+
     # When
     ui.init_app(app)
 

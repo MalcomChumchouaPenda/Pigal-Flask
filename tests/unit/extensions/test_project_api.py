@@ -1,5 +1,5 @@
-from unittest.mock import MagicMock
 import pytest
+from unittest.mock import MagicMock
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from pigal_flask.extensions import ProjectAPI

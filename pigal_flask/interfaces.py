@@ -1,5 +1,5 @@
-from abc import ABC, abstractmethod
 from functools import wraps
+from abc import ABC, abstractmethod
 from .exceptions import InvalidAppConfig
 
 
@@ -110,4 +110,3 @@ class ConfigCheckerMixin:
                 missing.append(f"'{name}' is missing in app.config")
         if len(missing) > 0:
             raise InvalidAppConfig("\n".join(missing))
-
