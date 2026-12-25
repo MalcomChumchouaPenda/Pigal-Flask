@@ -25,16 +25,17 @@ def create_project(directory, name, version):
     """
     Create new project
     """
+    extra_context = {
+        "project_dir": directory,
+        "project_name": name or to_camel_case(directory),
+        "project_version": version,
+    }
     template = os.path.join(template_dir, "cookiecutter_project")
-    cookiecutter(
-        template,
-        no_input=True,
-        extra_context={
-            "project_dir": directory,
-            "project_name": name or to_camel_case(directory),
-            "project_version": version,
-        },
-    )
+    cookiecutter(template, no_input=True, extra_context=extra_context)
+    project_dir = os.path.join(os.getcwd(), directory)
+    modules_dir = os.path.join(project_dir, "modules")
+    _create_module(modules_dir, "cookiecutter_auth", extra_context)
+    _create_module(modules_dir, "cookiecutter_home", extra_context)
 
 
 @click.command("create-module")
@@ -43,23 +44,34 @@ def create_project(directory, name, version):
 @click.option("-t", "--template", default="basic")
 def create_module(directory, name, template):
     """Create new module"""
+    _check_command_context()
+    cur_dir = os.getcwd()
+    modules_dir = os.path.join(cur_dir, "modules")
+    extra_context = {
+        "module_dir": directory,
+        "module_name": name or to_camel_case(directory),
+        "project_name": os.path.basename(cur_dir),
+    }
+    template_name = f"cookiecutter_module_{template}"
+    _create_module(modules_dir, template_name, extra_context)
+
+
+def _create_module(modules_dir, template_name, extra_context):
+    template = os.path.join(template_dir, template_name)
+    cookiecutter(
+        template,
+        no_input=True,
+        output_dir=modules_dir,
+        extra_context=extra_context,
+    )
+
+
+def _check_command_context():
     cur_dir = os.getcwd()
     modules_dir = os.path.join(cur_dir, "modules")
     if not os.path.isdir(modules_dir):
         msg = "create-module must be executed from project dir"
         raise InvalidCommandContext(msg)
-
-    template = os.path.join(template_dir, f"cookiecutter_module_{template}")
-    cookiecutter(
-        template,
-        no_input=True,
-        output_dir=modules_dir,
-        extra_context={
-            "module_dir": directory,
-            "module_name": name or to_camel_case(directory),
-            "project_name": os.path.basename(cur_dir),
-        },
-    )
 
 
 @click.command("import-theme")
