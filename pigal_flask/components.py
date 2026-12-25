@@ -1,9 +1,58 @@
 import os
+import re
 import importlib
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
+from cookiecutter.main import cookiecutter
 from .mixins import RBACProtectionMixin
+
+
+def to_camel_case(value):
+    """Convert a string to CamelCase (PascalCase)."""
+    words = re.split(r"[\s_-]+", value.strip())
+    return "".join(word[0].upper() + word[1:] for word in words if word)
+
+
+class ProjectManager:
+
+    def __init__(self):
+        super().__init__()
+        self.templates_dir = os.path.dirname(__file__)
+
+    def create_project(self, root_dir, directory, version, name=None):
+        modules_dir = os.path.join(root_dir, directory, "modules")
+        extra_context = self._create_extra_context(directory, version, name=name)
+        self._create_project_dir(root_dir, extra_context)
+        self._create_module_dir(modules_dir, "cookiecutter_auth", extra_context)
+        self._create_module_dir(modules_dir, "cookiecutter_home", extra_context)
+
+    def _create_extra_context(self, directory, version, name=None):
+        return {
+            "project_dir": directory,
+            "project_name": name or to_camel_case(directory),
+            "project_version": version,
+        }
+
+    def _create_project_dir(self, root_dir, extra_context):
+        template = os.path.join(self.templates_dir, "cookiecutter_project")
+        cookiecutter(
+            template,
+            no_input=True,
+            output_dir=root_dir,
+            extra_context=extra_context,
+        )
+
+    def _create_module_dir(self, modules_dir, template_name, extra_context):
+        template = os.path.join(self.templates_dir, template_name)
+        cookiecutter(
+            template,
+            no_input=True,
+            overwrite_if_exists=True,
+            skip_if_file_exists=False,
+            output_dir=modules_dir,
+            extra_context=extra_context,
+        )
 
 
 class APINamespace(RBACProtectionMixin, Namespace):

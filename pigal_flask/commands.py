@@ -5,10 +5,12 @@ import zipfile as zpf
 import shutil
 
 from cookiecutter.main import cookiecutter
+from .components import ProjectManager
 from .exceptions import InvalidCommandContext, InvalidThemeFile
 
 
 template_dir = os.path.dirname(__file__)
+project_manager = ProjectManager()
 
 
 def to_camel_case(value):
@@ -25,17 +27,8 @@ def create_project(directory, name, version):
     """
     Create new project
     """
-    extra_context = {
-        "project_dir": directory,
-        "project_name": name or to_camel_case(directory),
-        "project_version": version,
-    }
-    template = os.path.join(template_dir, "cookiecutter_project")
-    cookiecutter(template, no_input=True, extra_context=extra_context)
-    project_dir = os.path.join(os.getcwd(), directory)
-    modules_dir = os.path.join(project_dir, "modules")
-    _create_module(modules_dir, "cookiecutter_auth", extra_context)
-    _create_module(modules_dir, "cookiecutter_home", extra_context)
+    root_dir = os.getcwd()
+    project_manager.create_project(root_dir, directory, version, name=name)
 
 
 @click.command("create-module")
@@ -53,6 +46,7 @@ def create_module(directory, name, template):
         "project_name": os.path.basename(cur_dir),
     }
     template_name = f"cookiecutter_module_{template}"
+    _create_module(modules_dir, "cookiecutter_module", extra_context)
     _create_module(modules_dir, template_name, extra_context)
 
 
@@ -61,6 +55,8 @@ def _create_module(modules_dir, template_name, extra_context):
     cookiecutter(
         template,
         no_input=True,
+        overwrite_if_exists=True,
+        skip_if_file_exists=False,
         output_dir=modules_dir,
         extra_context=extra_context,
     )
