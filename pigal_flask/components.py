@@ -1,12 +1,16 @@
 import os
 import re
+import shutil
 import importlib
+import zipfile as zpf
+
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
 from cookiecutter.main import cookiecutter
+
 from .mixins import RBACProtectionMixin
-from .exceptions import InvalidCommandContext
+from .exceptions import InvalidCommandContext, InvalidThemeFile
 
 
 def to_camel_case(value):
@@ -99,6 +103,40 @@ class ModuleManager:
             output_dir=modules_dir,
             extra_context=extra_context,
         )
+
+
+class ThemeManager:
+
+    def import_theme(self, root_dir, theme_file):
+        self._check_root_dir(root_dir)
+        self._extract_theme(root_dir, theme_file)
+
+    def _check_root_dir(self, root_dir):
+        theme_dir = os.path.join(root_dir, "app", "theme")
+        if not os.path.isdir(theme_dir):
+            msg = "import-theme must be executed from project dir"
+            raise InvalidCommandContext(msg)
+
+    def _extract_theme(self, root_dir, theme_file):
+        with zpf.ZipFile(theme_file, "r") as archive:
+            for prefix in ("static", "templates/layouts"):
+                if not self._zip_contains(archive, prefix):
+                    filename = os.path.basename(theme_file)
+                    msg = f"{filename} has no {prefix} folder"
+                    raise InvalidThemeFile(msg)
+
+            theme_dir = os.path.join(root_dir, "app", "theme")
+            for name in ("static", "templates"):
+                to_clean = os.path.join(theme_dir, name)
+                shutil.rmtree(to_clean, ignore_errors=True)
+            archive.extractall(theme_dir)
+
+    @classmethod
+    def _zip_contains(cls, archive, prefix):
+        for name in archive.namelist():
+            print(name)
+            if name.startswith(prefix):
+                return True
 
 
 class APINamespace(RBACProtectionMixin, Namespace):

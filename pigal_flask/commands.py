@@ -1,21 +1,12 @@
 import os
-import re
 import click
-import zipfile as zpf
-import shutil
-from .components import ProjectManager, ModuleManager
-from .exceptions import InvalidCommandContext, InvalidThemeFile
+from .components import ProjectManager, ModuleManager, ThemeManager
 
 
 template_dir = os.path.dirname(__file__)
 project_manager = ProjectManager()
 module_manager = ModuleManager()
-
-
-def to_camel_case(value):
-    """Convert a string to CamelCase (PascalCase)."""
-    words = re.split(r"[\s_-]+", value.strip())
-    return "".join(word[0].upper() + word[1:] for word in words if word)
+theme_manager = ThemeManager()
 
 
 @click.command("create-project")
@@ -44,26 +35,5 @@ def create_module(directory, name, template):
 @click.argument("path")
 def import_theme(path):
     """Import new theme"""
-    cur_dir = os.getcwd()
-    theme_dir = os.path.join(cur_dir, "app", "theme")
-    if not os.path.isdir(theme_dir):
-        msg = "import-theme must be executed from a project dir"
-        raise InvalidCommandContext(msg)
-
-    with zpf.ZipFile(path, "r") as archive:
-        for prefix in ("static", "templates/layouts"):
-            if not zip_contains(archive, prefix):
-                filename = os.path.basename(path)
-                msg = f"{filename} has no {prefix} folder"
-                raise InvalidThemeFile(msg)
-
-        for name in ("static", "templates"):
-            to_clean = os.path.join(theme_dir, name)
-            shutil.rmtree(to_clean, ignore_errors=True)
-        archive.extractall(theme_dir)
-
-
-def zip_contains(archive, prefix):
-    for name in archive.namelist():
-        if name.startswith(prefix):
-            return True
+    root_dir = os.getcwd()
+    theme_manager.import_theme(root_dir, path)
