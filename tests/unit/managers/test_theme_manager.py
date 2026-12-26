@@ -2,7 +2,7 @@ import os
 import zipfile
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import ThemeManager
+from pigal_flask.managers import ThemeManager
 from pigal_flask.exceptions import InvalidCommandContext, InvalidThemeFile
 
 

@@ -1,7 +1,7 @@
 import os
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import ProjectManager
+from pigal_flask.managers import ProjectManager
 
 
 # ------------------------------------------------
@@ -33,7 +33,7 @@ def test_has_default_templates_dir(manager):
 def cookiecutter(monkeypatch):
     # Given
     mock_cookiecutter = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.cookiecutter", mock_cookiecutter)
+    monkeypatch.setattr("pigal_flask.managers.cookiecutter", mock_cookiecutter)
     return mock_cookiecutter
 
 

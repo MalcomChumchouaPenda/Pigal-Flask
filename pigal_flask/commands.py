@@ -1,6 +1,6 @@
 import os
 import click
-from .components import ProjectManager, ModuleManager, ThemeManager
+from .managers import ProjectManager, ModuleManager, ThemeManager
 
 
 template_dir = os.path.dirname(__file__)
