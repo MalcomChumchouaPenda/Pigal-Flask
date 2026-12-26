@@ -3,14 +3,13 @@ import re
 import click
 import zipfile as zpf
 import shutil
-
-from cookiecutter.main import cookiecutter
-from .components import ProjectManager
+from .components import ProjectManager, ModuleManager
 from .exceptions import InvalidCommandContext, InvalidThemeFile
 
 
 template_dir = os.path.dirname(__file__)
 project_manager = ProjectManager()
+module_manager = ModuleManager()
 
 
 def to_camel_case(value):
@@ -37,37 +36,8 @@ def create_project(directory, name, version):
 @click.option("-t", "--template", default="basic")
 def create_module(directory, name, template):
     """Create new module"""
-    _check_command_context()
-    cur_dir = os.getcwd()
-    modules_dir = os.path.join(cur_dir, "modules")
-    extra_context = {
-        "module_dir": directory,
-        "module_name": name or to_camel_case(directory),
-        "project_name": os.path.basename(cur_dir),
-    }
-    template_name = f"cookiecutter_module_{template}"
-    _create_module(modules_dir, "cookiecutter_module", extra_context)
-    _create_module(modules_dir, template_name, extra_context)
-
-
-def _create_module(modules_dir, template_name, extra_context):
-    template = os.path.join(template_dir, template_name)
-    cookiecutter(
-        template,
-        no_input=True,
-        overwrite_if_exists=True,
-        skip_if_file_exists=False,
-        output_dir=modules_dir,
-        extra_context=extra_context,
-    )
-
-
-def _check_command_context():
-    cur_dir = os.getcwd()
-    modules_dir = os.path.join(cur_dir, "modules")
-    if not os.path.isdir(modules_dir):
-        msg = "create-module must be executed from project dir"
-        raise InvalidCommandContext(msg)
+    root_dir = os.getcwd()
+    module_manager.create_module(root_dir, directory, name=name, template=template)
 
 
 @click.command("import-theme")

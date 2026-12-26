@@ -6,6 +6,7 @@ from flask_admin import Admin
 from flask_restx import Namespace
 from cookiecutter.main import cookiecutter
 from .mixins import RBACProtectionMixin
+from .exceptions import InvalidCommandContext
 
 
 def to_camel_case(value):
@@ -42,6 +43,51 @@ class ProjectManager:
             output_dir=root_dir,
             extra_context=extra_context,
         )
+
+    def _create_module_dir(self, modules_dir, template_name, extra_context):
+        template = os.path.join(self.templates_dir, template_name)
+        cookiecutter(
+            template,
+            no_input=True,
+            overwrite_if_exists=True,
+            skip_if_file_exists=False,
+            output_dir=modules_dir,
+            extra_context=extra_context,
+        )
+
+
+class ModuleManager:
+
+    templates_map = {
+        "basic": ["cookiecutter_ui"],
+        "standard": ["cookiecutter_db"],
+        "api": ["cookiecutter_api"],
+        "full": ["cookiecutter_ui", "cookiecutter_db", "cookiecutter_api"],
+    }
+
+    def __init__(self):
+        super().__init__()
+        self.templates_dir = os.path.dirname(__file__)
+
+    def create_module(self, root_dir, directory, name=None, template="basic"):
+        self._check_root_dir(root_dir)
+        modules_dir = os.path.join(root_dir, "modules")
+        extra_context = self._create_extra_context(root_dir, directory, name=name)
+        for cookiecutter_name in self.templates_map[template]:
+            self._create_module_dir(modules_dir, cookiecutter_name, extra_context)
+
+    def _check_root_dir(self, root_dir):
+        modules_dir = os.path.join(root_dir, "modules")
+        if not os.path.isdir(modules_dir):
+            msg = "create-module must be executed from project dir"
+            raise InvalidCommandContext(msg)
+
+    def _create_extra_context(self, root_dir, directory, name=None):
+        return {
+            "module_dir": directory,
+            "module_name": name or to_camel_case(directory),
+            "project_name": os.path.basename(root_dir),
+        }
 
     def _create_module_dir(self, modules_dir, template_name, extra_context):
         template = os.path.join(self.templates_dir, template_name)
