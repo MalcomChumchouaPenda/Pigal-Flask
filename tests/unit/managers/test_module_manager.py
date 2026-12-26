@@ -6,6 +6,19 @@ from pigal_flask.exceptions import InvalidCommandContext
 
 
 # ------------------------------------------------
+#  ARCHITECTURE
+# ------------------------------------------------
+
+
+def test_is_naming_mixin():
+    # Given
+    from pigal_flask.mixins import NamingMixin
+
+    # When / Then
+    assert issubclass(ModuleManager, NamingMixin)
+
+
+# ------------------------------------------------
 #  PROPERTIES
 # ------------------------------------------------
 

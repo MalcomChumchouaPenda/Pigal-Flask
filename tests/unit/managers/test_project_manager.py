@@ -5,6 +5,19 @@ from pigal_flask.managers import ProjectManager
 
 
 # ------------------------------------------------
+#  ARCHITECTURE
+# ------------------------------------------------
+
+
+def test_is_naming_mixin():
+    # Given
+    from pigal_flask.mixins import NamingMixin
+
+    # When / Then
+    assert issubclass(ProjectManager, NamingMixin)
+
+
+# ------------------------------------------------
 #  PROPERTIES
 # ------------------------------------------------
 

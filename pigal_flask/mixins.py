@@ -1,3 +1,4 @@
+import re
 from functools import wraps
 from abc import ABC, abstractmethod
 from .exceptions import InvalidAppConfig
@@ -110,3 +111,16 @@ class ConfigCheckerMixin:
                 missing.append(f"'{name}' is missing in app.config")
         if len(missing) > 0:
             raise InvalidAppConfig("\n".join(missing))
+
+
+class NamingMixin:
+
+    @staticmethod
+    def to_camel_case(name):
+        words = re.split(r"[-_\s]+", name)
+        return "".join(word.capitalize() for word in words if word)
+
+    @staticmethod
+    def to_kebab_case(name):
+        name = re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name)
+        return re.sub(r"[-_\s]+", "-", name).lower()

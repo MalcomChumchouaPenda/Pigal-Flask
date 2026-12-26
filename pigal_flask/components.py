@@ -1,16 +1,9 @@
 import os
-import re
 import importlib
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
 from .mixins import RBACProtectionMixin
-
-
-def to_camel_case(value):
-    """Convert a string to CamelCase (PascalCase)."""
-    words = re.split(r"[\s_-]+", value.strip())
-    return "".join(word[0].upper() + word[1:] for word in words if word)
 
 
 class APINamespace(RBACProtectionMixin, Namespace):

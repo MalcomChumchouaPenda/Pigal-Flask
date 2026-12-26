@@ -4,15 +4,10 @@ import shutil
 import zipfile as zpf
 from cookiecutter.main import cookiecutter
 from .exceptions import InvalidCommandContext, InvalidThemeFile
+from .mixins import NamingMixin
 
 
-def to_camel_case(value):
-    """Convert a string to CamelCase (PascalCase)."""
-    words = re.split(r"[\s_-]+", value.strip())
-    return "".join(word[0].upper() + word[1:] for word in words if word)
-
-
-class ProjectManager:
+class ProjectManager(NamingMixin):
 
     def __init__(self):
         super().__init__()
@@ -28,7 +23,7 @@ class ProjectManager:
     def _create_extra_context(self, directory, version, name=None):
         return {
             "project_dir": directory,
-            "project_name": name or to_camel_case(directory),
+            "project_name": name or self.to_camel_case(directory),
             "project_version": version,
         }
 
@@ -53,7 +48,7 @@ class ProjectManager:
         )
 
 
-class ModuleManager:
+class ModuleManager(NamingMixin):
 
     templates_map = {
         "basic": ["cookiecutter_ui"],
@@ -82,7 +77,7 @@ class ModuleManager:
     def _create_extra_context(self, root_dir, directory, name=None):
         return {
             "module_dir": directory,
-            "module_name": name or to_camel_case(directory),
+            "module_name": name or self.to_camel_case(directory),
             "project_name": os.path.basename(root_dir),
         }
 
