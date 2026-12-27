@@ -24,6 +24,16 @@ def test_has_public_menus_dict(nav):
     assert nav.menus == {}
 
 
+def test_has_default_nav(nav):
+    # Then
+    assert nav.rbac is None
+
+
+# ----------------------------------------------------
+#  MENUS CREATION
+# ----------------------------------------------------
+
+
 def test_add_menu_as_root_menu(nav):
     # When
     nav.add_menu("sidebar", label="Demo")
@@ -42,6 +52,11 @@ def test_add_menu_as_child_menu(nav):
     assert nav._entries[0]["id"] == "users"
     assert nav._entries[0]["label"] == "Users"
     assert nav._entries[0]["parent"] == "sidebar"
+
+
+# ----------------------------------------------------
+#  LINKS CREATION
+# ----------------------------------------------------
 
 
 def test_add_link_to_menu_with_endpoint(nav):
@@ -74,6 +89,11 @@ def test_add_link_to_menu_with_url(nav):
     assert nav._entries[0]["label"] == "All users"
     assert nav._entries[0]["parent"] == "sidebar"
     assert nav._entries[0]["url"] == "/users/all"
+
+
+# ----------------------------------------------------
+#  NAVIGATION BUILDING
+# ----------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -176,3 +196,154 @@ def test_build_menus_with_link_entries(nav):
         {"id": "y", "label": "Y", "url": "/y", "endpoint": None},
         {"id": "z", "label": "Z", "url": None, "endpoint": "demo.z"},
     ]
+
+
+# ----------------------------------------------------
+#  ENDPOINT ACCESS
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def current_app(monkeypatch):
+    # Given
+    mock_app = MagicMock()
+    monkeypatch.setattr("pigal_flask.components.current_app", mock_app)
+    return mock_app
+
+
+@pytest.fixture
+def rbac(nav):
+    # Given
+    rbac = MagicMock()
+    nav.rbac = rbac
+    return rbac
+
+
+def test_can_access_endpoint_returns_true_by_default(nav, current_app):
+    # Given
+    user = MagicMock()
+    view = lambda: True
+    current_app.view_functions = {"any.page": view}
+
+    # When
+    result = nav.can_access_endpoint("any.page", user)
+
+    # Then
+    assert result is True
+
+
+def test_can_access_endpoint_checks_login_required(nav, current_app, rbac):
+    # Given
+    user = MagicMock()
+    view = lambda: True
+    view._login_required = True
+    current_app.view_functions = {"any.page": view}
+
+    # When
+    result = nav.can_access_endpoint("any.page", user)
+
+    # Then
+    rbac.is_authenticated.assert_called_with(user)
+    assert rbac.is_authenticated.return_value is result
+
+
+def test_can_access_endpoint_checks_accepted_roles(nav, current_app, rbac):
+    # Given
+    user = MagicMock()
+    view = lambda: True
+    view._accepted_roles = ["admin", "user"]
+    current_app.view_functions = {"any.page": view}
+
+    # When
+    result = nav.can_access_endpoint("any.page", user)
+
+    # Then
+    rbac.has_roles.assert_called_with(user, "admin", "user")
+    assert rbac.has_roles.return_value is result
+
+
+def test_can_access_endpoint_checks_accepted_permissions(nav, current_app, rbac):
+    # Given
+    user = MagicMock()
+    view = lambda: True
+    view._accepted_permissions = ["some.do"]
+    current_app.view_functions = {"any.page": view}
+
+    # When
+    result = nav.can_access_endpoint("any.page", user)
+
+    # Then
+    rbac.has_permissions.assert_called_with(user, "some.do")
+    assert rbac.has_permissions.return_value is result
+
+
+# ----------------------------------------------------
+#  MENU VISIBILITY
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def complex_menus():
+    # Given
+    return {
+        "a": {
+            "id": "a",
+            "label": "A",
+            "children": [
+                {"id": "x", "label": "X", "url": None, "endpoint": "demo.x"},
+                {
+                    "id": "b",
+                    "label": "B",
+                    "children": [
+                        {"id": "y", "label": "Y", "url": None, "endpoint": "demo.y"},
+                        {"id": "z", "label": "Z", "url": None, "endpoint": "demo.z"},
+                    ],
+                },
+            ],
+        }
+    }
+
+
+def test_visible_menus_checks_endpoint_access_with_cur_user(nav, rbac, complex_menus):
+    # Given
+    user = MagicMock()
+    rbac.get_current_user.return_value = user
+    nav.can_access_endpoint = MagicMock()
+    nav.menus = complex_menus
+
+    # When
+    nav.visible_menu("a")
+
+    # Then
+    nav.can_access_endpoint.assert_any_call("demo.x", user)
+    nav.can_access_endpoint.assert_any_call("demo.y", user)
+    nav.can_access_endpoint.assert_any_call("demo.z", user)
+
+
+def test_visible_menus_checks_returns_accessible_links(nav, rbac, complex_menus):
+    # Given
+    user = MagicMock()
+    rbac.get_current_user.return_value = user
+    nav.can_access_endpoint = MagicMock(return_value=True)
+    nav.menus = complex_menus
+
+    # When
+    menu = nav.visible_menu("a")
+
+    # Then
+    assert len(menu["children"]) == 2
+    assert len(menu["children"][1]["children"]) == 2
+
+
+def test_visible_menus_checks_ignores_unaccessible_links(nav, rbac, complex_menus):
+    # Given
+    user = MagicMock()
+    rbac.get_current_user.return_value = user
+    nav.can_access_endpoint = MagicMock(return_value=False)
+    nav.menus = complex_menus
+
+    # When
+    menu = nav.visible_menu("a")
+
+    # Then
+    assert len(menu["children"]) == 0

@@ -188,6 +188,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
         if len(rbac_classes) > 0:
             rbac_cls = rbac_classes[0]
             self.rbac = rbac_cls()
+            self.navigation.rbac = self.rbac
         for bp in registry.find_instances("modules.*/pages", UIBlueprint):
             bp.rbac_error_handler = self
             bp.rbac = self.rbac

@@ -100,7 +100,7 @@ def test_calls_init_rbac_error_handlers(ui):
 
 
 # ----------------------------------------------------
-#  BEHAVIORS
+#  MENU CREATION
 # ----------------------------------------------------
 
 
@@ -145,6 +145,11 @@ def test_add_admin_view_uses_db_admin(ui):
     admin.add_view.assert_called_with(view)
 
 
+# ----------------------------------------------------
+#  PROJECT LOADING
+# ----------------------------------------------------
+
+
 @pytest.fixture
 def app():
     # Given
@@ -174,7 +179,8 @@ class FakeRBACMixin:
 def ui_before_load(ui, monkeypatch):
     # Given
     monkeypatch.setattr("pigal_flask.extensions.RBACMixin", FakeRBACMixin)
-    ui.rbac = MagicMock()
+    ui.rbac = None
+    ui.navigation = MagicMock()
     return ui
 
 
@@ -230,6 +236,8 @@ def test_load_project_sets_ui_blueprints_rbac(ui_before_load, app, registry):
     # Given
     ui = ui_before_load
     bp = MagicMock()
+    rbac_cls = MagicMock()
+    registry.find_subclasses.return_value = [rbac_cls]
     registry.find_instances.return_value = [bp]
 
     # When
@@ -249,6 +257,25 @@ def test_load_project_loads_navigation_files(ui_before_load, app, registry):
 
     # Then
     registry.load_modules.assert_called_with("modules.*/navigation")
+
+
+def test_load_project_sets_ui_navigation_rbac(ui_before_load, app, registry):
+    # Given
+    ui = ui_before_load
+    nav = ui.navigation
+    rbac_cls = MagicMock()
+    registry.find_subclasses.return_value = [rbac_cls]
+
+    # When
+    ui.load_project(app, registry)
+
+    # Then
+    assert nav.rbac is ui.rbac
+
+
+# ----------------------------------------------------
+#  APP INITIATORS
+# ----------------------------------------------------
 
 
 @pytest.fixture

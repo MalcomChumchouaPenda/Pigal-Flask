@@ -61,6 +61,7 @@ class RBACProtectionMixin:
                 return error_handler.handle_unauthenticated()
             return func(*args, **kwargs)
 
+        wrapper._login_required = True
         return wrapper
 
     def accept_roles(self, *roles):
@@ -77,6 +78,7 @@ class RBACProtectionMixin:
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
 
+            wrapper._accepted_roles = list(roles)
             return wrapper
 
         return decorator
@@ -95,6 +97,7 @@ class RBACProtectionMixin:
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
 
+            wrapper._accepted_permissions = list(permissions)
             return wrapper
 
         return decorator

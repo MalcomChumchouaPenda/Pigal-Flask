@@ -1,7 +1,7 @@
 import os
 import importlib
 from blinker import ANY
-from flask import Blueprint
+from flask import Blueprint, current_app
 from flask_admin import Admin
 from flask_restx import Namespace
 from .mixins import RBACProtectionMixin, NamingMixin
@@ -48,6 +48,7 @@ class UINavigation:
         super().__init__()
         self._entries = []
         self.menus = {}
+        self.rbac = None
 
     def add_menu(self, id, label=None, to=None):
         self._entries.append(dict(id=id, label=label, parent=to))
@@ -120,6 +121,41 @@ class UINavigation:
             if os.path.isfile(file_path):
                 root = f"modules.{module_name}.{file_name}"
                 importlib.import_module(root)
+
+    def can_access_endpoint(self, endpoint, user):
+        rbac = self.rbac
+        view = current_app.view_functions.get(endpoint)
+        if hasattr(view, "_login_required"):
+            return rbac.is_authenticated(user)
+        elif hasattr(view, "_accepted_roles"):
+            roles = view._accepted_roles
+            return rbac.has_roles(user, *roles)
+        elif hasattr(view, "_accepted_permissions"):
+            permissions = view._accepted_permissions
+            return rbac.has_permissions(user, *permissions)
+        return True
+
+    def visible_menu(self, root):
+        rbac = self.rbac
+        user = rbac.get_current_user()
+        return self.__check_menu(self.menus[root], user)
+
+    def __check_menu(self, menu, user):
+        selected = []
+        for child in menu["children"]:
+            if "children" in child:
+                submenu = self.__check_menu(child, user)
+                if len(submenu["children"]) > 0:
+                    selected.append(submenu)
+            elif child["endpoint"] is not None:
+                print(
+                    "check endpoint",
+                    child["endpoint"],
+                    self.can_access_endpoint(child["endpoint"], user),
+                )
+                if self.can_access_endpoint(child["endpoint"], user):
+                    selected.append(child)
+        return {"id": menu["id"], "label": menu["label"], "children": selected}
 
 
 class DBAdmin(Admin):
