@@ -5,15 +5,16 @@ import importlib
 from pathlib import Path
 import warnings
 
+from blinker import Namespace
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 
+from .exceptions import InvalidProjectStructure
 from .mixins import RBACErrorHandlerMixin, RBACMixin, ConfigCheckerMixin
-from .exceptions import InvalidAppConfig, InvalidProjectStructure
-from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace
+from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace, APIService
 
 
 class ProjectRegistry:
@@ -115,11 +116,13 @@ class ProjectAPI(RBACErrorHandlerMixin):
         super().__init__()
         self.registry = registry
         self.init_rbac_error_handlers()
-        self.blueprint = Blueprint("api", __name__, url_prefix="/api")
-        self._rest_api = Api(self.blueprint, **kwargs)
+        self.Service = APIService
         self.Namespace = APINamespace
         self.Resource = Resource
         self.fields = fields
+        self.blueprint = Blueprint("api", __name__, url_prefix="/api")
+        self._rest_api = Api(self.blueprint, **kwargs)
+        self._event_bus = Namespace()
         if app is not None:
             self.init_app(app)
 
@@ -144,6 +147,9 @@ class ProjectAPI(RBACErrorHandlerMixin):
         ns.rbac = self.rbac
         ns.rbac_error_handler = self
         self._rest_api.add_namespace(ns, path=ns.path)
+
+    def signal(self, name):
+        return self._event_bus.signal(name)
 
 
 class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):

@@ -27,6 +27,10 @@ class FakeNamespace:
     pass
 
 
+class FakeService:
+    pass
+
+
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
@@ -34,6 +38,7 @@ def before_instanciation(monkeypatch):
     mixin_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.APINamespace", FakeNamespace)
+    monkeypatch.setattr("pigal_flask.extensions.APIService", FakeService)
 
 
 @pytest.mark.usefixtures("before_instanciation")
@@ -58,6 +63,11 @@ def api(before_instanciation):
 def test_has_api_namespace(api):
     # Then
     assert api.Namespace is FakeNamespace
+
+
+def test_has_api_service(api):
+    # Then
+    assert api.Service is FakeService
 
 
 def test_has_ressource_cls(api):
@@ -90,7 +100,41 @@ def test_calls_init_rbac_error_handlers(api):
 
 
 # ----------------------------------------------------
-#  BEHAVIORS
+#  SIGNAL MANAGEMENT
+# ----------------------------------------------------
+
+
+def test_signal_returns_blinker_signal(api):
+    # Given
+    from blinker import Signal
+
+    # When
+    signal = api.signal("auth.user_created")
+
+    # Then
+    assert isinstance(signal, Signal)
+
+
+def test_signal_returns_same_instance_for_same_name(api):
+    # When
+    first = api.signal("auth.user_created")
+    second = api.signal("auth.user_created")
+
+    # Then
+    assert first is second
+
+
+def test_signal_returns_different_instances_for_different_names(api):
+    # When
+    first = api.signal("auth.user_created")
+    second = api.signal("auth.user_deleted")
+
+    # Then
+    assert first is not second
+
+
+# ----------------------------------------------------
+#  PROJECT LOADING
 # ----------------------------------------------------
 
 
@@ -164,6 +208,11 @@ def test_load_project_adds_api_namespaces(api_before_load, app, registry):
     api.add_namespace.assert_any_call(ns)
 
 
+# ----------------------------------------------------
+#  NAMESPACE MANAGEMENT
+# ----------------------------------------------------
+
+
 @pytest.fixture
 def api_without_namespaces(api):
     # Given
@@ -210,6 +259,11 @@ def test_add_namespaces_sets_namespace_rbac(api_without_namespaces):
 
     # Then
     assert ns.rbac is api.rbac
+
+
+# ----------------------------------------------------
+#  APP INITIATOR
+# ----------------------------------------------------
 
 
 @pytest.fixture

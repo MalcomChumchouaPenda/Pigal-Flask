@@ -1,5 +1,6 @@
 import os
 import importlib
+from blinker import ANY
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
@@ -12,6 +13,19 @@ class APINamespace(RBACProtectionMixin, NamingMixin, Namespace):
         kwargs.setdefault("path", "/" + self.to_kebab_case(name))
         super().__init__(name, *args, **kwargs)
         self.init_rbac_protection()
+
+
+class APIService:
+
+    def publish(self, signal, **kwargs):
+        return signal.send(self, **kwargs)
+
+    def subscribe(self, signal, receiver, *, sender=ANY, weak=False):
+        signal.connect(receiver, sender=sender, weak=weak)
+        return receiver
+
+    def unsubscribe(self, signal, receiver, *, sender=ANY):
+        return signal.disconnect(receiver, sender=sender)
 
 
 class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
