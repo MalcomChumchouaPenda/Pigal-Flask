@@ -277,3 +277,15 @@ class ProjectRBAC:
         if len(service_classes) > 0:
             service_cls = service_classes[0]
             self.service = service_cls()
+
+    def get_current_user(self):
+        return self.service.get_current_user()
+
+    def is_authenticated(self, user):
+        return self.service.is_authenticated(user)
+
+    def has_roles(self, user, *roles):
+        return self.service.has_roles(user, *roles)
+
+    def has_permissions(self, user, *permissions):
+        return self.service.has_permissions(user, *permissions)

@@ -37,6 +37,73 @@ def test_has_service(rbac):
 
 
 # ----------------------------------------------------
+#  PROXIED METHODS
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def configured_rbac(rbac):
+    # Given
+    rbac.service = MagicMock()
+    return rbac
+
+
+def test_get_current_user_calls_service_method(configured_rbac):
+    # Given
+    rbac = configured_rbac
+    service = rbac.service
+
+    # When
+    user = rbac.get_current_user()
+
+    # Then
+    service.get_current_user.assert_called_once_with()
+    assert service.get_current_user.return_value == user
+
+
+def test_is_authenticated_calls_service_method(configured_rbac):
+    # Given
+    rbac = configured_rbac
+    service = rbac.service
+    user = MagicMock()
+
+    # When
+    result = rbac.is_authenticated(user)
+
+    # Then
+    service.is_authenticated.assert_called_once_with(user)
+    assert service.is_authenticated.return_value == result
+
+
+def test_has_roles_calls_service_method(configured_rbac):
+    # Given
+    rbac = configured_rbac
+    service = rbac.service
+    user = MagicMock()
+
+    # When
+    result = rbac.has_roles(user, "x", "y")
+
+    # Then
+    service.has_roles.assert_called_once_with(user, "x", "y")
+    assert service.has_roles.return_value == result
+
+
+def test_has_permissions_calls_service_method(configured_rbac):
+    # Given
+    rbac = configured_rbac
+    service = rbac.service
+    user = MagicMock()
+
+    # When
+    result = rbac.has_permissions(user, "x", "y")
+
+    # Then
+    service.has_permissions.assert_called_once_with(user, "x", "y")
+    assert service.has_permissions.return_value == result
+
+
+# ----------------------------------------------------
 #  APP INITIATORS
 # ----------------------------------------------------
 
