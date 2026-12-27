@@ -14,20 +14,12 @@ def mixin():
     return RBACProtectionMixin()
 
 
-def test_init_rbac_protection_sets_default_rbac(mixin):
+def test_init_rbac_protection_sets_default_rbac_error_handler_id(mixin):
     # When
-    mixin.init_rbac_protection()
+    mixin.init_rbac_protection("any")
 
     # Then
-    assert mixin.rbac is None
-
-
-def test_init_rbac_protection_sets_default_rbac_error_handler(mixin):
-    # When
-    mixin.init_rbac_protection()
-
-    # Then
-    assert mixin.rbac_error_handler is None
+    assert mixin.rbac_error_handler_id == "any"
 
 
 # ----------------------------------------------------
@@ -36,10 +28,20 @@ def test_init_rbac_protection_sets_default_rbac_error_handler(mixin):
 
 
 @pytest.fixture
+def current_app(monkeypatch):
+    # Given
+    err_handler = MagicMock()
+    rbac = MagicMock()
+    mock_app = MagicMock()
+    mock_app.extensions = dict(rbac=rbac, err_handler=err_handler)
+    monkeypatch.setattr("pigal_flask.mixins.current_app", mock_app)
+    return mock_app
+
+
+@pytest.fixture
 def configured_mixin(mixin):
     # Given
-    mixin.rbac_error_handler = MagicMock()
-    mixin.rbac = MagicMock()
+    mixin.rbac_error_handler_id = "err_handler"
     return mixin
 
 
@@ -56,10 +58,11 @@ def test_require_login_registers_protection_into_decorated(configured_mixin):
     assert func._login_required is True
 
 
-def test_require_login_allows_authenticated_user(configured_mixin):
+def test_require_login_allows_authenticated_user(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
-    mixin.rbac.is_authenticated.return_value = True
+    rbac = current_app.extensions["rbac"]
+    rbac.is_authenticated.return_value = True
 
     # When
     @mixin.require_login
@@ -70,11 +73,12 @@ def test_require_login_allows_authenticated_user(configured_mixin):
     assert func() == "Hello"
 
 
-def test_require_login_rejects_anonymous(configured_mixin):
+def test_require_login_rejects_anonymous(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
-    mixin.rbac.is_authenticated.return_value = False
-    error_handler = mixin.rbac_error_handler
+    rbac = current_app.extensions["rbac"]
+    rbac.is_authenticated.return_value = False
+    error_handler = current_app.extensions["err_handler"]
     error_handler.handle_unauthenticated.return_value = "Login please"
 
     # When
@@ -99,12 +103,13 @@ def test_accept_roles_registers_protection_into_decorated(configured_mixin):
     assert func._accepted_roles == ["admin", "other"]
 
 
-def test_accept_roles_allows_authorized_user(configured_mixin):
+def test_accept_roles_allows_authorized_user(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
-    mixin.rbac.is_authenticated.return_value = True
-    mixin.rbac.has_roles.return_value = True
-    error_handler = mixin.rbac_error_handler
+    rbac = current_app.extensions["rbac"]
+    rbac.is_authenticated.return_value = True
+    rbac.has_roles.return_value = True
+    error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 
     # When
@@ -116,12 +121,13 @@ def test_accept_roles_allows_authorized_user(configured_mixin):
     assert func() == "Hi"
 
 
-def test_accept_roles_rejects_missing_role(configured_mixin):
+def test_accept_roles_rejects_missing_role(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
-    mixin.rbac.is_authenticated.return_value = True
-    mixin.rbac.has_roles.return_value = False
-    error_handler = mixin.rbac_error_handler
+    rbac = current_app.extensions["rbac"]
+    rbac.is_authenticated.return_value = True
+    rbac.has_roles.return_value = False
+    error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 
     # When
@@ -146,12 +152,13 @@ def test_accept_permissions_registers_protection_into_decorated(configured_mixin
     assert func._accepted_permissions == ["any.do_something"]
 
 
-def test_accept_permissions_allows_authorized_user(configured_mixin):
+def test_accept_permissions_allows_authorized_user(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
-    mixin.rbac.is_authenticated.return_value = True
-    mixin.rbac.has_permissions.return_value = True
-    error_handler = mixin.rbac_error_handler
+    rbac = current_app.extensions["rbac"]
+    rbac.is_authenticated.return_value = True
+    rbac.has_permissions.return_value = True
+    error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 
     # When
@@ -163,12 +170,13 @@ def test_accept_permissions_allows_authorized_user(configured_mixin):
     assert func() == "Hi"
 
 
-def test_accept_permissions_rejects_missing_role(configured_mixin):
+def test_accept_permissions_rejects_missing_role(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
-    mixin.rbac.is_authenticated.return_value = True
-    mixin.rbac.has_permissions.return_value = False
-    error_handler = mixin.rbac_error_handler
+    rbac = current_app.extensions["rbac"]
+    rbac.is_authenticated.return_value = True
+    rbac.has_permissions.return_value = False
+    error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 
     # When

@@ -1,6 +1,6 @@
 import inspect
 import pytest
-from pigal_flask.mixins import RBACMixin
+from pigal_flask.mixins import RBACServiceMixin
 
 
 # ---------------------------------------------------
@@ -8,15 +8,15 @@ from pigal_flask.mixins import RBACMixin
 # ----------------------------------------------------
 
 
-def test_rbac_mixin_cannot_be_instantiated():
+def test_cannot_be_instantiated():
     # Then
     with pytest.raises(TypeError, match="abstract"):
-        RBACMixin()
+        RBACServiceMixin()
 
 
 def test_get_current_user_is_abstract_method():
     # Given
-    method = RBACMixin.get_current_user
+    method = RBACServiceMixin.get_current_user
     signature = inspect.signature(method)
 
     # Then
@@ -26,7 +26,7 @@ def test_get_current_user_is_abstract_method():
 
 def test_is_authenticated_is_abstract_method():
     # Given
-    method = RBACMixin.is_authenticated
+    method = RBACServiceMixin.is_authenticated
     signature = inspect.signature(method)
 
     # Then
@@ -36,7 +36,7 @@ def test_is_authenticated_is_abstract_method():
 
 def test_has_roles_is_abstract_method():
     # Given
-    method = RBACMixin.has_roles
+    method = RBACServiceMixin.has_roles
     signature = inspect.signature(method)
 
     # Then
@@ -46,7 +46,7 @@ def test_has_roles_is_abstract_method():
 
 def test_has_permissions_is_abstract_method():
     # Given
-    method = RBACMixin.has_permissions
+    method = RBACServiceMixin.has_permissions
     signature = inspect.signature(method)
 
     # Then

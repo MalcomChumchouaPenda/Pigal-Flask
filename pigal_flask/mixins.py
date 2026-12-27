@@ -1,10 +1,11 @@
 import re
 from functools import wraps
 from abc import ABC, abstractmethod
+from flask import current_app
 from .exceptions import InvalidAppConfig
 
 
-class RBACMixin(ABC):
+class RBACServiceMixin(ABC):
 
     @abstractmethod
     def get_current_user(self):
@@ -47,17 +48,17 @@ class RBACErrorHandlerMixin:
 
 class RBACProtectionMixin:
 
-    def init_rbac_protection(self):
-        self.rbac = None
-        self.rbac_error_handler = None
+    def init_rbac_protection(self, error_handler_id):
+        self.rbac_error_handler_id = error_handler_id
 
     def require_login(self, func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            rbac = self.rbac
+            extensions = current_app.extensions
+            rbac = extensions["rbac"]
             user = rbac.get_current_user()
             if not rbac.is_authenticated(user):
-                error_handler = self.rbac_error_handler
+                error_handler = extensions[self.rbac_error_handler_id]
                 return error_handler.handle_unauthenticated()
             return func(*args, **kwargs)
 
@@ -68,13 +69,14 @@ class RBACProtectionMixin:
         def decorator(func):
             @wraps(func)
             def wrapper(*args, **kwargs):
-                rbac = self.rbac
+                extensions = current_app.extensions
+                rbac = extensions["rbac"]
                 user = rbac.get_current_user()
                 if not rbac.is_authenticated(user):
-                    error_handler = self.rbac_error_handler
+                    error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
                 if not rbac.has_roles(user, *roles):
-                    error_handler = self.rbac_error_handler
+                    error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
 
@@ -87,13 +89,14 @@ class RBACProtectionMixin:
         def decorator(func):
             @wraps(func)
             def wrapper(*args, **kwargs):
-                rbac = self.rbac
+                extensions = current_app.extensions
+                rbac = extensions["rbac"]
                 user = rbac.get_current_user()
                 if not rbac.is_authenticated(user):
-                    error_handler = self.rbac_error_handler
+                    error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
                 if not rbac.has_permissions(user, *permissions):
-                    error_handler = self.rbac_error_handler
+                    error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
 

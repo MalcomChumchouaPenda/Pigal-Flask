@@ -12,7 +12,7 @@ class APINamespace(RBACProtectionMixin, NamingMixin, Namespace):
     def __init__(self, name, *args, **kwargs):
         kwargs.setdefault("path", "/" + self.to_kebab_case(name))
         super().__init__(name, *args, **kwargs)
-        self.init_rbac_protection()
+        self.init_rbac_protection("api")
 
 
 class APIService:
@@ -34,7 +34,7 @@ class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
         kwargs.setdefault("template_folder", "./templates")
         kwargs.setdefault("url_prefix", self.__generate_prefix(name))
         super().__init__(name, import_name, **kwargs)
-        self.init_rbac_protection()
+        self.init_rbac_protection("ui")
 
     def __generate_prefix(self, name):
         if name == "home":
@@ -123,7 +123,7 @@ class UINavigation:
                 importlib.import_module(root)
 
     def can_access_endpoint(self, endpoint, user):
-        rbac = self.rbac
+        rbac = current_app.extensions["rbac"]
         view = current_app.view_functions.get(endpoint)
         if hasattr(view, "_login_required"):
             return rbac.is_authenticated(user)
@@ -136,7 +136,7 @@ class UINavigation:
         return True
 
     def visible_menu(self, root):
-        rbac = self.rbac
+        rbac = current_app.extensions["rbac"]
         user = rbac.get_current_user()
         return self.__check_menu(self.menus[root], user)
 
@@ -148,11 +148,6 @@ class UINavigation:
                 if len(submenu["children"]) > 0:
                     selected.append(submenu)
             elif child["endpoint"] is not None:
-                print(
-                    "check endpoint",
-                    child["endpoint"],
-                    self.can_access_endpoint(child["endpoint"], user),
-                )
                 if self.can_access_endpoint(child["endpoint"], user):
                     selected.append(child)
         return {"id": menu["id"], "label": menu["label"], "children": selected}

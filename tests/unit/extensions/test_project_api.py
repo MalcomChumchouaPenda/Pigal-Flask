@@ -148,40 +148,11 @@ def registry():
     return registry
 
 
-class FakeRBACMixin:
-    pass
-
-
 @pytest.fixture
-def api_before_load(api, monkeypatch):
+def api_before_load(api):
     # Given
-    monkeypatch.setattr("pigal_flask.extensions.RBACMixin", FakeRBACMixin)
     api.add_namespace = MagicMock()
     return api
-
-
-def test_load_project_finds_project_rbac(api_before_load, app, registry):
-    # Given
-    api = api_before_load
-
-    # When
-    api.load_project(app, registry)
-
-    # Then
-    registry.find_subclasses.assert_called_with("modules/auth/services", FakeRBACMixin)
-
-
-def test_load_project_creates_rbac_with_found_classes(api_before_load, app, registry):
-    # Given
-    api = api_before_load
-    rbac_cls = MagicMock()
-    registry.find_subclasses.return_value = [rbac_cls]
-
-    # When
-    api.load_project(app, registry)
-
-    # Then
-    assert api.rbac is rbac_cls.return_value
 
 
 def test_load_project_finds_api_namespaces(api_before_load, app, registry):
@@ -217,7 +188,6 @@ def test_load_project_adds_api_namespaces(api_before_load, app, registry):
 def api_without_namespaces(api):
     # Given
     api._rest_api = MagicMock()
-    api.rbac = MagicMock()
     return api
 
 
@@ -235,32 +205,6 @@ def test_add_namespaces_uses_private_rest_api(api_without_namespaces):
     api._rest_api.add_namespace.assert_called_with(ns, path="/my-demo")
 
 
-def test_add_namespaces_sets_namespace_rbac_error_handler(api_without_namespaces):
-    # Given
-    api = api_without_namespaces
-    ns = MagicMock()
-    ns.name = "demo"
-
-    # When
-    api.add_namespace(ns)
-
-    # Then
-    assert ns.rbac_error_handler is api
-
-
-def test_add_namespaces_sets_namespace_rbac(api_without_namespaces):
-    # Given
-    api = api_without_namespaces
-    ns = MagicMock()
-    ns.name = "demo"
-
-    # When
-    api.add_namespace(ns)
-
-    # Then
-    assert ns.rbac is api.rbac
-
-
 # ----------------------------------------------------
 #  APP INITIATOR
 # ----------------------------------------------------
@@ -270,6 +214,7 @@ def test_add_namespaces_sets_namespace_rbac(api_without_namespaces):
 def app():
     # Given
     app = MagicMock()
+    app.extensions = {}
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_PROJECT_VERSION": "0.1",
@@ -324,13 +269,23 @@ def test_init_app_doesnt_load_project_if_no_registry(app, api_before_init):
     api.load_project.assert_not_called()
 
 
-def test_init_app_register_preconfigured_blueprint(app, api_before_init):
+def test_init_app_registers_preconfigured_blueprint(app, api_before_init):
     # Given
     api = api_before_init
-    api.app = MagicMock()
 
     # When
     api.init_app(app)
 
     # Then
     app.register_blueprint.assert_called_once_with(api.blueprint)
+
+
+def test_init_app_registers_extensions(app, api_before_init):
+    # Given
+    api = api_before_init
+
+    # When
+    api.init_app(app)
+
+    # Then
+    assert app.extensions["api"] == api

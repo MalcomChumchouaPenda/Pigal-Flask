@@ -13,7 +13,7 @@ from sqlalchemy.exc import SAWarning
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 
 from .exceptions import InvalidProjectStructure
-from .mixins import RBACErrorHandlerMixin, RBACMixin, ConfigCheckerMixin
+from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
 from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace, APIService
 
 
@@ -133,19 +133,14 @@ class ProjectAPI(RBACErrorHandlerMixin):
         rest_api.title = app.config["PIGAL_PROJECT_NAME"] + " API"
         rest_api.version = app.config["PIGAL_PROJECT_VERSION"]
         app.register_blueprint(self.blueprint)
+        app.extensions["api"] = self
 
     def load_project(self, app, registry):
-        rbac_classes = registry.find_subclasses("modules/auth/services", RBACMixin)
-        if len(rbac_classes) > 0:
-            rbac_cls = rbac_classes[0]
-            self.rbac = rbac_cls()
         for ns in registry.find_instances("modules.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
 
     def add_namespace(self, ns):
-        ns.rbac = self.rbac
-        ns.rbac_error_handler = self
         self._rest_api.add_namespace(ns, path=ns.path)
 
     def signal(self, name):
@@ -170,6 +165,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
             self.init_app(app)
 
     def init_app(self, app):
+        app.extensions["ui"] = self
         self.check_config(app.config)
         self.admin.init_app(app)
         if self.registry:
@@ -184,14 +180,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
 
     def load_project(self, app, registry):
         registry.load_modules("modules.*/navigation")
-        rbac_classes = registry.find_subclasses("modules/auth/services", RBACMixin)
-        if len(rbac_classes) > 0:
-            rbac_cls = rbac_classes[0]
-            self.rbac = rbac_cls()
-            self.navigation.rbac = self.rbac
         for bp in registry.find_instances("modules.*/pages", UIBlueprint):
-            bp.rbac_error_handler = self
-            bp.rbac = self.rbac
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
 
@@ -270,3 +259,21 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
         uri_args = {"project_dir": project_dir, "module_id": module_id}
         return uri_template.format_map(uri_args)
+
+
+class ProjectRBAC:
+
+    def __init__(self, registry, app=None):
+        super().__init__()
+        self.registry = registry
+        self.service = None
+        if app is not None:
+            self.init_app(app)
+
+    def init_app(self, app):
+        app.extensions["rbac"] = self
+        service_path = "modules/auth/services"
+        service_classes = self.registry.find_subclasses(service_path, RBACServiceMixin)
+        if len(service_classes) > 0:
+            service_cls = service_classes[0]
+            self.service = service_cls()

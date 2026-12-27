@@ -24,11 +24,6 @@ def test_has_public_menus_dict(nav):
     assert nav.menus == {}
 
 
-def test_has_default_nav(nav):
-    # Then
-    assert nav.rbac is None
-
-
 # ----------------------------------------------------
 #  MENUS CREATION
 # ----------------------------------------------------
@@ -212,10 +207,10 @@ def current_app(monkeypatch):
 
 
 @pytest.fixture
-def rbac(nav):
+def rbac(current_app):
     # Given
     rbac = MagicMock()
-    nav.rbac = rbac
+    current_app.extensions = {"rbac": rbac}
     return rbac
 
 

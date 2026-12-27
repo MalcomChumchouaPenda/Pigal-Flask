@@ -1,5 +1,5 @@
 from flask_login import current_user
-from pigal_flask.mixins import RBACMixin
+from pigal_flask.mixins import RBACServiceMixin
 from app.extensions import login_manager
 from .models import USERS
 
@@ -12,7 +12,7 @@ def load_user(user_id):
     return None
 
 
-class RBAC(RBACMixin):
+class RBAC(RBACServiceMixin):
 
     def get_current_user(self):
         return current_user

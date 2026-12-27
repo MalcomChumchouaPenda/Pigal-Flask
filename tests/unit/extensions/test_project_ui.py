@@ -154,6 +154,7 @@ def test_add_admin_view_uses_db_admin(ui):
 def app():
     # Given
     app = MagicMock()
+    app.extensions = {}
     app.jinja_env.globals = {}
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
@@ -171,41 +172,11 @@ def registry():
     return registry
 
 
-class FakeRBACMixin:
-    pass
-
-
 @pytest.fixture
-def ui_before_load(ui, monkeypatch):
+def ui_before_load(ui):
     # Given
-    monkeypatch.setattr("pigal_flask.extensions.RBACMixin", FakeRBACMixin)
-    ui.rbac = None
     ui.navigation = MagicMock()
     return ui
-
-
-def test_load_project_finds_project_rbac(ui_before_load, app, registry):
-    # Given
-    ui = ui_before_load
-
-    # When
-    ui.load_project(app, registry)
-
-    # Then
-    registry.find_subclasses.assert_called_with("modules/auth/services", FakeRBACMixin)
-
-
-def test_load_project_creates_rbac_with_found_classes(ui_before_load, app, registry):
-    # Given
-    ui = ui_before_load
-    rbac_cls = MagicMock()
-    registry.find_subclasses.return_value = [rbac_cls]
-
-    # When
-    ui.load_project(app, registry)
-
-    # Then
-    assert ui.rbac is rbac_cls.return_value
 
 
 def test_load_project_finds_ui_blueprints(ui_before_load, app, registry):
@@ -232,22 +203,6 @@ def test_load_project_registers_ui_blueprints(ui_before_load, app, registry):
     app.register_blueprint.assert_any_call(bp)
 
 
-def test_load_project_sets_ui_blueprints_rbac(ui_before_load, app, registry):
-    # Given
-    ui = ui_before_load
-    bp = MagicMock()
-    rbac_cls = MagicMock()
-    registry.find_subclasses.return_value = [rbac_cls]
-    registry.find_instances.return_value = [bp]
-
-    # When
-    ui.load_project(app, registry)
-
-    # Then
-    assert bp.rbac is ui.rbac
-    assert bp.rbac_error_handler is ui
-
-
 def test_load_project_loads_navigation_files(ui_before_load, app, registry):
     # Given
     ui = ui_before_load
@@ -259,20 +214,6 @@ def test_load_project_loads_navigation_files(ui_before_load, app, registry):
     registry.load_modules.assert_called_with("modules.*/navigation")
 
 
-def test_load_project_sets_ui_navigation_rbac(ui_before_load, app, registry):
-    # Given
-    ui = ui_before_load
-    nav = ui.navigation
-    rbac_cls = MagicMock()
-    registry.find_subclasses.return_value = [rbac_cls]
-
-    # When
-    ui.load_project(app, registry)
-
-    # Then
-    assert nav.rbac is ui.rbac
-
-
 # ----------------------------------------------------
 #  APP INITIATORS
 # ----------------------------------------------------
@@ -281,7 +222,6 @@ def test_load_project_sets_ui_navigation_rbac(ui_before_load, app, registry):
 @pytest.fixture
 def ui_before_init(ui):
     # Given
-    ui.rbac = MagicMock()
     ui.admin = MagicMock()
     ui.navigation = MagicMock()
     ui.load_project = MagicMock()
@@ -369,3 +309,14 @@ def test_init_app_registers_ui_navigation_menus_into_jinja_env(app, ui_before_in
 
     # Then
     assert app.jinja_env.globals["menus"] == nav.menus
+
+
+def test_init_app_registers_extension(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    assert app.extensions["ui"] == ui

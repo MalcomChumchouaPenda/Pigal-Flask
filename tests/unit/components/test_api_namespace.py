@@ -56,6 +56,6 @@ def test_has_generated_path(ns):
     assert ns.path == "/my-demo"
 
 
-def test_calls_init_rbac_protection(ns):
+def test_calls_init_rbac_protection_with_api(ns):
     # Then
-    ns.init_rbac_protection.assert_called_once()
+    ns.init_rbac_protection.assert_called_once_with("api")

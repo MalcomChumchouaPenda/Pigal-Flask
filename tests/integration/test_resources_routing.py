@@ -1,51 +1,10 @@
 import pytest
 from flask import Flask
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.mixins import RBACMixin
+from pigal_flask.mixins import RBACServiceMixin
 
 
-@pytest.fixture
-def app():
-    # Given
-    return Flask(__name__)
-
-
-@pytest.fixture
-def client(app):
-    # Given
-    return app.test_client()
-
-
-@pytest.fixture
-def api():
-    # Given
-    return ProjectAPI()
-
-
-@pytest.fixture
-def ns(api):
-    # Given
-    return api.Namespace("demo")
-
-
-def test_get_basic_response(app, api, ns, client):
-    # Given
-    @ns.route("/hello")
-    class HelloWorld(api.Resource):
-        def get(self):
-            return {"message": "Hello, World!"}
-
-    # When
-    api.add_namespace(ns)
-    app.register_blueprint(api.blueprint)
-    response = client.get("/api/demo/hello")
-
-    # Then
-    assert response.status_code == 200
-    assert response.json == {"message": "Hello, World!"}
-
-
-class FakeRBAC(RBACMixin):
+class FakeRBACService(RBACServiceMixin):
 
     def __init__(self):
         super().__init__()
@@ -75,10 +34,58 @@ class FakeRBAC(RBACMixin):
 
 
 @pytest.fixture
+def rbac():
+    # Given
+    return FakeRBACService()
+
+
+@pytest.fixture
+def api():
+    # Given
+    return ProjectAPI()
+
+
+@pytest.fixture
+def app(api, rbac):
+    # Given
+    app = Flask(__name__)
+    app.extensions["rbac"] = rbac
+    app.extensions["api"] = api
+    return app
+
+
+@pytest.fixture
+def client(app):
+    # Given
+    return app.test_client()
+
+
+@pytest.fixture
+def ns(api):
+    # Given
+    return api.Namespace("demo")
+
+
+def test_get_basic_response(app, api, ns, client):
+    # Given
+    @ns.route("/hello")
+    class HelloWorld(api.Resource):
+        def get(self):
+            return {"message": "Hello, World!"}
+
+    # When
+    api.add_namespace(ns)
+    app.register_blueprint(api.blueprint)
+    response = client.get("/api/demo/hello")
+
+    # Then
+    assert response.status_code == 200
+    assert response.json == {"message": "Hello, World!"}
+
+
+@pytest.fixture
 def secured_ns(api):
     # Given
-    api.rbac = FakeRBAC()
-
     @api.unauthenticated_handler
     def on_unauthenticated():
         return {"message": "unauthenticated"}, 401
@@ -99,7 +106,7 @@ def user():
     }
 
 
-def test_get_success_response_if_authenticated_user(app, api, secured_ns, client, user):
+def test_get_success_if_authenticated_user(app, api, secured_ns, rbac, client, user):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
@@ -110,7 +117,7 @@ def test_get_success_response_if_authenticated_user(app, api, secured_ns, client
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
-    secured_ns.rbac.login(user)
+    rbac.login(user)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -136,7 +143,7 @@ def test_get_error_reponse_if_unauthenticated_user(app, api, secured_ns, client)
     assert response.json == {"message": "unauthenticated"}
 
 
-def test_get_success_response_if_access(app, api, secured_ns, client, user):
+def test_get_success_response_if_access(app, api, secured_ns, rbac, client, user):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
@@ -147,7 +154,7 @@ def test_get_success_response_if_access(app, api, secured_ns, client, user):
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
-    secured_ns.rbac.login(user)
+    rbac.login(user)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -155,7 +162,7 @@ def test_get_success_response_if_access(app, api, secured_ns, client, user):
     assert response.json == {"message": "Hello, World!"}
 
 
-def test_get_error_reponse_if_access_denied(app, api, secured_ns, client, user):
+def test_get_error_reponse_if_access_denied(app, api, secured_ns, rbac, client, user):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
@@ -166,7 +173,7 @@ def test_get_error_reponse_if_access_denied(app, api, secured_ns, client, user):
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
-    secured_ns.rbac.login(user)
+    rbac.login(user)
     response = client.get("/api/demo/hello")
 
     # Then

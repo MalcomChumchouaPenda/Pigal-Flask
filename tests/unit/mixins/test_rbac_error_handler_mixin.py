@@ -30,14 +30,6 @@ def test_init_rbac_error_handlers_sets_default_access_denied_handler(mixin):
     assert mixin._access_denied_handler is None
 
 
-def test_init_rbac_error_handlers_sets_default_rbac(mixin):
-    # When
-    mixin.init_rbac_error_handlers()
-
-    # Then
-    assert mixin.rbac is None
-
-
 # ----------------------------------------------------
 #  DECORATORS
 # ----------------------------------------------------
