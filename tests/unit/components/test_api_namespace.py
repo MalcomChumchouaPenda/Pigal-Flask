@@ -16,6 +16,14 @@ def test_extends_namespace():
     assert issubclass(APINamespace, Namespace)
 
 
+def test_extends_naming_mixin():
+    # Given
+    from pigal_flask.mixins import NamingMixin
+
+    # Then
+    assert issubclass(APINamespace, NamingMixin)
+
+
 def test_extends_rbac_protection_mixin():
     # Given
     from pigal_flask.mixins import RBACProtectionMixin
@@ -35,12 +43,17 @@ def ns(monkeypatch):
     init_method_name = "init_rbac_protection"
     mixin_name = "pigal_flask.components.RBACProtectionMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
-    return APINamespace("demo")
+    return APINamespace("my_demo")
 
 
 def test_has_name(ns):
     # Then
-    assert ns.name == "demo"
+    assert ns.name == "my_demo"
+
+
+def test_has_generated_path(ns):
+    # Then
+    assert ns.path == "/my-demo"
 
 
 def test_calls_init_rbac_protection(ns):

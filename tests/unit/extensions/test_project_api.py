@@ -176,13 +176,14 @@ def test_add_namespaces_uses_private_rest_api(api_without_namespaces):
     # Given
     api = api_without_namespaces
     ns = MagicMock()
-    ns.name = "demo"
+    ns.name = "my_demo"
+    ns.path = "/my-demo"
 
     # When
     api.add_namespace(ns)
 
     # Then
-    api._rest_api.add_namespace.assert_called_with(ns, path="/demo")
+    api._rest_api.add_namespace.assert_called_with(ns, path="/my-demo")
 
 
 def test_add_namespaces_sets_namespace_rbac_error_handler(api_without_namespaces):

@@ -9,7 +9,7 @@ from pigal_flask.managers import ProjectManager
 # ------------------------------------------------
 
 
-def test_is_naming_mixin():
+def test_extends_naming_mixin():
     # Given
     from pigal_flask.mixins import NamingMixin
 

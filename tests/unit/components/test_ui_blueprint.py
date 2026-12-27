@@ -16,6 +16,14 @@ def test_extends_blueprint():
     assert issubclass(UIBlueprint, Blueprint)
 
 
+def test_extends_naming_mixin():
+    # Given
+    from pigal_flask.mixins import NamingMixin
+
+    # Then
+    assert issubclass(UIBlueprint, NamingMixin)
+
+
 def test_extends_rbac_protection_mixin():
     # Given
     from pigal_flask.mixins import RBACProtectionMixin
@@ -35,12 +43,12 @@ def bp(monkeypatch):
     init_method_name = "init_rbac_protection"
     mixin_name = "pigal_flask.components.RBACProtectionMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
-    return UIBlueprint("demo", __name__)
+    return UIBlueprint("my_demo", __name__)
 
 
 def test_has_name(bp):
     # Then
-    assert bp.name == "demo"
+    assert bp.name == "my_demo"
 
 
 def test_has_import_name(bp):
@@ -55,7 +63,7 @@ def test_has_generated_template_folder(bp):
 
 def test_has_generated_url_prefix(bp):
     # Then
-    assert bp.url_prefix == "/demo"
+    assert bp.url_prefix == "/my-demo"
 
 
 def test_has_no_prefix_for_home():

@@ -143,7 +143,7 @@ class ProjectAPI(RBACErrorHandlerMixin):
     def add_namespace(self, ns):
         ns.rbac = self.rbac
         ns.rbac_error_handler = self
-        self._rest_api.add_namespace(ns, path=f"/{ns.name}")
+        self._rest_api.add_namespace(ns, path=ns.path)
 
 
 class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):

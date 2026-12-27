@@ -3,23 +3,29 @@ import importlib
 from flask import Blueprint
 from flask_admin import Admin
 from flask_restx import Namespace
-from .mixins import RBACProtectionMixin
+from .mixins import RBACProtectionMixin, NamingMixin
 
 
-class APINamespace(RBACProtectionMixin, Namespace):
+class APINamespace(RBACProtectionMixin, NamingMixin, Namespace):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, name, *args, **kwargs):
+        kwargs.setdefault("path", "/" + self.to_kebab_case(name))
+        super().__init__(name, *args, **kwargs)
         self.init_rbac_protection()
 
 
-class UIBlueprint(RBACProtectionMixin, Blueprint):
+class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
 
     def __init__(self, name, import_name, **kwargs):
         kwargs.setdefault("template_folder", "./templates")
-        kwargs.setdefault("url_prefix", "/" if name == "home" else f"/{name}")
+        kwargs.setdefault("url_prefix", self.__generate_prefix(name))
         super().__init__(name, import_name, **kwargs)
         self.init_rbac_protection()
+
+    def __generate_prefix(self, name):
+        if name == "home":
+            return "/"
+        return "/" + self.to_kebab_case(name)
 
 
 class UINavigation:

@@ -10,7 +10,7 @@ from pigal_flask.exceptions import InvalidCommandContext
 # ------------------------------------------------
 
 
-def test_is_naming_mixin():
+def test_extends_naming_mixin():
     # Given
     from pigal_flask.mixins import NamingMixin
 
