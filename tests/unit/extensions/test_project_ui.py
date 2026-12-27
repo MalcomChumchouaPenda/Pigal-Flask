@@ -45,10 +45,6 @@ class FakeUINavigation:
     pass
 
 
-class FakeDBAdmin:
-    pass
-
-
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
@@ -57,7 +53,6 @@ def before_instanciation(monkeypatch):
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
-    monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
 
 
 @pytest.mark.usefixtures("before_instanciation")
@@ -77,11 +72,6 @@ def ui(before_instanciation):
     # Given
     before_instanciation
     return ProjectUI()
-
-
-def test_has_db_admin(ui):
-    # Then
-    assert isinstance(ui.admin, FakeDBAdmin)
 
 
 def test_has_ui_navigation(ui):
@@ -148,19 +138,6 @@ def test_add_link_uses_ui_navigation(ui):
     # Then
     nav.add_link.assert_any_call("n1", to="bar", label="N1", endpoint="n1", url=None)
     nav.add_link.assert_any_call("n2", to="bar", label="N2", endpoint=None, url="/n2")
-
-
-def test_add_admin_view_uses_db_admin(ui):
-    # Given
-    view = MagicMock()
-    admin = MagicMock()
-    ui.admin = admin
-
-    # When
-    ui.add_admin_view(view)
-
-    # Then
-    admin.add_view.assert_called_with(view)
 
 
 # ----------------------------------------------------
@@ -240,7 +217,6 @@ def test_load_project_loads_navigation_files(ui_before_load, app, registry):
 @pytest.fixture
 def ui_before_init(ui):
     # Given
-    ui.admin = MagicMock()
     ui.navigation = MagicMock()
     ui.load_project = MagicMock()
     ui.check_config = MagicMock()
@@ -280,17 +256,6 @@ def test_init_app_doesnt_load_project_if_no_registry(app, ui_before_init):
 
     # Then
     ui.load_project.assert_not_called()
-
-
-def test_init_app_calls_db_admin(app, ui_before_init):
-    # Given
-    ui = ui_before_init
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    ui.admin.init_app.assert_called_once_with(app)
 
 
 def test_init_app_builds_ui_navigation(app, ui_before_init):

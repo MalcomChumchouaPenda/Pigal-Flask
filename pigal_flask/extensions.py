@@ -7,6 +7,7 @@ import warnings
 
 from blinker import Namespace
 from flask import Blueprint
+from flask_admin.contrib.sqla import ModelView
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SAWarning
@@ -160,14 +161,12 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
         self.init_rbac_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
-        self.admin = DBAdmin()
         if app is not None:
             self.init_app(app)
 
     def init_app(self, app):
         app.extensions["ui"] = self
         self.check_config(app.config)
-        self.admin.init_app(app)
         if self.registry:
             self.load_project(app, self.registry)
         self._prepare_navigation(app)
@@ -193,21 +192,11 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
     def add_link(self, id, label=None, to=None, endpoint=None, url=None):
         self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
 
-    def add_admin_view(self, view):
-        self.admin.add_view(view)
-
-
-warnings.filterwarnings(
-    "ignore",  # Action: Ignore the warning
-    category=SAWarning,  # Category of the warning
-    message=".*bind_key.*",  # Message pattern to match
-    module="flask_sqlalchemy",  # Only suppress from this specific module
-)
 
 
 class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
 
-    required_config = ("PIGAL_DB_URI_TEMPLATE",)
+    required_config = ("PIGAL_PROJECT_NAME", "PIGAL_DB_URI_TEMPLATE",)
 
     class __Model(DeclarativeBase):
 
@@ -226,17 +215,27 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
             key = cls._find_key(cls.__module__, "models")
             name = cls.__name__.lower()
             return f"{key}_{name}"
+        
+
+    class ModelView(ModelView):
+
+        def __init__(self, model, *args, **kwargs):
+            kwargs.setdefault("category", model.__bind_key__)
+            super().__init__(model, *args, **kwargs)
+
 
     def __init__(self, registry, *args, **kwargs):
         kwargs.setdefault("model_class", self.__Model)
         super().__init__(*args, **kwargs)
         self.registry = registry
+        self.admin = DBAdmin()
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
         self.check_config(app.config)
         self._prepare_default_db(app)
         self._prepare_modules_db(app)
+        self.admin.init_app(app)
         super().init_app(app)
 
     def _prepare_default_db(self, app):
@@ -262,6 +261,9 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
         uri_args = {"project_dir": project_dir, "module_id": module_id}
         return uri_template.format_map(uri_args)
+
+    def add_view(self, view):
+        self.admin.add_view(view)
 
 
 class ProjectRBAC:

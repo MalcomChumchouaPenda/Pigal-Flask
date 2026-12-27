@@ -28,6 +28,16 @@ def test_is_config_checker_mixin():
 # ----------------------------------------------------
 
 
+class FakeDBAdmin:
+    pass
+
+
+@pytest.fixture
+def before_instanciation(monkeypatch):
+    # Given
+    monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
+
+
 def test_cannot_be_instantiated_without_registry():
     # Given / When / Then
     with pytest.raises(TypeError, match="registry"):
@@ -36,7 +46,10 @@ def test_cannot_be_instantiated_without_registry():
 
 def test_has_required_config():
     # Given / When / Then
-    assert ProjectDB.required_config == ("PIGAL_DB_URI_TEMPLATE",)
+    assert ProjectDB.required_config == (
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_DB_URI_TEMPLATE",
+    )
 
 
 @pytest.fixture
@@ -46,14 +59,28 @@ def registry():
 
 
 @pytest.fixture
-def db(registry):
+def db(registry, before_instanciation):
     # Given
+    before_instanciation
     return ProjectDB(registry)
 
 
 def test_has_registry(db, registry):
     # When / Then
     assert db.registry is registry
+
+
+def test_has_db_admin(db):
+    # Then
+    assert isinstance(db.admin, FakeDBAdmin)
+
+
+def test_provides_model_class_as_declarative_base(db):
+    # Given
+    from sqlalchemy.orm import DeclarativeBase
+
+    # When / Then
+    assert issubclass(db.Model, DeclarativeBase)
 
 
 def test_provides_model_class_which_generated_attrs(db):
@@ -67,8 +94,49 @@ def test_provides_model_class_which_generated_attrs(db):
     assert Person.__bind_key__ == "demo"
 
 
+
+
+def test_provides_model_view_class_as_sqla_model_view(db):
+    # Given
+    from flask_admin.contrib.sqla import ModelView
+
+    # When / Then
+    assert issubclass(db.ModelView, ModelView)
+
+
+def test_provides_model_view_class_which_generated_category(db):
+    # Given
+    class Person(db.Model):
+        __module__ = "modules.my_demo.models"
+        id = db.Column(db.Integer, primary_key=True)
+
+    # When
+    view = db.ModelView(Person, db.session)
+
+    # Then
+    assert view.category == "my_demo"
+
+
 # ----------------------------------------------------
-#  BEHAVIORS
+#   ADMIN VIEWS
+# ----------------------------------------------------
+
+
+def test_add_view_uses_db_admin(db):
+    # Given
+    view = MagicMock()
+    admin = MagicMock()
+    db.admin = admin
+
+    # When
+    db.add_view(view)
+
+    # Then
+    admin.add_view.assert_called_with(view)
+
+
+# ----------------------------------------------------
+#  APP INITIATORS
 # ----------------------------------------------------
 
 
@@ -76,13 +144,17 @@ def test_provides_model_class_which_generated_attrs(db):
 def app():
     # Given
     app = MagicMock()
-    app.config = {"PIGAL_DB_URI_TEMPLATE": "sqlite:///:memory:"}
+    app.config = {
+        "PIGAL_PROJECT_NAME": "demo",
+        "PIGAL_DB_URI_TEMPLATE": "sqlite:///:memory:",
+    }
     return app
 
 
 @pytest.fixture
 def db_before_init(db):
     # Given
+    db.admin = MagicMock()
     db.check_config = MagicMock()
     return db
 
@@ -144,3 +216,14 @@ def test_init_app_creates_sqlalchemy_binds_by_module(app, db_before_init, regist
 
     # Then
     assert app.config["SQLALCHEMY_BINDS"]["any"] == "sqlite:///C:/demo/any.db"
+
+
+def test_init_app_calls_db_admin(app, db_before_init):
+    # Given
+    db = db_before_init
+
+    # When
+    db.init_app(app)
+
+    # Then
+    db.admin.init_app.assert_called_once_with(app)
