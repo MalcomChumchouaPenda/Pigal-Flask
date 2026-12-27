@@ -100,6 +100,24 @@ def test_calls_init_rbac_error_handlers(ui):
 
 
 # ----------------------------------------------------
+#  MENU ACCESS
+# ----------------------------------------------------
+
+
+def test_visible_menu_calls_navigation(ui):
+    # Given
+    nav = MagicMock()
+    ui.navigation = nav
+
+    # When
+    result = ui.visible_menu("any")
+
+    # Then
+    nav.visible_menu.assert_called_with("any")
+    assert nav.visible_menu.return_value is result
+
+
+# ----------------------------------------------------
 #  MENU CREATION
 # ----------------------------------------------------
 
@@ -299,19 +317,18 @@ def test_init_app_builds_ui_navigation_menus(app, ui_before_init):
     nav.build_menus.assert_called_once()
 
 
-def test_init_app_registers_ui_navigation_menus_into_jinja_env(app, ui_before_init):
+def test_init_app_registers_ui_into_jinja_env(app, ui_before_init):
     # Given
     ui = ui_before_init
-    nav = ui.navigation
 
     # When
     ui.init_app(app)
 
     # Then
-    assert app.jinja_env.globals["menus"] == nav.menus
+    assert app.jinja_env.globals["ui"] == ui
 
 
-def test_init_app_registers_extension(app, ui_before_init):
+def test_init_app_registers_ui_as_extension(app, ui_before_init):
     # Given
     ui = ui_before_init
 

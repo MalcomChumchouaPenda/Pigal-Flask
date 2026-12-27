@@ -46,9 +46,9 @@
                 <div class="collapse navbar-collapse" id="mainNavbar">                                
                     <ul class="navbar-nav ms-auto">
 
-                        {{ render_menu(menus['public_primary_nav'], active_id) }}
-                        {{ render_menu(menus['public_secondary_nav'], active_id) }}
-                        {{ render_menu(menus['public_utility_nav'], active_id) }}
+                        {{ render_menu(ui.visible_menu('public_primary_nav'), active_id) }}
+                        {{ render_menu(ui.visible_menu('public_secondary_nav'), active_id) }}
+                        {{ render_menu(ui.visible_menu('public_utility_nav'), active_id) }}
 
                         {% if current_user.is_authenticated %}
                             <li class="nav-item">

@@ -176,13 +176,16 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
         nav = self.navigation
         nav.build_navigation()
         nav.build_menus()
-        app.jinja_env.globals.update(menus=nav.menus)
+        app.jinja_env.globals.update(ui=self)
 
     def load_project(self, app, registry):
         registry.load_modules("modules.*/navigation")
         for bp in registry.find_instances("modules.*/pages", UIBlueprint):
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
+
+    def visible_menu(self, root):
+        return self.navigation.visible_menu(root)
 
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)

@@ -29,7 +29,6 @@ class RBACErrorHandlerMixin:
     def init_rbac_error_handlers(self):
         self._unauthenticated_handler = None
         self._access_denied_handler = None
-        self.rbac = None
 
     def unauthenticated_handler(self, func):
         self._unauthenticated_handler = func

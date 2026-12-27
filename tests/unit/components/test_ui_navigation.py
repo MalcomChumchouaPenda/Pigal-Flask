@@ -272,13 +272,47 @@ def test_can_access_endpoint_checks_accepted_permissions(nav, current_app, rbac)
     assert rbac.has_permissions.return_value is result
 
 
+def test_can_access_url_searchs_mapping_endpoint(nav, current_app):
+    # Given
+    user = MagicMock()
+    adapter = MagicMock()
+    endpoint, values = object(), object()
+    current_app.url_map.bind.return_value = adapter
+    adapter.match.return_value = endpoint, values
+    nav.can_access_endpoint = MagicMock()
+
+    # When
+    nav.can_access_url("/page", user)
+
+    # Then
+    current_app.url_map.bind.assert_called_with("localhost")
+    adapter.match.assert_called_with("/page")
+
+
+def test_can_access_url_calls_can_access_endpoint(nav, current_app):
+    # Given
+    user = MagicMock()
+    adapter = MagicMock()
+    endpoint, values = object(), object()
+    current_app.url_map.bind.return_value = adapter
+    adapter.match.return_value = endpoint, values
+    nav.can_access_endpoint = MagicMock()
+
+    # When
+    result = nav.can_access_url("/page", user)
+
+    # Then
+    nav.can_access_endpoint.assert_called_with(endpoint, user)
+    assert nav.can_access_endpoint.return_value is result
+
+
 # ----------------------------------------------------
 #  MENU VISIBILITY
 # ----------------------------------------------------
 
 
 @pytest.fixture
-def complex_menus():
+def menus_with_endpoints():
     # Given
     return {
         "a": {
@@ -299,12 +333,16 @@ def complex_menus():
     }
 
 
-def test_visible_menus_checks_endpoint_access_with_cur_user(nav, rbac, complex_menus):
+def test_visible_menus_checks_endpoint_access_with_current_user(
+    nav,
+    rbac,
+    menus_with_endpoints,
+):
     # Given
     user = MagicMock()
     rbac.get_current_user.return_value = user
     nav.can_access_endpoint = MagicMock()
-    nav.menus = complex_menus
+    nav.menus = menus_with_endpoints
 
     # When
     nav.visible_menu("a")
@@ -315,12 +353,16 @@ def test_visible_menus_checks_endpoint_access_with_cur_user(nav, rbac, complex_m
     nav.can_access_endpoint.assert_any_call("demo.z", user)
 
 
-def test_visible_menus_checks_returns_accessible_links(nav, rbac, complex_menus):
+def test_visible_menus_checks_returns_accessible_links_with_endpoints(
+    nav,
+    rbac,
+    menus_with_endpoints,
+):
     # Given
     user = MagicMock()
     rbac.get_current_user.return_value = user
     nav.can_access_endpoint = MagicMock(return_value=True)
-    nav.menus = complex_menus
+    nav.menus = menus_with_endpoints
 
     # When
     menu = nav.visible_menu("a")
@@ -330,12 +372,95 @@ def test_visible_menus_checks_returns_accessible_links(nav, rbac, complex_menus)
     assert len(menu["children"][1]["children"]) == 2
 
 
-def test_visible_menus_checks_ignores_unaccessible_links(nav, rbac, complex_menus):
+def test_visible_menus_ignores_unaccessible_links_with_endpoints(
+    nav,
+    rbac,
+    menus_with_endpoints,
+):
     # Given
     user = MagicMock()
     rbac.get_current_user.return_value = user
     nav.can_access_endpoint = MagicMock(return_value=False)
-    nav.menus = complex_menus
+    nav.menus = menus_with_endpoints
+
+    # When
+    menu = nav.visible_menu("a")
+
+    # Then
+    assert len(menu["children"]) == 0
+
+
+@pytest.fixture
+def menus_with_urls():
+    # Given
+    return {
+        "a": {
+            "id": "a",
+            "label": "A",
+            "children": [
+                {"id": "x", "label": "X", "endpoint": None, "url": "/x"},
+                {
+                    "id": "b",
+                    "label": "B",
+                    "children": [
+                        {"id": "y", "label": "Y", "endpoint": None, "url": "/y"},
+                        {"id": "z", "label": "Z", "endpoint": None, "url": "/z"},
+                    ],
+                },
+            ],
+        }
+    }
+
+
+def test_visible_menus_checks_url_access_with_current_user(
+    nav,
+    rbac,
+    menus_with_urls,
+):
+    # Given
+    user = MagicMock()
+    rbac.get_current_user.return_value = user
+    nav.can_access_url = MagicMock()
+    nav.menus = menus_with_urls
+
+    # When
+    nav.visible_menu("a")
+
+    # Then
+    nav.can_access_url.assert_any_call("/x", user)
+    nav.can_access_url.assert_any_call("/y", user)
+    nav.can_access_url.assert_any_call("/z", user)
+
+
+def test_visible_menus_checks_returns_accessible_links_with_urls(
+    nav,
+    rbac,
+    menus_with_urls,
+):
+    # Given
+    user = MagicMock()
+    rbac.get_current_user.return_value = user
+    nav.can_access_url = MagicMock(return_value=True)
+    nav.menus = menus_with_urls
+
+    # When
+    menu = nav.visible_menu("a")
+
+    # Then
+    assert len(menu["children"]) == 2
+    assert len(menu["children"][1]["children"]) == 2
+
+
+def test_visible_menus_ignores_unaccessible_links_with_urls(
+    nav,
+    rbac,
+    menus_with_urls,
+):
+    # Given
+    user = MagicMock()
+    rbac.get_current_user.return_value = user
+    nav.can_access_url = MagicMock(return_value=False)
+    nav.menus = menus_with_urls
 
     # When
     menu = nav.visible_menu("a")

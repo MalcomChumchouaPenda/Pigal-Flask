@@ -65,9 +65,9 @@
 
                     <nav class="nav flex-column">
 
-                        {{ render_menu(menus['dashboard_primary_nav'], active_id) }}
-                        {{ render_menu(menus['dashboard_secondary_nav'], active_id) }}
-                        {{ render_menu(menus['dashboard_utility_nav'], active_id) }}
+                        {{ render_menu(ui.visible_menu('dashboard_primary_nav'), active_id) }}
+                        {{ render_menu(ui.visible_menu('dashboard_secondary_nav'), active_id) }}
+                        {{ render_menu(ui.visible_menu('dashboard_utility_nav'), active_id) }}
 
                     </nav>
 

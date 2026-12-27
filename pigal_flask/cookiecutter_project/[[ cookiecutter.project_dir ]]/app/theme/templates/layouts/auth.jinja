@@ -47,8 +47,8 @@
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav ms-auto">
-                        {{ render_menu(menus['auth_primary_nav']) }}
-                        {{ render_menu(menus['auth_utility_nav']) }}
+                        {{ render_menu(ui.visible_menu('auth_primary_nav')) }}
+                        {{ render_menu(ui.visible_menu('auth_utility_nav')) }}
                     </ul>
                 </div>
             </div>

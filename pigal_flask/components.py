@@ -48,7 +48,6 @@ class UINavigation:
         super().__init__()
         self._entries = []
         self.menus = {}
-        self.rbac = None
 
     def add_menu(self, id, label=None, to=None):
         self._entries.append(dict(id=id, label=label, parent=to))
@@ -122,6 +121,11 @@ class UINavigation:
                 root = f"modules.{module_name}.{file_name}"
                 importlib.import_module(root)
 
+    def can_access_url(self, url, user):
+        adapter = current_app.url_map.bind("localhost")
+        endpoint, _ = adapter.match(url)
+        return self.can_access_endpoint(endpoint, user)
+
     def can_access_endpoint(self, endpoint, user):
         rbac = current_app.extensions["rbac"]
         view = current_app.view_functions.get(endpoint)
@@ -149,6 +153,9 @@ class UINavigation:
                     selected.append(submenu)
             elif child["endpoint"] is not None:
                 if self.can_access_endpoint(child["endpoint"], user):
+                    selected.append(child)
+            elif child["url"] is not None:
+                if self.can_access_url(child["url"], user):
                     selected.append(child)
         return {"id": menu["id"], "label": menu["label"], "children": selected}
 
