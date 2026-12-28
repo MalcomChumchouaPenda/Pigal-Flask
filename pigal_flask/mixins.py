@@ -5,33 +5,6 @@ from flask import current_app
 from .exceptions import InvalidAppConfig
 
 
-class DBSecurityMixin(ABC):
-
-    @abstractmethod
-    def get_current_user(self):
-        """Check is user is authenticated"""
-
-    @abstractmethod
-    def create_user(self, identifier, password):
-        """Check is user is authenticated"""
-
-    @abstractmethod
-    def login(self, identifier, password):
-        """Check is user is authenticated"""
-
-    @abstractmethod
-    def logout(self):
-        """Check is user is authenticated"""
-
-    @abstractmethod
-    def is_authenticated(self, user):
-        """Check is user is authenticated"""
-
-    @abstractmethod
-    def on_unauthenticated(self):
-        """Check is user is authenticated"""
-
-
 class RBACServiceMixin(ABC):
 
     @abstractmethod
