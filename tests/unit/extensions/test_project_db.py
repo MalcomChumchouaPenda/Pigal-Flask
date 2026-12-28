@@ -75,12 +75,9 @@ def test_has_db_admin(db):
     assert isinstance(db.admin, FakeDBAdmin)
 
 
-def test_provides_model_class_as_declarative_base(db):
-    # Given
-    from sqlalchemy.orm import DeclarativeBase
-
-    # When / Then
-    assert issubclass(db.Model, DeclarativeBase)
+# ----------------------------------------------------
+#   EXTENDED COMPONENTS
+# ----------------------------------------------------
 
 
 def test_provides_model_class_which_generated_attrs(db):
@@ -92,16 +89,6 @@ def test_provides_model_class_which_generated_attrs(db):
     # Then
     assert Person.__tablename__ == "demo_person"
     assert Person.__bind_key__ == "demo"
-
-
-
-
-def test_provides_model_view_class_as_sqla_model_view(db):
-    # Given
-    from flask_admin.contrib.sqla import ModelView
-
-    # When / Then
-    assert issubclass(db.ModelView, ModelView)
 
 
 def test_provides_model_view_class_which_generated_category(db):

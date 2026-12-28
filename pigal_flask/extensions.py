@@ -3,19 +3,23 @@ import re
 import inspect
 import importlib
 from pathlib import Path
-import warnings
 
 from blinker import Namespace
 from flask import Blueprint
-from flask_admin.contrib.sqla import ModelView
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.exc import SAWarning
-from sqlalchemy.orm import DeclarativeBase, declared_attr
 
 from .exceptions import InvalidProjectStructure
 from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
-from .components import UINavigation, UIBlueprint, DBAdmin, APINamespace, APIService
+from .components import (
+    UINavigation,
+    UIBlueprint,
+    DBAdmin,
+    DBModel,
+    DBModelView,
+    APINamespace,
+    APIService,
+)
 
 
 class ProjectRegistry:
@@ -193,39 +197,16 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
         self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
 
 
-
 class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
 
-    required_config = ("PIGAL_PROJECT_NAME", "PIGAL_DB_URI_TEMPLATE",)
-
-    class __Model(DeclarativeBase):
-
-        @classmethod
-        def _find_key(cls, import_name, near):
-            name_parts = import_name.split(".")
-            i = name_parts.index(near)
-            return name_parts[i - 1]
-
-        @declared_attr
-        def __bind_key__(cls):
-            return cls._find_key(cls.__module__, "models")
-
-        @declared_attr
-        def __tablename__(cls):
-            key = cls._find_key(cls.__module__, "models")
-            name = cls.__name__.lower()
-            return f"{key}_{name}"
-        
-
-    class ModelView(ModelView):
-
-        def __init__(self, model, *args, **kwargs):
-            kwargs.setdefault("category", model.__bind_key__)
-            super().__init__(model, *args, **kwargs)
-
+    ModelView = DBModelView
+    required_config = (
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_DB_URI_TEMPLATE",
+    )
 
     def __init__(self, registry, *args, **kwargs):
-        kwargs.setdefault("model_class", self.__Model)
+        kwargs.setdefault("model_class", DBModel)
         super().__init__(*args, **kwargs)
         self.registry = registry
         self.admin = DBAdmin()

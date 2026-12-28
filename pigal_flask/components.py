@@ -2,8 +2,10 @@ import os
 import importlib
 from blinker import ANY
 from flask import Blueprint, current_app
+from flask_admin.contrib.sqla import ModelView
 from flask_admin import Admin
 from flask_restx import Namespace
+from sqlalchemy.orm import DeclarativeBase, declared_attr
 from .mixins import RBACProtectionMixin, NamingMixin
 
 
@@ -166,3 +168,29 @@ class DBAdmin(Admin):
         super().init_app(app, *args, **kwargs)
         project_name = app.config["PIGAL_PROJECT_NAME"]
         self.name = f"{project_name} Admin"
+
+
+class DBModel(DeclarativeBase):
+
+    @classmethod
+    def _find_key(cls, import_name, near):
+        name_parts = import_name.split(".")
+        i = name_parts.index(near)
+        return name_parts[i - 1]
+
+    @declared_attr
+    def __bind_key__(cls):
+        return cls._find_key(cls.__module__, "models")
+
+    @declared_attr
+    def __tablename__(cls):
+        key = cls._find_key(cls.__module__, "models")
+        name = cls.__name__.lower()
+        return f"{key}_{name}"
+
+
+class DBModelView(ModelView):
+
+    def __init__(self, model, *args, **kwargs):
+        kwargs.setdefault("category", model.__bind_key__)
+        super().__init__(model, *args, **kwargs)
