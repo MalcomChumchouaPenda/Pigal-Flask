@@ -17,7 +17,7 @@ from .components import (
     DBAdmin,
     DBModel,
     DBModelView,
-    DBLoginView,
+    DBSecurityView,
     DBSecurity,
     APINamespace,
     APIService,
@@ -216,7 +216,7 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         self.registry = registry
         self.admin = DBAdmin()
         self.security = DBSecurity()
-        self.login_view = DBLoginView()
+        self.login_view = DBSecurityView()
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")

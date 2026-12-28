@@ -218,11 +218,11 @@ class DBModelView(ModelView):
         return db.security.on_unauthenticated()
 
 
-class DBLoginView(BaseView):
+class DBSecurityView(BaseView):
 
     def __init__(self, **kwargs):
-        kwargs["name"] = "DB Login"
-        kwargs["endpoint"] = "dbloginview"
+        kwargs["name"] = ""
+        kwargs["endpoint"] = "db_security_view"
         kwargs["url"] = "/admin/login"
         super().__init__(**kwargs)
 
@@ -291,4 +291,4 @@ class DBSecurity:
         return user is not None
 
     def on_unauthenticated(self):
-        return redirect(url_for("dbloginview.index", next=request.url))
+        return redirect(url_for("db_security_view.index", next=request.url))

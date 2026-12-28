@@ -36,7 +36,7 @@ class FakeDBSecurity:
     pass
 
 
-class FakeDBLoginView:
+class FakeDBSecurityView:
     pass
 
 
@@ -45,7 +45,7 @@ def before_instanciation(monkeypatch):
     # Given
     monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
     monkeypatch.setattr("pigal_flask.extensions.DBSecurity", FakeDBSecurity)
-    monkeypatch.setattr("pigal_flask.extensions.DBLoginView", FakeDBLoginView)
+    monkeypatch.setattr("pigal_flask.extensions.DBSecurityView", FakeDBSecurityView)
 
 
 def test_cannot_be_instantiated_without_registry():
@@ -95,7 +95,7 @@ def test_has_db_security(db):
 
 def test_has_db_login_view(db):
     # Then
-    assert isinstance(db.login_view, FakeDBLoginView)
+    assert isinstance(db.login_view, FakeDBSecurityView)
 
 
 # ----------------------------------------------------

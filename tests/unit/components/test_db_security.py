@@ -238,6 +238,6 @@ def test_on_unauthenticated_redirects_to_login_view(
     result = security.on_unauthenticated()
 
     # Then
-    url_for.assert_called_with("dbloginview.index", next=request_.url)
+    url_for.assert_called_with("db_security_view.index", next=request_.url)
     redirect.assert_called_with(url_for.return_value)
     assert result is redirect.return_value

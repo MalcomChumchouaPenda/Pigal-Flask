@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import DBLoginView
+from pigal_flask.components import DBSecurityView
 
 
 def test_extends_sqla_model_view():
@@ -8,23 +8,23 @@ def test_extends_sqla_model_view():
     from flask_admin import BaseView
 
     # When / Then
-    assert issubclass(DBLoginView, BaseView)
+    assert issubclass(DBSecurityView, BaseView)
 
 
 @pytest.fixture
 def view():
     # Given
-    return DBLoginView()
+    return DBSecurityView()
 
 
 def test_has_default_name(view):
     # When / Then
-    assert view.name == "DB Login"
+    assert view.name == ""
 
 
 def test_has_default_endpoint(view):
     # When / Then
-    assert view.endpoint == "dbloginview"
+    assert view.endpoint == "db_security_view"
 
 
 def test_has_default_url(view):
