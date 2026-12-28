@@ -10,14 +10,19 @@ from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 
 from .exceptions import InvalidProjectStructure
-from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
+from .mixins import (
+    RBACErrorHandlerMixin,
+    RBACServiceMixin,
+    ConfigCheckerMixin,
+    DBSecurityMixin,
+)
+
 from .components import (
     UINavigation,
     UIBlueprint,
     DBAdmin,
     DBModel,
     DBModelView,
-    DBLoginView,
     APINamespace,
     APIService,
 )
@@ -211,18 +216,23 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         super().__init__(*args, **kwargs)
         self.registry = registry
         self.admin = DBAdmin()
+        self.security = None
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
         self.check_config(app.config)
-        self.init_views()
         self._prepare_default_db(app)
         self._prepare_modules_db(app)
+        self._configure_db_security()
         self.admin.init_app(app)
         super().init_app(app)
 
-    def init_views(self):
-        self.admin.add_view(DBLoginView())
+    def _configure_db_security(self):
+        service_path = "modules/auth/services"
+        service_classes = self.registry.find_subclasses(service_path, DBSecurityMixin)
+        if len(service_classes) > 0:
+            service_cls = service_classes[0]
+            self.security = service_cls()
 
     def _prepare_default_db(self, app):
         registry = self.registry
