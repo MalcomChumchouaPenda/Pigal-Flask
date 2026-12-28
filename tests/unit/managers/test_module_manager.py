@@ -162,12 +162,12 @@ def test_create_project_creates_extra_context(manager_before_creation):
 @pytest.mark.parametrize(
     "template, expected",
     [
-        ("basic", "cookiecutter_ui"),
-        ("standard", "cookiecutter_db"),
-        ("api", "cookiecutter_api"),
-        ("full", "cookiecutter_ui"),
-        ("full", "cookiecutter_db"),
-        ("full", "cookiecutter_api"),
+        ("basic", "cookiecutters/ui"),
+        ("standard", "cookiecutters/db"),
+        ("api", "cookiecutters/api"),
+        ("full", "cookiecutters/ui"),
+        ("full", "cookiecutters/db"),
+        ("full", "cookiecutters/api"),
     ],
 )
 def test_create_project_creates_module_dir(manager_before_creation, template, expected):

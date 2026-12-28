@@ -17,8 +17,8 @@ class ProjectManager(NamingMixin):
         modules_dir = os.path.join(root_dir, directory, "modules")
         extra_context = self._create_extra_context(directory, version, name=name)
         self._create_project_dir(root_dir, extra_context)
-        self._create_module_dir(modules_dir, "cookiecutter_auth", extra_context)
-        self._create_module_dir(modules_dir, "cookiecutter_home", extra_context)
+        self._create_module_dir(modules_dir, "cookiecutters/auth", extra_context)
+        self._create_module_dir(modules_dir, "cookiecutters/home", extra_context)
 
     def _create_extra_context(self, directory, version, name=None):
         return {
@@ -28,7 +28,7 @@ class ProjectManager(NamingMixin):
         }
 
     def _create_project_dir(self, root_dir, extra_context):
-        template = os.path.join(self.templates_dir, "cookiecutter_project")
+        template = os.path.join(self.templates_dir, "cookiecutters/project")
         cookiecutter(
             template,
             no_input=True,
@@ -51,10 +51,10 @@ class ProjectManager(NamingMixin):
 class ModuleManager(NamingMixin):
 
     templates_map = {
-        "basic": ["cookiecutter_ui"],
-        "standard": ["cookiecutter_db"],
-        "api": ["cookiecutter_api"],
-        "full": ["cookiecutter_ui", "cookiecutter_db", "cookiecutter_api"],
+        "basic": ["cookiecutters/ui"],
+        "standard": ["cookiecutters/db"],
+        "api": ["cookiecutters/api"],
+        "full": ["cookiecutters/ui", "cookiecutters/db", "cookiecutters/api"],
     }
 
     def __init__(self):

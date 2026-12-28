@@ -83,7 +83,7 @@ def test_create_project_dir_calls_cookiecutter(manager, cookiecutter):
     # Given
     root_dir = "C:/demos"
     extra_context = {"x": 1}
-    template_path = os.path.join(manager.templates_dir, "cookiecutter_project")
+    template_path = os.path.join(manager.templates_dir, "cookiecutters/project")
 
     # When
     manager._create_project_dir(root_dir, extra_context)
@@ -168,7 +168,7 @@ def test_create_project_creates_module_dir(manager_before_creation, module_name)
     name = "Some"
     version = "2.0"
     modules_dir = os.path.join(root_dir, "any", "modules")
-    template_name = f"cookiecutter_{module_name}"
+    template_name = f"cookiecutters/{module_name}"
 
     # When
     manager.create_project(root_dir, directory, version, name=name)
