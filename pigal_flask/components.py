@@ -2,8 +2,8 @@ import os
 import importlib
 from blinker import ANY
 from flask import Blueprint, current_app
+from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
-from flask_admin import Admin
 from flask_restx import Namespace
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 from .mixins import RBACProtectionMixin, NamingMixin
@@ -194,3 +194,15 @@ class DBModelView(ModelView):
     def __init__(self, model, *args, **kwargs):
         kwargs.setdefault("category", model.__bind_key__)
         super().__init__(model, *args, **kwargs)
+
+
+class DBLoginView(BaseView):
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("name", "Data Login")
+        kwargs.setdefault("endpoint", "db.login")
+        super().__init__(*args, **kwargs)
+
+    @expose("/")
+    def index(self):
+        return self.render("admin/login.html")

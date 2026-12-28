@@ -109,6 +109,21 @@ def test_provides_model_view_class_which_generated_category(db):
 # ----------------------------------------------------
 
 
+def test_init_views_adds_login_view_to_db_admin(db, monkeypatch):
+    # Given
+    mock_cls = MagicMock()
+    monkeypatch.setattr("pigal_flask.extensions.DBLoginView", mock_cls)
+    admin = MagicMock()
+    db.admin = admin
+
+    # When
+    db.init_views()
+
+    # Then
+    mock_cls.assert_called_once_with()
+    admin.add_view.assert_called_with(mock_cls.return_value)
+
+
 def test_add_view_uses_db_admin(db):
     # Given
     view = MagicMock()
@@ -142,6 +157,7 @@ def app():
 def db_before_init(db):
     # Given
     db.admin = MagicMock()
+    db.init_views = MagicMock()
     db.check_config = MagicMock()
     return db
 
@@ -155,6 +171,17 @@ def test_init_app_checks_app_config(app, db_before_init):
 
     # Then
     db.check_config.assert_called_with(app.config)
+
+
+def test_init_app_inits_views(app, db_before_init):
+    # Given
+    db = db_before_init
+
+    # When
+    db.init_app(app)
+
+    # Then
+    db.init_views.assert_called_with()
 
 
 def test_init_app_loads_models_files(app, db_before_init, registry):
