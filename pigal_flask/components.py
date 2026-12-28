@@ -1,7 +1,7 @@
 import os
 import importlib
 from blinker import ANY
-from flask import Blueprint, current_app
+from flask import Blueprint, current_app, request, flash, url_for, redirect
 from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from flask_restx import Namespace
@@ -213,11 +213,20 @@ class DBModelView(ModelView):
 
 class DBLoginView(BaseView):
 
-    def __init__(self, *args, **kwargs):
-        kwargs.setdefault("name", "Data Login")
-        kwargs.setdefault("endpoint", "db.login")
-        super().__init__(*args, **kwargs)
+    def __init__(self, **kwargs):
+        kwargs["name"] = "DB Login"
+        kwargs["endpoint"] = "dbloginview"
+        kwargs["url"] = "/admin/login"
+        super().__init__(**kwargs)
 
-    @expose("/")
+    @expose("/", methods=("GET", "POST"))
     def index(self):
+        if request.method == "POST":
+            username = request.form.get("username", "").strip()
+            password = request.form.get("password", "")
+            db = current_app.extensions["db"]
+            if not db.security.login(username, password):
+                flash("Invalid username or password.", "danger")
+                return self.render("admin/login.html")
+            return redirect(url_for("admin.index"))
         return self.render("admin/login.html")
