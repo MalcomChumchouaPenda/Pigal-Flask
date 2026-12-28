@@ -114,7 +114,7 @@ class ProjectAPI(RBACErrorHandlerMixin):
     def __init__(self, registry=None, app=None, **kwargs):
         super().__init__()
         self.registry = registry
-        self.init_rbac_error_handlers()
+        self.init_error_handlers()
         self.Service = APIService
         self.Namespace = APINamespace
         self.Resource = Resource
@@ -157,7 +157,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
     def __init__(self, registry=None, app=None):
         super().__init__()
         self.registry = registry
-        self.init_rbac_error_handlers()
+        self.init_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
         if app is not None:

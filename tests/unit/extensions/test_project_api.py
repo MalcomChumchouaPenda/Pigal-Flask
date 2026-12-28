@@ -34,9 +34,8 @@ class FakeService:
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
-    init_method_name = "init_rbac_error_handlers"
-    mixin_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
-    monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
+    class_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
+    monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.APINamespace", FakeNamespace)
     monkeypatch.setattr("pigal_flask.extensions.APIService", FakeService)
 
@@ -94,9 +93,9 @@ def test_has_private_preconfigured_rest_api(api):
     assert api._rest_api.app is api.blueprint
 
 
-def test_calls_init_rbac_error_handlers(api):
+def test_calls_init_error_handlers(api):
     # Then
-    api.init_rbac_error_handlers.assert_called_once()
+    api.init_error_handlers.assert_called_once()
 
 
 # ----------------------------------------------------

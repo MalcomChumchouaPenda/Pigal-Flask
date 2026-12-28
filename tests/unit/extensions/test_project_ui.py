@@ -48,9 +48,8 @@ class FakeUINavigation:
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
-    init_method_name = "init_rbac_error_handlers"
-    mixin_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
-    monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
+    class_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
+    monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
 
@@ -84,9 +83,9 @@ def test_has_ui_blueprint_class(ui):
     assert ui.Blueprint is FakeUIBlueprint
 
 
-def test_calls_init_rbac_error_handlers(ui):
+def test_calls_init_error_handlers(ui):
     # Then
-    ui.init_rbac_error_handlers.assert_called_once()
+    ui.init_error_handlers.assert_called_once()
 
 
 # ----------------------------------------------------

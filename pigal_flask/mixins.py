@@ -26,7 +26,7 @@ class RBACServiceMixin(ABC):
 
 class RBACErrorHandlerMixin:
 
-    def init_rbac_error_handlers(self):
+    def init_error_handlers(self):
         self._unauthenticated_handler = None
         self._access_denied_handler = None
 
