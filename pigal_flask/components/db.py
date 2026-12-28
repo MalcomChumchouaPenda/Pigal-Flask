@@ -7,6 +7,7 @@ from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 from cryptography.fernet import Fernet
+from ..mixins import DBSecurityMixin
 
 
 class DBAdmin(Admin):
@@ -92,7 +93,7 @@ class DBSecurityView(BaseView):
         return redirect(url_for("admin.index"))
 
 
-class DBSecurity:
+class DBSecurity(DBSecurityMixin):
 
     def __init__(self):
         super().__init__()

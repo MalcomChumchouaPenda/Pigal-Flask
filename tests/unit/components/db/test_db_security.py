@@ -4,6 +4,19 @@ from pigal_flask.components.db import DBSecurity
 
 
 # ---------------------------------------------------
+#  HIERARCHY
+# ----------------------------------------------------
+
+
+def test_extends_db_security_mixin():
+    # Given
+    from pigal_flask.mixins import DBSecurityMixin
+
+    # When / Then
+    assert issubclass(DBSecurity, DBSecurityMixin)
+
+
+# ---------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
 
