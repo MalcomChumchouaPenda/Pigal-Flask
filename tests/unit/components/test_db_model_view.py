@@ -73,18 +73,18 @@ def model_view(db, model_cls):
     return DBModelView(model_cls, db.session)
 
 
-def test_is_accessible_calls_get_db_user_from_security(model_view, security):
+def test_is_accessible_calls_get_current_user_from_security(model_view, security):
     # When
     model_view.is_accessible()
 
     # Then
-    security.get_db_user.assert_called_with()
+    security.get_current_user.assert_called_with()
 
 
 def test_is_accessible_calls_is_authenticated_from_security(model_view, security):
     # Given
     user = MagicMock()
-    security.get_db_user.return_value = user
+    security.get_current_user.return_value = user
 
     # When
     model_view.is_accessible()

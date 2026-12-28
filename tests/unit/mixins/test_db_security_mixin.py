@@ -14,9 +14,9 @@ def test_cannot_be_instantiated():
         DBSecurityMixin()
 
 
-def test_get_db_user_is_abstract_method():
+def test_get_current_user_is_abstract_method():
     # Given
-    method = DBSecurityMixin.get_db_user
+    method = DBSecurityMixin.get_current_user
     signature = inspect.signature(method)
 
     # Then
@@ -24,9 +24,9 @@ def test_get_db_user_is_abstract_method():
     assert list(signature.parameters) == ["self"]
 
 
-def test_create_db_user_is_abstract_method():
+def test_create_user_is_abstract_method():
     # Given
-    method = DBSecurityMixin.create_db_user
+    method = DBSecurityMixin.create_user
     signature = inspect.signature(method)
 
     # Then
@@ -34,9 +34,9 @@ def test_create_db_user_is_abstract_method():
     assert list(signature.parameters) == ["self", "identifier", "password"]
 
 
-def test_login_db_user_is_abstract_method():
+def test_login_is_abstract_method():
     # Given
-    method = DBSecurityMixin.login_db_user
+    method = DBSecurityMixin.login
     signature = inspect.signature(method)
 
     # Then
@@ -44,9 +44,9 @@ def test_login_db_user_is_abstract_method():
     assert list(signature.parameters) == ["self", "identifier", "password"]
 
 
-def test_logout_db_user_is_abstract_method():
+def test_logout_is_abstract_method():
     # Given
-    method = DBSecurityMixin.logout_db_user
+    method = DBSecurityMixin.logout
     signature = inspect.signature(method)
 
     # Then

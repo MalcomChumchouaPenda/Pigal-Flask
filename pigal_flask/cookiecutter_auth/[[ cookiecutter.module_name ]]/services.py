@@ -38,20 +38,20 @@ class DBSecurity(DBSecurityMixin):
         super().__init__()
         self._current = None
         self._passwords = {}
-        self.create_db_user("demo", "demo")
+        self.create_user("demo", "demo")
 
-    def create_db_user(self, identifier, password):
+    def create_user(self, identifier, password):
         self._passwords[identifier] = password
 
-    def login_db_user(self, identifier, password):
+    def login(self, identifier, password):
         if password == self._passwords.get(identifier):
             self._current = identifier
             return True
 
-    def logout_db_user(self):
+    def logout(self):
         self._current = None
 
-    def get_db_user(self):
+    def get_current_user(self):
         return self._current
 
     def is_authenticated(self, user):

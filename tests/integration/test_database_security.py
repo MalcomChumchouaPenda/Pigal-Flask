@@ -46,18 +46,18 @@ class FakeDBSecurity(DBSecurityMixin):
         self._current = None
         self._passwords = {}
 
-    def create_db_user(self, identifier, password):
+    def create_user(self, identifier, password):
         self._passwords[identifier] = password
 
-    def login_db_user(self, identifier, password):
+    def login(self, identifier, password):
         if password == self._passwords.get(identifier):
             self._current = identifier
             return True
 
-    def logout_db_user(self):
+    def logout(self):
         self._current = None
 
-    def get_db_user(self):
+    def get_current_user(self):
         return self._current
 
     def is_authenticated(self, user):
@@ -87,8 +87,8 @@ def test_get_admin_page(client):
 
 def test_get_model_page_if_authenticated_user(security, client):
     # Given
-    security.create_db_user("admin", "admin")
-    security.login_db_user("admin", "admin")
+    security.create_user("admin", "admin")
+    security.login("admin", "admin")
 
     # When
     response = client.get("/admin/item/")
@@ -99,7 +99,7 @@ def test_get_model_page_if_authenticated_user(security, client):
 
 def test_get_login_page_if_unauthenticated_user(security, client):
     # Given
-    security.logout_db_user()
+    security.logout()
 
     # When
     response = client.get("/admin/item/")
@@ -111,8 +111,8 @@ def test_get_login_page_if_unauthenticated_user(security, client):
 
 def test_get_login_page_if_invalid_password(security, client):
     # Given
-    security.create_db_user("admin", "admin")
-    security.login_db_user("admin", "fake")
+    security.create_user("admin", "admin")
+    security.login("admin", "fake")
 
     # When
     response = client.get("/admin/item/")

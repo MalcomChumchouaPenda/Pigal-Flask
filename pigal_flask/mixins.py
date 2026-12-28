@@ -8,19 +8,19 @@ from .exceptions import InvalidAppConfig
 class DBSecurityMixin(ABC):
 
     @abstractmethod
-    def get_db_user(self):
+    def get_current_user(self):
         """Check is user is authenticated"""
 
     @abstractmethod
-    def create_db_user(self, identifier, password):
+    def create_user(self, identifier, password):
         """Check is user is authenticated"""
 
     @abstractmethod
-    def login_db_user(self, identifier, password):
+    def login(self, identifier, password):
         """Check is user is authenticated"""
 
     @abstractmethod
-    def logout_db_user(self):
+    def logout(self):
         """Check is user is authenticated"""
 
     @abstractmethod

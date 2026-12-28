@@ -203,7 +203,7 @@ class DBModelView(ModelView):
 
     def is_accessible(self):
         db = current_app.extensions["db"]
-        user = db.security.get_db_user()
+        user = db.security.get_current_user()
         return db.security.is_authenticated(user)
 
     def inaccessible_callback(self, name, **kwargs):

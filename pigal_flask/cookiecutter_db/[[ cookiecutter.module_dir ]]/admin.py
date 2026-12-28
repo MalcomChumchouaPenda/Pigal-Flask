@@ -18,7 +18,7 @@ class DBLoginView(BaseView):
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
             db = current_app.extensions["db"]
-            if not db.security.login_db_user(username, password):
+            if not db.security.login(username, password):
                 flash("Invalid username or password.", "danger")
                 return self.render("admin/login.html")
             return redirect(url_for("admin.index"))
