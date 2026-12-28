@@ -193,12 +193,24 @@ def test_logout_updates_current_user(security):
 
 
 @pytest.mark.parametrize("user, expected", [("demo", True), (None, False)])
-def test_is_authenticated_checks_current_user(security, user, expected):
+def test_is_authenticated_compares_user_with_current_user(security, user, expected):
     # Given
     security._current_user = user
 
     # When
     result = security.is_authenticated(user)
+
+    # Then
+    assert result is expected
+
+
+@pytest.mark.parametrize("user, expected", [("demo", True), (None, False)])
+def test_has_authenticated_user_checks_with_current_user(security, user, expected):
+    # Given
+    security._current_user = user
+
+    # When
+    result = security.has_authenticated_user()
 
     # Then
     assert result is expected

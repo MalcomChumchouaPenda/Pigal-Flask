@@ -223,11 +223,18 @@ class DBSecurityView(BaseView):
     def __init__(self, **kwargs):
         kwargs["name"] = ""
         kwargs["endpoint"] = "db_security_view"
-        kwargs["url"] = "/admin/login"
+        kwargs["url"] = "/admin/auth"
         super().__init__(**kwargs)
 
-    @expose("/", methods=("GET", "POST"))
+    @expose("/")
     def index(self):
+        db = current_app.extensions["db"]
+        if db.security.has_authenticated_user():
+            return redirect(url_for("admin.index"))
+        return redirect(url_for("db_security_view.login"))
+
+    @expose("/login", methods=("GET", "POST"))
+    def login(self):
         if request.method == "POST":
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
@@ -237,6 +244,12 @@ class DBSecurityView(BaseView):
                 return self.render("admin/login.html")
             return redirect(url_for("admin.index"))
         return self.render("admin/login.html")
+
+    @expose("/logout")
+    def logout(self):
+        db = current_app.extensions["db"]
+        db.security.logout()
+        return redirect(url_for("admin.index"))
 
 
 class DBSecurity:
@@ -288,7 +301,12 @@ class DBSecurity:
         return self._current_user
 
     def is_authenticated(self, user):
-        return user is not None
+        if user is None:
+            return False
+        return self._current_user == user
+
+    def has_authenticated_user(self):
+        return self._current_user is not None
 
     def on_unauthenticated(self):
         return redirect(url_for("db_security_view.index", next=request.url))
