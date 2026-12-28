@@ -180,13 +180,19 @@ class DBModel(DeclarativeBase):
 
     @declared_attr
     def __bind_key__(cls):
-        return cls._find_key(cls.__module__, "models")
+        try:
+            return cls._find_key(cls.__module__, "models")
+        except ValueError:
+            return None
 
     @declared_attr
     def __tablename__(cls):
-        key = cls._find_key(cls.__module__, "models")
-        name = cls.__name__.lower()
-        return f"{key}_{name}"
+        try:
+            key = cls._find_key(cls.__module__, "models")
+            name = cls.__name__.lower()
+            return f"{key}_{name}"
+        except ValueError:
+            return cls.__name__.lower()
 
 
 class DBModelView(ModelView):
@@ -194,6 +200,15 @@ class DBModelView(ModelView):
     def __init__(self, model, *args, **kwargs):
         kwargs.setdefault("category", model.__bind_key__)
         super().__init__(model, *args, **kwargs)
+
+    def is_accessible(self):
+        db = current_app.extensions["db"]
+        user = db.security.get_db_user()
+        return db.security.is_authenticated(user)
+
+    def inaccessible_callback(self, name, **kwargs):
+        db = current_app.extensions["db"]
+        return db.security.on_unauthenticated()
 
 
 class DBLoginView(BaseView):

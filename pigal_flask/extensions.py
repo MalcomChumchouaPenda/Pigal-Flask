@@ -220,6 +220,7 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
+        app.extensions["db"] = self
         self.check_config(app.config)
         self._prepare_default_db(app)
         self._prepare_modules_db(app)

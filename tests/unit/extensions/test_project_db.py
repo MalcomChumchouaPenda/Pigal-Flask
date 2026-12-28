@@ -149,6 +149,7 @@ def db_before_init(db, monkeypatch):
 def app():
     # Given
     app = MagicMock()
+    app.extensions = {}
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_DB_URI_TEMPLATE": "sqlite:///:memory:",
@@ -250,3 +251,14 @@ def test_init_app_calls_db_admin(app, db_before_init):
 
     # Then
     db.admin.init_app.assert_called_once_with(app)
+
+
+def test_init_app_registers_as_extension(app, db_before_init):
+    # Given
+    db = db_before_init
+
+    # When
+    db.init_app(app)
+
+    # Then
+    assert app.extensions["db"] is db

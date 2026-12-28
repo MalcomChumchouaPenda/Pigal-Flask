@@ -1,6 +1,11 @@
 import pytest
+from unittest.mock import MagicMock
 from flask_sqlalchemy import SQLAlchemy
 from pigal_flask.components import DBModelView
+
+# ----------------------------------------------------
+#  HIERARCHY
+# ----------------------------------------------------
 
 
 def test_extends_sqla_model_view():
@@ -11,20 +16,94 @@ def test_extends_sqla_model_view():
     assert issubclass(DBModelView, ModelView)
 
 
+# ----------------------------------------------------
+#  PROPERTIES
+# ----------------------------------------------------
+
+
 @pytest.fixture(scope="module")
 def db():
     # Given
     return SQLAlchemy()
 
 
-def test_generates_category_from_bind_key(db):
+@pytest.fixture(scope="module")
+def model_cls(db):
     # Given
     class Person(db.Model):
         __bind_key__ = "my_demo"
         id = db.Column(db.Integer, primary_key=True)
 
+    return Person
+
+
+def test_generates_category_from_bind_key(db, model_cls):
     # When
-    view = DBModelView(Person, db.session)
+    view = DBModelView(model_cls, db.session)
 
     # Then
     assert view.category == "my_demo"
+
+
+# ----------------------------------------------------
+#  AUTH MECHANISM
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def current_app(monkeypatch):
+    # Given
+    mock_app = MagicMock()
+    monkeypatch.setattr("pigal_flask.components.current_app", mock_app)
+    return mock_app
+
+
+@pytest.fixture
+def security(current_app):
+    # Given
+    db = MagicMock()
+    db.security = MagicMock()
+    current_app.extensions = {"db": db}
+    return db.security
+
+
+@pytest.fixture(scope="module")
+def model_view(db, model_cls):
+    # Given
+    return DBModelView(model_cls, db.session)
+
+
+def test_is_accessible_calls_get_db_user_from_security(model_view, security):
+    # When
+    model_view.is_accessible()
+
+    # Then
+    security.get_db_user.assert_called_with()
+
+
+def test_is_accessible_calls_is_authenticated_from_security(model_view, security):
+    # Given
+    user = MagicMock()
+    security.get_db_user.return_value = user
+
+    # When
+    model_view.is_accessible()
+
+    # Then
+    security.is_authenticated.assert_called_with(user)
+
+
+def test_is_accessible_returns_is_authenticated_from_security(model_view, security):
+    # When
+    result = model_view.is_accessible()
+
+    # Then
+    assert result is security.is_authenticated.return_value
+
+
+def test_inaccessible_callback_calls_on_unauthenticated(model_view, security):
+    # When
+    result = model_view.inaccessible_callback(name="any")
+
+    # Then
+    assert result is security.on_unauthenticated.return_value
