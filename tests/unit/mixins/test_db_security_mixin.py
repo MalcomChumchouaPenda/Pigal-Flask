@@ -94,9 +94,9 @@ def test_is_authenticated_is_abstract_method():
     assert list(signature.parameters) == ["self", "user"]
 
 
-def test_on_unauthenticated_is_abstract_method():
+def test_has_authenticated_user_is_abstract_method():
     # Given
-    method = DBSecurityMixin.on_unauthenticated
+    method = DBSecurityMixin.has_authenticated_user
     signature = inspect.signature(method)
 
     # Then

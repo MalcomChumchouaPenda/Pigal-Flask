@@ -55,8 +55,7 @@ class DBModelView(ModelView):
         return db.security.is_authenticated(user)
 
     def inaccessible_callback(self, name, **kwargs):
-        db = current_app.extensions["db"]
-        return db.security.on_unauthenticated()
+        return redirect(url_for("db_security_view.login", next=request.url))
 
 
 class DBSecurityView(BaseView):
@@ -148,6 +147,3 @@ class DBSecurity(DBSecurityMixin):
 
     def has_authenticated_user(self):
         return self._current_user is not None
-
-    def on_unauthenticated(self):
-        return redirect(url_for("db_security_view.index", next=request.url))

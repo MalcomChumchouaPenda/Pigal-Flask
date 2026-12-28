@@ -101,9 +101,40 @@ def test_is_accessible_returns_is_authenticated_from_security(model_view, securi
     assert result is security.is_authenticated.return_value
 
 
-def test_inaccessible_callback_calls_on_unauthenticated(model_view, security):
+@pytest.fixture
+def request_(monkeypatch):
+    # Given
+    mock_request = MagicMock()
+    monkeypatch.setattr("pigal_flask.components.db.request", mock_request)
+    return mock_request
+
+
+@pytest.fixture
+def url_for(monkeypatch):
+    # Given
+    mock_url_for = MagicMock()
+    monkeypatch.setattr("pigal_flask.components.db.url_for", mock_url_for)
+    return mock_url_for
+
+
+@pytest.fixture
+def redirect(monkeypatch):
+    # Given
+    mock_redirect = MagicMock()
+    monkeypatch.setattr("pigal_flask.components.db.redirect", mock_redirect)
+    return mock_redirect
+
+
+def test_inaccessible_callback_redirects_to_login_view(
+    model_view,
+    redirect,
+    url_for,
+    request_,
+):
     # When
     result = model_view.inaccessible_callback(name="any")
 
     # Then
-    assert result is security.on_unauthenticated.return_value
+    url_for.assert_called_with("db_security_view.login", next=request_.url)
+    redirect.assert_called_with(url_for.return_value)
+    assert result is redirect.return_value

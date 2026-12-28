@@ -40,7 +40,7 @@ class DBSecurityMixin(ABC):
         """Check is user is authenticated"""
 
     @abstractmethod
-    def on_unauthenticated(self):
+    def has_authenticated_user(self):
         """Check is user is authenticated"""
 
 
