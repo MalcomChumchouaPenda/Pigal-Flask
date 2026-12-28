@@ -10,7 +10,7 @@ class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
         kwargs.setdefault("template_folder", "./templates")
         kwargs.setdefault("url_prefix", self.__generate_prefix(name))
         super().__init__(name, import_name, **kwargs)
-        self.init_rbac_protection("ui")
+        self.init_protection("ui")
 
     def __generate_prefix(self, name):
         if name == "home":

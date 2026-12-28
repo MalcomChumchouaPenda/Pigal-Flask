@@ -47,7 +47,7 @@ class RBACErrorHandlerMixin:
 
 class RBACProtectionMixin:
 
-    def init_rbac_protection(self, error_handler_id):
+    def init_protection(self, error_handler_id):
         self.rbac_error_handler_id = error_handler_id
 
     def require_login(self, func):

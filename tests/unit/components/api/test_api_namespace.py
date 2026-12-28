@@ -40,7 +40,7 @@ def test_extends_rbac_protection_mixin():
 @pytest.fixture
 def ns(monkeypatch):
     # Given
-    init_method_name = "init_rbac_protection"
+    init_method_name = "init_protection"
     mixin_name = "pigal_flask.components.api.RBACProtectionMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     return APINamespace("my_demo")
@@ -56,6 +56,6 @@ def test_has_generated_path(ns):
     assert ns.path == "/my-demo"
 
 
-def test_calls_init_rbac_protection_with_api(ns):
+def test_calls_init_protection_with_api(ns):
     # Then
-    ns.init_rbac_protection.assert_called_once_with("api")
+    ns.init_protection.assert_called_once_with("api")

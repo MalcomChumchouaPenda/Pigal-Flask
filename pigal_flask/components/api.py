@@ -8,7 +8,7 @@ class APINamespace(RBACProtectionMixin, NamingMixin, Namespace):
     def __init__(self, name, *args, **kwargs):
         kwargs.setdefault("path", "/" + self.to_kebab_case(name))
         super().__init__(name, *args, **kwargs)
-        self.init_rbac_protection("api")
+        self.init_protection("api")
 
 
 class APIService:

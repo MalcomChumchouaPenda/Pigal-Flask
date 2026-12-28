@@ -14,9 +14,9 @@ def mixin():
     return RBACProtectionMixin()
 
 
-def test_init_rbac_protection_sets_default_rbac_error_handler_id(mixin):
+def test_init_protection_sets_default_rbac_error_handler_id(mixin):
     # When
-    mixin.init_rbac_protection("any")
+    mixin.init_protection("any")
 
     # Then
     assert mixin.rbac_error_handler_id == "any"

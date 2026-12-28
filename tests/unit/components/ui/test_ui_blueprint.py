@@ -40,9 +40,7 @@ def test_extends_rbac_protection_mixin():
 @pytest.fixture
 def bp(monkeypatch):
     # Given
-    init_method_name = (
-        "pigal_flask.components.ui.RBACProtectionMixin.init_rbac_protection"
-    )
+    init_method_name = "pigal_flask.components.ui.RBACProtectionMixin.init_protection"
     monkeypatch.setattr(init_method_name, MagicMock())
     return UIBlueprint("my_demo", __name__)
 
@@ -69,9 +67,7 @@ def test_has_generated_url_prefix(bp):
 
 def test_has_no_prefix_for_home(monkeypatch):
     # Given
-    init_method_name = (
-        "pigal_flask.components.ui.RBACProtectionMixin.init_rbac_protection"
-    )
+    init_method_name = "pigal_flask.components.ui.RBACProtectionMixin.init_protection"
     monkeypatch.setattr(init_method_name, MagicMock())
     bp = UIBlueprint("home", __name__)
 
@@ -79,6 +75,6 @@ def test_has_no_prefix_for_home(monkeypatch):
     assert bp.url_prefix == "/"
 
 
-def test_calls_init_rbac_protection_with_ui(bp):
+def test_calls_init_protection_with_ui(bp):
     # Then
-    bp.init_rbac_protection.assert_called_once_with("ui")
+    bp.init_protection.assert_called_once_with("ui")
