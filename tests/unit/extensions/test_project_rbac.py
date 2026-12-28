@@ -112,6 +112,7 @@ def test_has_permissions_calls_service_method(configured_rbac):
 def app():
     # Given
     app = MagicMock()
+    app.jinja_env.globals = {}
     app.extensions = {}
     return app
 
@@ -158,9 +159,18 @@ def test_init_app_creates_service_with_found_classes(rbac, app, registry):
 
 
 @pytest.mark.usefixtures("before_init")
-def test_init_app_registers_extension(rbac, app):
+def test_init_app_registers_rbac_as_extension(rbac, app):
     # When
     rbac.init_app(app)
 
     # Then
     assert app.extensions["rbac"] == rbac
+
+
+@pytest.mark.usefixtures("before_init")
+def test_init_app_registers_db_into_jinja_env(rbac, app):
+    # When
+    rbac.init_app(app)
+
+    # Then
+    assert app.jinja_env.globals["rbac"] == rbac

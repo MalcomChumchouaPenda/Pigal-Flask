@@ -164,6 +164,7 @@ def db_before_init(db):
 def app():
     # Given
     app = MagicMock()
+    app.jinja_env.globals = {}
     app.extensions = {}
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
@@ -288,7 +289,7 @@ def test_init_app_calls_db_admin_init_app(app, db_before_init):
     admin.init_app.assert_called_once_with(app)
 
 
-def test_init_app_registers_as_extension(app, db_before_init):
+def test_init_app_registers_db_as_extension(app, db_before_init):
     # Given
     db = db_before_init
 
@@ -297,3 +298,14 @@ def test_init_app_registers_as_extension(app, db_before_init):
 
     # Then
     assert app.extensions["db"] is db
+
+
+def test_init_app_registers_db_into_jinja_env(app, db_before_init):
+    # Given
+    db = db_before_init
+
+    # When
+    db.init_app(app)
+
+    # Then
+    assert app.jinja_env.globals["db"] == db

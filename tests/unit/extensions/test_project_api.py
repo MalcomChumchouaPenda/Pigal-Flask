@@ -214,6 +214,7 @@ def test_add_namespaces_uses_private_rest_api(api_without_namespaces):
 def app():
     # Given
     app = MagicMock()
+    app.jinja_env.globals = {}
     app.extensions = {}
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
@@ -280,7 +281,7 @@ def test_init_app_registers_preconfigured_blueprint(app, api_before_init):
     app.register_blueprint.assert_called_once_with(api.blueprint)
 
 
-def test_init_app_registers_extensions(app, api_before_init):
+def test_init_app_registers_api_as_extensions(app, api_before_init):
     # Given
     api = api_before_init
 
@@ -289,3 +290,14 @@ def test_init_app_registers_extensions(app, api_before_init):
 
     # Then
     assert app.extensions["api"] == api
+
+
+def test_init_app_registers_api_into_jinja_env(app, api_before_init):
+    # Given
+    api = api_before_init
+
+    # When
+    api.init_app(app)
+
+    # Then
+    assert app.jinja_env.globals["api"] == api

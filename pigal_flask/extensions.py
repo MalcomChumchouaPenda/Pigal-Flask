@@ -140,6 +140,7 @@ class ProjectAPI(RBACErrorHandlerMixin):
         rest_api.title = app.config["PIGAL_PROJECT_NAME"] + " API"
         rest_api.version = app.config["PIGAL_PROJECT_VERSION"]
         app.register_blueprint(self.blueprint)
+        app.jinja_env.globals.update(api=self)
         app.extensions["api"] = self
 
     def load_project(self, app, registry):
@@ -221,6 +222,7 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
     def init_app(self, app):
         app.logger.debug("looking for databases...")
         app.extensions["db"] = self
+        app.jinja_env.globals.update(db=self)
         self.check_config(app.config)
         self._prepare_default_db(app)
         self._prepare_modules_db(app)
@@ -277,6 +279,7 @@ class ProjectRBAC:
 
     def init_app(self, app):
         app.extensions["rbac"] = self
+        app.jinja_env.globals.update(rbac=self)
         service_path = "modules/auth/services"
         service_classes = self.registry.find_subclasses(service_path, RBACServiceMixin)
         if len(service_classes) > 0:
