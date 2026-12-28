@@ -1,6 +1,15 @@
  
 {% extends 'admin/master.html' %}
 
+{% block access_control %} 
+    <a 
+      class="btn btn-primary w-100"
+      href="{{ url_for('dbloginview.index') }}"
+    >
+        Login
+    </a>
+{% endblock %}
+
 {% block body %}
   <div>
     <h2>Data Administration</h2>

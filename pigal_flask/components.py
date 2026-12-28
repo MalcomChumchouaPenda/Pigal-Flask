@@ -1,11 +1,18 @@
 import os
+import json
+import base64
+import hashlib
 import importlib
+from pathlib import Path
+
 from blinker import ANY
 from flask import Blueprint, current_app, request, flash, url_for, redirect
 from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from flask_restx import Namespace
 from sqlalchemy.orm import DeclarativeBase, declared_attr
+from cryptography.fernet import Fernet
+
 from .mixins import RBACProtectionMixin, NamingMixin
 
 
@@ -230,3 +237,58 @@ class DBLoginView(BaseView):
                 return self.render("admin/login.html")
             return redirect(url_for("admin.index"))
         return self.render("admin/login.html")
+
+
+class DBSecurity:
+
+    def __init__(self):
+        super().__init__()
+        self._path = None
+        self._fernet = None
+        self._current_user = None
+
+    @classmethod
+    def generate_fernet_key(cls, value):
+        digest = hashlib.sha256(value.encode("utf-8")).digest()
+        return base64.urlsafe_b64encode(digest)
+
+    def init_store(self, path, key):
+        key = self.generate_fernet_key(key)
+        self._path = Path(path)
+        self._fernet = Fernet(key)
+
+    def load_store(self):
+        if not self._path.exists():
+            return {}
+        encrypted = self._path.read_bytes()
+        decrypted = self._fernet.decrypt(encrypted)
+        return json.loads(decrypted)
+
+    def save_store(self, data):
+        encoded = json.dumps(data).encode()
+        encrypted = self._fernet.encrypt(encoded)
+        self._path.write_bytes(encrypted)
+
+    def create_user(self, identifier, password):
+        store = self.load_store()
+        store[identifier] = password
+        self.save_store(store)
+
+    def login(self, identifier, password):
+        store = self.load_store()
+        if password == store.get(identifier):
+            self._current_user = identifier
+            return True
+        return False
+
+    def logout(self):
+        self._current_user = None
+
+    def get_current_user(self):
+        return self._current_user
+
+    def is_authenticated(self, user):
+        return user is not None
+
+    def on_unauthenticated(self):
+        return redirect(url_for("dbloginview.index", next=request.url))

@@ -32,10 +32,20 @@ class FakeDBAdmin:
     pass
 
 
+class FakeDBSecurity:
+    pass
+
+
+class FakeDBLoginView:
+    pass
+
+
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
     monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
+    monkeypatch.setattr("pigal_flask.extensions.DBSecurity", FakeDBSecurity)
+    monkeypatch.setattr("pigal_flask.extensions.DBLoginView", FakeDBLoginView)
 
 
 def test_cannot_be_instantiated_without_registry():
@@ -49,6 +59,9 @@ def test_has_required_config():
     assert ProjectDB.required_config == (
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
+        "PIGAL_DB_SECURITY_PATH",
+        "PIGAL_DB_SECURITY_KEY",
+        "PIGAL_DB_ROOT_PASSWORD",
     )
 
 
@@ -75,9 +88,14 @@ def test_has_db_admin(db):
     assert isinstance(db.admin, FakeDBAdmin)
 
 
-def test_has_no_default_security(db):
+def test_has_db_security(db):
     # Then
-    assert db.security is None
+    assert isinstance(db.security, FakeDBSecurity)
+
+
+def test_has_db_login_view(db):
+    # Then
+    assert isinstance(db.login_view, FakeDBLoginView)
 
 
 # ----------------------------------------------------
@@ -132,16 +150,13 @@ def test_add_view_uses_db_admin(db):
 # ----------------------------------------------------
 
 
-class FakeMixin:
-    pass
-
-
 @pytest.fixture
-def db_before_init(db, monkeypatch):
+def db_before_init(db):
     # Given
     db.admin = MagicMock()
+    db.security = MagicMock()
+    db.login_view = MagicMock()
     db.check_config = MagicMock()
-    monkeypatch.setattr("pigal_flask.extensions.DBSecurityMixin", FakeMixin)
     return db
 
 
@@ -153,6 +168,9 @@ def app():
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_DB_URI_TEMPLATE": "sqlite:///:memory:",
+        "PIGAL_DB_SECURITY_PATH": "/databases/.dbstore",
+        "PIGAL_DB_SECURITY_KEY": "my-secret",
+        "PIGAL_DB_ROOT_PASSWORD": "admin",
     }
     return app
 
@@ -166,32 +184,6 @@ def test_init_app_checks_app_config(app, db_before_init):
 
     # Then
     db.check_config.assert_called_with(app.config)
-
-
-def test_init_app_finds_project_db_security(app, db_before_init):
-    # Given
-    db = db_before_init
-    registry = db.registry
-
-    # When
-    db.init_app(app)
-
-    # Then
-    registry.find_subclasses.assert_called_with("modules/auth/services", FakeMixin)
-
-
-def test_init_app_creates_security_with_found_classes(app, db_before_init):
-    # Given
-    db = db_before_init
-    security_cls = MagicMock()
-    registry = db.registry
-    registry.find_subclasses.return_value = [security_cls]
-
-    # When
-    db.init_app(app)
-
-    # Then
-    assert db.security is security_cls.return_value
 
 
 def test_init_app_loads_models_files(app, db_before_init, registry):
@@ -242,15 +234,58 @@ def test_init_app_creates_sqlalchemy_binds_by_module(app, db_before_init, regist
     assert app.config["SQLALCHEMY_BINDS"]["any"] == "sqlite:///C:/demo/any.db"
 
 
-def test_init_app_calls_db_admin(app, db_before_init):
+def test_init_app_inits_db_security_store(app, db_before_init):
     # Given
     db = db_before_init
+    security = db.security
+    config = app.config
 
     # When
     db.init_app(app)
 
     # Then
-    db.admin.init_app.assert_called_once_with(app)
+    security.init_store.assert_called_once_with(
+        config["PIGAL_DB_SECURITY_PATH"],
+        config["PIGAL_DB_SECURITY_KEY"],
+    )
+
+
+def test_init_app_creates_db_root_user(app, db_before_init):
+    # Given
+    db = db_before_init
+    security = db.security
+    password = app.config["PIGAL_DB_ROOT_PASSWORD"]
+
+    # When
+    db.init_app(app)
+
+    # Then
+    security.create_user.assert_called_with("root", password)
+
+
+def test_init_app_adds_login_view_to_admin(app, db_before_init):
+    # Given
+    db = db_before_init
+    admin = db.admin
+    login_view = db.login_view
+
+    # When
+    db.init_app(app)
+
+    # Then
+    admin.add_view.assert_called_once_with(login_view)
+
+
+def test_init_app_calls_db_admin_init_app(app, db_before_init):
+    # Given
+    db = db_before_init
+    admin = db.admin
+
+    # When
+    db.init_app(app)
+
+    # Then
+    admin.init_app.assert_called_once_with(app)
 
 
 def test_init_app_registers_as_extension(app, db_before_init):

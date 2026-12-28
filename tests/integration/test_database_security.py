@@ -2,13 +2,14 @@ import pytest
 from unittest.mock import MagicMock
 from flask import Flask
 from pigal_flask.extensions import ProjectDB
-from pigal_flask.mixins import DBSecurityMixin
 
 
 @pytest.fixture(scope="module")
-def db():
+def db(tmp_path_factory):
     # Given
     registry = MagicMock()
+    registry.project_dir = tmp_path_factory.mktemp("test")
+    (registry.project_dir / "databases").mkdir(parents=True)
     db = ProjectDB(registry)
 
     class Item(db.Model):
@@ -25,9 +26,11 @@ def app(db):
     app.config.update(
         PIGAL_PROJECT_NAME="demo",
         PIGAL_DB_URI_TEMPLATE="sqlite:///:memory:",
+        PIGAL_DB_SECURITY_PATH="{project_dir}/databases/.dbstore",
+        PIGAL_DB_SECURITY_KEY="my-secret",
+        PIGAL_DB_ROOT_PASSWORD="admin",
     )
     db.init_app(app)
-    print(app.extensions)
     with app.app_context():
         db.create_all()
     return app
@@ -39,43 +42,6 @@ def client(app):
     return app.test_client()
 
 
-class FakeDBSecurity(DBSecurityMixin):
-
-    def __init__(self):
-        super().__init__()
-        self._current = None
-        self._passwords = {}
-
-    def create_user(self, identifier, password):
-        self._passwords[identifier] = password
-
-    def login(self, identifier, password):
-        if password == self._passwords.get(identifier):
-            self._current = identifier
-            return True
-
-    def logout(self):
-        self._current = None
-
-    def get_current_user(self):
-        return self._current
-
-    def is_authenticated(self, user):
-        return user is not None
-
-    def on_unauthenticated(self):
-        return "Login Please"
-
-
-@pytest.fixture
-def security(db):
-    # Given
-    security = FakeDBSecurity()
-    db.security = security
-    return security
-
-
-@pytest.mark.usefixtures("security")
 def test_get_admin_page(client):
     # When
     response = client.get("/admin/")
@@ -85,10 +51,10 @@ def test_get_admin_page(client):
     assert response.status_code == 200
 
 
-def test_get_model_page_if_authenticated_user(security, client):
+def test_get_model_page_if_authenticated_user(db, client):
     # Given
-    security.create_user("admin", "admin")
-    security.login("admin", "admin")
+    db.security.create_user("admin", "admin")
+    db.security.login("admin", "admin")
 
     # When
     response = client.get("/admin/item/")
@@ -97,25 +63,24 @@ def test_get_model_page_if_authenticated_user(security, client):
     assert response.status_code == 200
 
 
-def test_get_login_page_if_unauthenticated_user(security, client):
+def test_get_login_page_if_unauthenticated_user(db, client):
     # Given
-    security.logout()
+    db.security.logout()
 
     # When
     response = client.get("/admin/item/")
 
     # Then
-    print(response.data)
-    assert response.data == b"Login Please"
+    assert response.status_code == 302
 
 
-def test_get_login_page_if_invalid_password(security, client):
+def test_get_login_page_if_invalid_password(db, client):
     # Given
-    security.create_user("admin", "admin")
-    security.login("admin", "fake")
+    db.security.create_user("admin", "admin")
+    db.security.login("admin", "fake")
 
     # When
     response = client.get("/admin/item/")
 
     # Then
-    assert response.data == b"Login Please"
+    assert response.status_code == 302

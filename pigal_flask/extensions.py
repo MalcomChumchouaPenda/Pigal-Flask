@@ -10,19 +10,15 @@ from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 
 from .exceptions import InvalidProjectStructure
-from .mixins import (
-    RBACErrorHandlerMixin,
-    RBACServiceMixin,
-    ConfigCheckerMixin,
-    DBSecurityMixin,
-)
-
+from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
 from .components import (
     UINavigation,
     UIBlueprint,
     DBAdmin,
     DBModel,
     DBModelView,
+    DBLoginView,
+    DBSecurity,
     APINamespace,
     APIService,
 )
@@ -209,6 +205,9 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
     required_config = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
+        "PIGAL_DB_SECURITY_PATH",
+        "PIGAL_DB_SECURITY_KEY",
+        "PIGAL_DB_ROOT_PASSWORD",
     )
 
     def __init__(self, registry, *args, **kwargs):
@@ -216,7 +215,8 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         super().__init__(*args, **kwargs)
         self.registry = registry
         self.admin = DBAdmin()
-        self.security = None
+        self.security = DBSecurity()
+        self.login_view = DBLoginView()
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
@@ -224,16 +224,19 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         self.check_config(app.config)
         self._prepare_default_db(app)
         self._prepare_modules_db(app)
-        self._configure_db_security()
+        self._configure_db_security(app.config)
         self.admin.init_app(app)
         super().init_app(app)
 
-    def _configure_db_security(self):
-        service_path = "modules/auth/services"
-        service_classes = self.registry.find_subclasses(service_path, DBSecurityMixin)
-        if len(service_classes) > 0:
-            service_cls = service_classes[0]
-            self.security = service_cls()
+    def _configure_db_security(self, config):
+        kwargs = dict(project_dir=self.registry.project_dir)
+        path = config["PIGAL_DB_SECURITY_PATH"]
+        key = config["PIGAL_DB_SECURITY_KEY"]
+        pwd = config["PIGAL_DB_ROOT_PASSWORD"]
+        security = self.security
+        security.init_store(path.format_map(kwargs), key)
+        security.create_user("root", pwd)
+        self.admin.add_view(self.login_view)
 
     def _prepare_default_db(self, app):
         registry = self.registry

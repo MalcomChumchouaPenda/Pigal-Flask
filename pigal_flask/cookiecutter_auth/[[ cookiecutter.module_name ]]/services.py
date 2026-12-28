@@ -1,6 +1,5 @@
-from flask import redirect, url_for, request
 from flask_login import current_user
-from pigal_flask.mixins import RBACServiceMixin, DBSecurityMixin
+from pigal_flask.mixins import RBACServiceMixin
 from app.extensions import login_manager
 from .models import USERS
 
@@ -30,32 +29,3 @@ class RBAC(RBACServiceMixin):
         for permission in permissions:
             if permission in user.permissions:
                 return True
-
-
-class DBSecurity(DBSecurityMixin):
-
-    def __init__(self):
-        super().__init__()
-        self._current = None
-        self._passwords = {}
-        self.create_user("demo", "demo")
-
-    def create_user(self, identifier, password):
-        self._passwords[identifier] = password
-
-    def login(self, identifier, password):
-        if password == self._passwords.get(identifier):
-            self._current = identifier
-            return True
-
-    def logout(self):
-        self._current = None
-
-    def get_current_user(self):
-        return self._current
-
-    def is_authenticated(self, user):
-        return user is not None
-
-    def on_unauthenticated(self):
-        return redirect(url_for("db.login", next=request.url))
