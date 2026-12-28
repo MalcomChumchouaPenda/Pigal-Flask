@@ -30,9 +30,9 @@ def manager():
 
 def test_has_default_templates_dir(manager):
     # Given
-    from pigal_flask import components
+    from pigal_flask import managers
 
-    expected = os.path.dirname(components.__file__)
+    expected = os.path.dirname(managers.__file__)
 
     # When / Then
     assert manager.templates_dir == expected

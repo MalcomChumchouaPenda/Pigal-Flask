@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import APINamespace
+from pigal_flask.components.api import APINamespace
 
 
 # ----------------------------------------------------
@@ -41,7 +41,7 @@ def test_extends_rbac_protection_mixin():
 def ns(monkeypatch):
     # Given
     init_method_name = "init_rbac_protection"
-    mixin_name = "pigal_flask.components.RBACProtectionMixin"
+    mixin_name = "pigal_flask.components.api.RBACProtectionMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     return APINamespace("my_demo")
 

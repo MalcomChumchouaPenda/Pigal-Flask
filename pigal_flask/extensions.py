@@ -11,17 +11,9 @@ from flask_sqlalchemy import SQLAlchemy
 
 from .exceptions import InvalidProjectStructure
 from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
-from .components import (
-    UINavigation,
-    UIBlueprint,
-    DBAdmin,
-    DBModel,
-    DBModelView,
-    DBSecurityView,
-    DBSecurity,
-    APINamespace,
-    APIService,
-)
+from .components.ui import UINavigation, UIBlueprint
+from .components.api import APINamespace, APIService
+from .components.db import DBAdmin, DBModel, DBModelView, DBSecurityView, DBSecurity
 
 
 class ProjectRegistry:

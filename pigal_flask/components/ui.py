@@ -1,0 +1,136 @@
+import os
+import importlib
+from flask import Blueprint, current_app
+from ..mixins import RBACProtectionMixin, NamingMixin
+
+
+class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
+
+    def __init__(self, name, import_name, **kwargs):
+        kwargs.setdefault("template_folder", "./templates")
+        kwargs.setdefault("url_prefix", self.__generate_prefix(name))
+        super().__init__(name, import_name, **kwargs)
+        self.init_rbac_protection("ui")
+
+    def __generate_prefix(self, name):
+        if name == "home":
+            return "/"
+        return "/" + self.to_kebab_case(name)
+
+
+class UINavigation:
+
+    def __init__(self):
+        super().__init__()
+        self._entries = []
+        self.menus = {}
+
+    def add_menu(self, id, label=None, to=None):
+        self._entries.append(dict(id=id, label=label, parent=to))
+
+    def add_link(self, id, label=None, to=None, endpoint=None, url=None):
+        link = dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
+        self._entries.append(link)
+
+    def build_navigation(self):
+        self.add_menu("public_primary_nav")
+        self.add_menu("public_secondary_nav")
+        self.add_menu("public_utility_nav")
+        self.add_menu("public_account_nav")
+        self.add_menu("public_legal_nav")
+        self.add_menu("public_social_nav")
+        self.add_menu("auth_primary_nav")
+        self.add_menu("auth_utility_nav")
+        self.add_menu("dashboard_primary_nav")
+        self.add_menu("dashboard_secondary_nav")
+        self.add_menu("dashboard_utility_nav")
+        self.add_menu("dashboard_account_nav")
+
+    def build_menus(self):
+        self.__create_all_menus()
+        self.__build_menu_tree()
+
+    def __create_all_menus(self):
+        menus = self.menus
+        for entry in self._entries:
+            if "url" in entry or "endpoint" in entry:
+                continue
+            menus[entry["id"]] = {
+                "id": entry["id"],
+                "label": entry["label"],
+                "children": [],
+            }
+
+    def __build_menu_tree(self):
+        menus = self.menus
+        for entry in self._entries:
+            child_id = entry["id"]
+            parent_id = entry.pop("parent")
+            if parent_id is not None:
+                if "url" in entry or "endpoint" in entry:
+                    child = entry.copy()
+                else:
+                    child = menus[child_id]
+                parent = menus[parent_id]
+                parent["children"].append(child)
+
+    @classmethod
+    def _find_navigations(cls, app):
+        app.logger.debug("looking for navigations...")
+        project_dir = os.path.dirname(app.instance_path)
+        while "app" in project_dir:
+            project_dir = os.path.dirname(project_dir)
+
+        modules_dir = os.path.join(project_dir, "modules")
+        if os.path.isdir(modules_dir):
+            for module_name in os.listdir(modules_dir):
+                if module_name.startswith("_"):
+                    continue
+                cls.__import_navigation(modules_dir, module_name)
+
+    @classmethod
+    def __import_navigation(cls, modules_dir, module_name):
+        module_dir = os.path.join(modules_dir, module_name)
+        for file_name in ("navigation", "pages"):
+            file_path = os.path.join(module_dir, f"{file_name}.py")
+            if os.path.isfile(file_path):
+                root = f"modules.{module_name}.{file_name}"
+                importlib.import_module(root)
+
+    def can_access_url(self, url, user):
+        adapter = current_app.url_map.bind("localhost")
+        endpoint, _ = adapter.match(url)
+        return self.can_access_endpoint(endpoint, user)
+
+    def can_access_endpoint(self, endpoint, user):
+        rbac = current_app.extensions["rbac"]
+        view = current_app.view_functions.get(endpoint)
+        if hasattr(view, "_login_required"):
+            return rbac.is_authenticated(user)
+        elif hasattr(view, "_accepted_roles"):
+            roles = view._accepted_roles
+            return rbac.has_roles(user, *roles)
+        elif hasattr(view, "_accepted_permissions"):
+            permissions = view._accepted_permissions
+            return rbac.has_permissions(user, *permissions)
+        return True
+
+    def visible_menu(self, root):
+        rbac = current_app.extensions["rbac"]
+        user = rbac.get_current_user()
+        return self.__check_menu(self.menus[root], user)
+
+    def __check_menu(self, menu, user):
+        selected = []
+        for child in menu["children"]:
+            if "children" in child:
+                submenu = self.__check_menu(child, user)
+                if len(submenu["children"]) > 0:
+                    selected.append(submenu)
+            elif child["endpoint"] is not None:
+                if self.can_access_endpoint(child["endpoint"], user):
+                    selected.append(child)
+            elif child["url"] is not None:
+                if self.can_access_url(child["url"], user):
+                    selected.append(child)
+        return {"id": menu["id"], "label": menu["label"], "children": selected}

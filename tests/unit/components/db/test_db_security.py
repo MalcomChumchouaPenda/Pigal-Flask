@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import DBSecurity
+from pigal_flask.components.db import DBSecurity
 
 
 # ---------------------------------------------------
@@ -68,7 +68,7 @@ def configured_security(security):
 def json(monkeypatch):
     # Given
     mock_json = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.json", mock_json)
+    monkeypatch.setattr("pigal_flask.components.db.json", mock_json)
     return mock_json
 
 
@@ -220,7 +220,7 @@ def test_has_authenticated_user_checks_with_current_user(security, user, expecte
 def request_(monkeypatch):
     # Given
     mock_request = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.request", mock_request)
+    monkeypatch.setattr("pigal_flask.components.db.request", mock_request)
     return mock_request
 
 
@@ -228,7 +228,7 @@ def request_(monkeypatch):
 def url_for(monkeypatch):
     # Given
     mock_url_for = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.url_for", mock_url_for)
+    monkeypatch.setattr("pigal_flask.components.db.url_for", mock_url_for)
     return mock_url_for
 
 
@@ -236,7 +236,7 @@ def url_for(monkeypatch):
 def redirect(monkeypatch):
     # Given
     mock_redirect = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.redirect", mock_redirect)
+    monkeypatch.setattr("pigal_flask.components.db.redirect", mock_redirect)
     return mock_redirect
 
 

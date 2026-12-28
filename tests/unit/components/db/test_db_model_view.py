@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock
 from flask_sqlalchemy import SQLAlchemy
-from pigal_flask.components import DBModelView
+from pigal_flask.components.db import DBModelView
 
 # ----------------------------------------------------
 #  HIERARCHY
@@ -54,7 +54,7 @@ def test_generates_category_from_bind_key(db, model_cls):
 def current_app(monkeypatch):
     # Given
     mock_app = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.current_app", mock_app)
+    monkeypatch.setattr("pigal_flask.components.db.current_app", mock_app)
     return mock_app
 
 

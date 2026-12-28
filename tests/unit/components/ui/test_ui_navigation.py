@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import UINavigation
+from pigal_flask.components.ui import UINavigation
 
 
 # ----------------------------------------------------
@@ -202,7 +202,7 @@ def test_build_menus_with_link_entries(nav):
 def current_app(monkeypatch):
     # Given
     mock_app = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.current_app", mock_app)
+    monkeypatch.setattr("pigal_flask.components.ui.current_app", mock_app)
     return mock_app
 
 

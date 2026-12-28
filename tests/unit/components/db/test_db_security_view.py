@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import DBSecurityView
+from pigal_flask.components.db import DBSecurityView
 
 
 # ---------------------------------------------------
@@ -59,7 +59,7 @@ def app():
 def url_for(monkeypatch):
     # Given
     mock_url_for = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.url_for", mock_url_for)
+    monkeypatch.setattr("pigal_flask.components.db.url_for", mock_url_for)
     return mock_url_for
 
 
@@ -67,7 +67,7 @@ def url_for(monkeypatch):
 def redirect(monkeypatch):
     # Given
     mock_redirect = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.redirect", mock_redirect)
+    monkeypatch.setattr("pigal_flask.components.db.redirect", mock_redirect)
     return mock_redirect
 
 
@@ -128,7 +128,7 @@ def test_index_redirects_to_login_endpoint_with_unauthenticated_user(
 def request_(monkeypatch):
     # Given
     mock_request = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.request", mock_request)
+    monkeypatch.setattr("pigal_flask.components.db.request", mock_request)
     return mock_request
 
 
@@ -172,7 +172,7 @@ def test_login_redirects_to_admin_index_if_login_success(
 def flash(monkeypatch):
     # Given
     mock_flash = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.flash", mock_flash)
+    monkeypatch.setattr("pigal_flask.components.db.flash", mock_flash)
     return mock_flash
 
 

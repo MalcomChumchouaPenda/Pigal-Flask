@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components import UIBlueprint
+from pigal_flask.components.ui import UIBlueprint
 
 
 # ----------------------------------------------------
@@ -40,7 +40,9 @@ def test_extends_rbac_protection_mixin():
 @pytest.fixture
 def bp(monkeypatch):
     # Given
-    init_method_name = "pigal_flask.components.RBACProtectionMixin.init_rbac_protection"
+    init_method_name = (
+        "pigal_flask.components.ui.RBACProtectionMixin.init_rbac_protection"
+    )
     monkeypatch.setattr(init_method_name, MagicMock())
     return UIBlueprint("my_demo", __name__)
 
@@ -67,7 +69,9 @@ def test_has_generated_url_prefix(bp):
 
 def test_has_no_prefix_for_home(monkeypatch):
     # Given
-    init_method_name = "pigal_flask.components.RBACProtectionMixin.init_rbac_protection"
+    init_method_name = (
+        "pigal_flask.components.ui.RBACProtectionMixin.init_rbac_protection"
+    )
     monkeypatch.setattr(init_method_name, MagicMock())
     bp = UIBlueprint("home", __name__)
 

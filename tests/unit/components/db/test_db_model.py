@@ -1,6 +1,6 @@
 import pytest
 from flask_sqlalchemy import SQLAlchemy
-from pigal_flask.components import DBModel
+from pigal_flask.components.db import DBModel
 
 
 def test_extends_declarative_base():
