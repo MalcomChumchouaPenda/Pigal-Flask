@@ -49,8 +49,8 @@ def ui():
 def nav(ui):
     # Given
     nav = ui.navigation
-    nav.add_menu("main")
-    nav.add_link("hello", to="main", label="Hello", endpoint="demo.hello")
+    nav.add_nav("main")
+    nav.add_link("hello", "main", label="Hello", endpoint="demo.hello")
     nav.build_menus()
     return nav
 

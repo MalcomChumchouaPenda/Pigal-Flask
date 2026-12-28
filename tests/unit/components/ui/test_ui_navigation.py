@@ -29,19 +29,19 @@ def test_has_public_menus_dict(nav):
 # ----------------------------------------------------
 
 
-def test_add_menu_as_root_menu(nav):
+def test_add_nav_create_entry_without_parent_and_label(nav):
     # When
-    nav.add_menu("sidebar", label="Demo")
+    nav.add_nav("sidebar")
 
     # Then
     assert nav._entries[0]["id"] == "sidebar"
-    assert nav._entries[0]["label"] == "Demo"
+    assert nav._entries[0]["label"] == None
     assert nav._entries[0]["parent"] == None
 
 
-def test_add_menu_as_child_menu(nav):
+def test_add_menu_create_entry_with_parent_label(nav):
     # When
-    nav.add_menu("users", to="sidebar", label="Users")
+    nav.add_menu("users", "sidebar", label="Users")
 
     # Then
     assert nav._entries[0]["id"] == "users"
@@ -54,11 +54,11 @@ def test_add_menu_as_child_menu(nav):
 # ----------------------------------------------------
 
 
-def test_add_link_to_menu_with_endpoint(nav):
+def test_add_link_creates_entry_with_parent_and_label(nav):
     # When
     nav.add_link(
         "users.index",
-        to="sidebar",
+        "sidebar",
         label="All users",
         endpoint="users.index",
     )
@@ -67,23 +67,34 @@ def test_add_link_to_menu_with_endpoint(nav):
     assert nav._entries[0]["id"] == "users.index"
     assert nav._entries[0]["label"] == "All users"
     assert nav._entries[0]["parent"] == "sidebar"
-    assert nav._entries[0]["endpoint"] == "users.index"
 
 
-def test_add_link_to_menu_with_url(nav):
+def test_add_link_can_create_entry_with_endpoint(nav):
     # When
     nav.add_link(
         "users.index",
-        to="sidebar",
+        "sidebar",
+        label="All users",
+        endpoint="users.index",
+    )
+
+    # Then
+    assert nav._entries[0]["url"] == None
+    assert nav._entries[0]["endpoint"] == "users.index"
+
+
+def test_add_link_can_create_entry_with_url(nav):
+    # When
+    nav.add_link(
+        "users.index",
+        "sidebar",
         label="All users",
         url="/users/all",
     )
 
     # Then
-    assert nav._entries[0]["id"] == "users.index"
-    assert nav._entries[0]["label"] == "All users"
-    assert nav._entries[0]["parent"] == "sidebar"
     assert nav._entries[0]["url"] == "/users/all"
+    assert nav._entries[0]["endpoint"] == None
 
 
 # ----------------------------------------------------
@@ -110,13 +121,13 @@ def test_add_link_to_menu_with_url(nav):
 )
 def test_build_navigation_add_default_root_entries(nav, uid):
     # Given
-    nav.add_menu = MagicMock()
+    nav.add_nav = MagicMock()
 
     # When
     nav.build_navigation()
 
     # Then
-    nav.add_menu.assert_any_call(uid)
+    nav.add_nav.assert_any_call(uid)
 
 
 def test_build_menus_with_empty_entries(nav):

@@ -25,26 +25,29 @@ class UINavigation:
         self._entries = []
         self.menus = {}
 
-    def add_menu(self, id, label=None, to=None):
+    def add_nav(self, id):
+        self._entries.append(dict(id=id, label=None, parent=None))
+
+    def add_menu(self, id, to, label=None):
         self._entries.append(dict(id=id, label=label, parent=to))
 
-    def add_link(self, id, label=None, to=None, endpoint=None, url=None):
+    def add_link(self, id, to, label=None, endpoint=None, url=None):
         link = dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
         self._entries.append(link)
 
     def build_navigation(self):
-        self.add_menu("public_primary_nav")
-        self.add_menu("public_secondary_nav")
-        self.add_menu("public_utility_nav")
-        self.add_menu("public_account_nav")
-        self.add_menu("public_legal_nav")
-        self.add_menu("public_social_nav")
-        self.add_menu("auth_primary_nav")
-        self.add_menu("auth_utility_nav")
-        self.add_menu("dashboard_primary_nav")
-        self.add_menu("dashboard_secondary_nav")
-        self.add_menu("dashboard_utility_nav")
-        self.add_menu("dashboard_account_nav")
+        self.add_nav("public_primary_nav")
+        self.add_nav("public_secondary_nav")
+        self.add_nav("public_utility_nav")
+        self.add_nav("public_account_nav")
+        self.add_nav("public_legal_nav")
+        self.add_nav("public_social_nav")
+        self.add_nav("auth_primary_nav")
+        self.add_nav("auth_utility_nav")
+        self.add_nav("dashboard_primary_nav")
+        self.add_nav("dashboard_secondary_nav")
+        self.add_nav("dashboard_utility_nav")
+        self.add_nav("dashboard_account_nav")
 
     def build_menus(self):
         self.__create_all_menus()
