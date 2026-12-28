@@ -198,7 +198,7 @@ def test_init_app_loads_models_files(app, db_before_init, registry):
     registry.load_modules.assert_any_call("modules.*/models")
 
 
-def test_init_app_loads_admins_files(app, db_before_init, registry):
+def test_init_app_finds_db_model_view_subclasses(app, db_before_init, registry):
     # Given
     db = db_before_init
 
@@ -206,7 +206,33 @@ def test_init_app_loads_admins_files(app, db_before_init, registry):
     db.init_app(app)
 
     # Then
-    registry.load_modules.assert_any_call("modules.*/admin")
+    registry.find_subclasses.assert_called_with("modules.*/admin", db.ModelView)
+
+
+def test_init_app_creates_db_model_views_instances(app, db_before_init, registry):
+    # Given
+    db = db_before_init
+    view_cls = MagicMock()
+    registry.find_subclasses.return_value = [view_cls]
+
+    # When
+    db.init_app(app)
+
+    # Then
+    view_cls.assert_called_with(view_cls.model, db.session)
+
+
+def test_init_app_adds_db_model_views_to_db_admin(app, db_before_init, registry):
+    # Given
+    db = db_before_init
+    view_cls = MagicMock()
+    registry.find_subclasses.return_value = [view_cls]
+
+    # When
+    db.init_app(app)
+
+    # Then
+    db.admin.add_view.assert_any_call(view_cls.return_value)
 
 
 def test_init_app_creates_sqlalchemy_database_uri(app, db_before_init):
@@ -274,7 +300,7 @@ def test_init_app_adds_login_view_to_admin(app, db_before_init):
     db.init_app(app)
 
     # Then
-    admin.add_view.assert_called_once_with(login_view)
+    admin.add_view.assert_any_call(login_view)
 
 
 def test_init_app_calls_db_admin_init_app(app, db_before_init):

@@ -10,10 +10,10 @@ from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 
 from .exceptions import InvalidProjectStructure
-from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
 from .components.ui import UINavigation, UIBlueprint
 from .components.api import APINamespace, APIService
 from .components.db import DBAdmin, DBModel, DBModelView, DBSecurityView, DBSecurity
+from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
 
 
 class ProjectRegistry:
@@ -219,6 +219,7 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         self._prepare_default_db(app)
         self._prepare_modules_db(app)
         self._configure_db_security(app.config)
+        self._configure_db_admin()
         self.admin.init_app(app)
         super().init_app(app)
 
@@ -247,7 +248,12 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
             bind_keys[module_id] = uri
             app.logger.debug(f"Prepare database: {module_id} => {uri}")
         app.config["SQLALCHEMY_BINDS"] = bind_keys
-        registry.load_modules("modules.*/admin")
+
+    def _configure_db_admin(self):
+        registry = self.registry
+        for view_cls in registry.find_subclasses("modules.*/admin", self.ModelView):
+            view = view_cls(view_cls.model, self.session)
+            self.admin.add_view(view)
 
     @classmethod
     def _prepare_uri(cls, app, registry, module_id):
