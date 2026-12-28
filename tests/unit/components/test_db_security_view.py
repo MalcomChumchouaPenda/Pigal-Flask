@@ -29,7 +29,7 @@ def view():
 
 def test_has_default_name(view):
     # When / Then
-    assert view.name == ""
+    assert view.name == ".."
 
 
 def test_has_default_endpoint(view):

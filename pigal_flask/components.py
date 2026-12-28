@@ -221,7 +221,7 @@ class DBModelView(ModelView):
 class DBSecurityView(BaseView):
 
     def __init__(self, **kwargs):
-        kwargs["name"] = ""
+        kwargs["name"] = ".."
         kwargs["endpoint"] = "db_security_view"
         kwargs["url"] = "/admin/auth"
         super().__init__(**kwargs)
