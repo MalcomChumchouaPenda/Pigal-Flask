@@ -115,50 +115,50 @@ class NamingMixin:
 class UserServiceMixin(ABC):
 
     @abstractmethod
-    def create_user(self, userid, password, **kwargs):
+    def create_user(self, user_id, password, **kwargs):
         pass
 
     @abstractmethod
-    def delete_user(self, userid):
+    def delete_user(self, user_id):
         pass
 
     @abstractmethod
-    def get_user(self, userid):
+    def get_user(self, user_id):
         pass
 
     @abstractmethod
-    def edit_user(self, userid, **kwargs):
+    def edit_user(self, user_id, **kwargs):
         pass
 
     @abstractmethod
-    def change_password(self, userid, password):
+    def change_password(self, user_id, password):
         pass
 
 
 class RoleServiceMixin(ABC):
 
     @abstractmethod
-    def create_role(self, name, **kwargs):
+    def create_role(self, role_id, **kwargs):
         pass
 
     @abstractmethod
-    def get_role(self, name):
+    def get_role(self, role_id):
         pass
 
     @abstractmethod
-    def delete_role(self, name):
+    def delete_role(self, role_id):
         pass
 
     @abstractmethod
-    def edit_role(self, name, **kwargs):
+    def edit_role(self, role_id, **kwargs):
         pass
 
     @abstractmethod
-    def assign_role(self, user, role_name):
+    def assign_role(self, user, role_id):
         pass
 
     @abstractmethod
-    def revoke_role(self, user, role_name):
+    def revoke_role(self, user, role_id):
         pass
 
 
@@ -177,7 +177,7 @@ class AuthenticationServiceMixin(ABC):
         pass
 
     @abstractmethod
-    def is_authenticated(self, userid):
+    def is_authenticated(self, user_id):
         pass
 
     def has_authenticated_user(self):
@@ -188,17 +188,17 @@ class AuthenticationServiceMixin(ABC):
 class AuthorizationServiceMixin(ABC):
 
     @abstractmethod
-    def has_role(self, user, role):
+    def has_role(self, user, role_id):
         pass
 
     @abstractmethod
     def has_permission(self, user, permission):
         pass
 
-    def has_roles(self, user, *roles):
+    def has_roles(self, user, *role_ids):
         method = self.has_role
-        for role in roles:
-            if method(user, role):
+        for role_id in role_ids:
+            if method(user, role_id):
                 return True
         return False
 

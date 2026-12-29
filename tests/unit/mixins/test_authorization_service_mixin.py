@@ -23,12 +23,12 @@ def test_has_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_has_role_requires_user_and_permission():
+def test_has_role_requires_user_and_role_id():
     # Given
     signature = inspect.signature(AuthorizationServiceMixin.has_role)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "user", "role"]
+    assert list(signature.parameters) == ["self", "user", "role_id"]
 
 
 def test_has_permission_as_abstract_method():

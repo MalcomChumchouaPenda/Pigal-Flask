@@ -109,36 +109,36 @@ class DBSecurity(DBSecurityMixin):
     def save_store(self, data):
         self.store_path.write_text(json.dumps(data))
 
-    def create_user(self, userid, password):
+    def create_user(self, user_id, password):
         store = self.load_store()
-        store[userid] = password
+        store[user_id] = password
         self.save_store(store)
 
-    def change_password(self, userid, password):
+    def change_password(self, user_id, password):
         store = self.load_store()
-        store[userid] = password
+        store[user_id] = password
         self.save_store(store)
 
-    def edit_user(self, userid, **kwargs):
+    def edit_user(self, user_id, **kwargs):
         pass
 
-    def get_user(self, userid):
+    def get_user(self, user_id):
         store = self.load_store()
-        if userid in store:
-            return userid
+        if user_id in store:
+            return user_id
         return None
 
-    def delete_user(self, userid):
+    def delete_user(self, user_id):
         store = self.load_store()
-        store.pop(userid)
+        store.pop(user_id)
         self.save_store(store)
 
     def login(self, credentials):
         store = self.load_store()
-        userid = credentials.get("userid")
+        user_id = credentials.get("user_id")
         password = credentials.get("password")
-        if password == store.get(userid):
-            self._current_user = userid
+        if password == store.get(user_id):
+            self._current_user = user_id
             return True
         return False
 

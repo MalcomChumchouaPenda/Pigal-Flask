@@ -147,13 +147,13 @@ def test_delete_user_stores_updated_data(security):
     security.save_store.assert_called_with({})
 
 
-@pytest.mark.parametrize("userid, expected", [("demo", "demo"), ("any", None)])
-def test_get_user_returns_stored_userid(security, userid, expected):
+@pytest.mark.parametrize("user_id, expected", [("demo", "demo"), ("any", None)])
+def test_get_user_returns_stored_user_id(security, user_id, expected):
     # Given
     security.load_store = MagicMock(return_value={"demo": "demo"})
 
     # When
-    result = security.get_user(userid)
+    result = security.get_user(user_id)
 
     # Then
     assert result == expected
@@ -191,19 +191,19 @@ def test_change_password_stores_updated_data(security):
 
 
 @pytest.mark.parametrize(
-    "userid, password, expected",
+    "user_id, password, expected",
     [
         ("demo", "demo", True),
         ("demo", "admin", False),
         ("admin", "admin", False),
     ],
 )
-def test_login_checks_credentials(security, userid, password, expected):
+def test_login_checks_credentials(security, user_id, password, expected):
     # Given
     security.load_store = MagicMock(return_value={"demo": "demo"})
 
     # When
-    credentials = dict(userid=userid, password=password)
+    credentials = dict(user_id=user_id, password=password)
     result = security.login(credentials)
 
     # Then
@@ -211,19 +211,19 @@ def test_login_checks_credentials(security, userid, password, expected):
 
 
 @pytest.mark.parametrize(
-    "userid, password, expected",
+    "user_id, password, expected",
     [
         ("demo", "demo", "demo"),
         ("demo", "admin", None),
         ("admin", "admin", None),
     ],
 )
-def test_login_updates_current_user(security, userid, password, expected):
+def test_login_updates_current_user(security, user_id, password, expected):
     # Given
     security.load_store = MagicMock(return_value={"demo": "demo"})
 
     # When
-    credentials = dict(userid=userid, password=password)
+    credentials = dict(user_id=user_id, password=password)
     security.login(credentials)
 
     # Then

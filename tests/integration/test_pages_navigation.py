@@ -21,19 +21,19 @@ class FakeAppSecurity(AppSecurityMixin):
         self._identity = None
         self._store = {}
 
-    def create_user(self, userid, password, **kwargs):
-        user = dict(id=userid, pwd=password, roles=[])
-        self._store[userid] = user
+    def create_user(self, user_id, password, **kwargs):
+        user = dict(id=user_id, pwd=password, roles=[])
+        self._store[user_id] = user
 
-    def get_user(self, userid):
-        return self._store[userid]
+    def get_user(self, user_id):
+        return self._store[user_id]
 
     def assign_role(self, user, role_name):
         user["roles"].append(role_name)
         return user
 
     def login(self, credentials):
-        user = self._store[credentials["userid"]]
+        user = self._store[credentials["user_id"]]
         self._identity = user
 
     def logout(self):
@@ -130,7 +130,7 @@ def test_get_visible_menu_if_authenticated_user(app, bp, api, user, nav):
 
     # When
     app.register_blueprint(bp)
-    credentials = dict(userid=user["id"])
+    credentials = dict(user_id=user["id"])
     api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menu("main")
@@ -165,7 +165,7 @@ def test_get_visible_menu_if_authorized_user(app, bp, api, user, nav):
 
     # When
     app.register_blueprint(bp)
-    credentials = dict(userid=user["id"])
+    credentials = dict(user_id=user["id"])
     api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menu("main")
@@ -184,7 +184,7 @@ def test_get_hidden_menu_if_unauthorized_user(app, bp, api, user, nav):
 
     # When
     app.register_blueprint(bp)
-    credentials = dict(userid=user["id"])
+    credentials = dict(user_id=user["id"])
     api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menu("main")

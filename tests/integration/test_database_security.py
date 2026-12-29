@@ -54,7 +54,7 @@ def test_get_admin_page(client):
 def test_get_model_page_if_authenticated_user(db, client):
     # Given
     db.security.create_user("admin", "admin")
-    db.security.login({"userid": "admin", "password": "admin"})
+    db.security.login({"user_id": "admin", "password": "admin"})
 
     # When
     response = client.get("/admin/item/")
@@ -77,7 +77,7 @@ def test_get_login_page_if_unauthenticated_user(db, client):
 def test_get_login_page_if_invalid_password(db, client):
     # Given
     db.security.create_user("admin", "admin")
-    db.security.login({"userid": "admin", "password": "fake"})
+    db.security.login({"user_id": "admin", "password": "fake"})
 
     # When
     response = client.get("/admin/item/")

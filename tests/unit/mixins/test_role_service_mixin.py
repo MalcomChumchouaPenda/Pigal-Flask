@@ -22,12 +22,12 @@ def test_create_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_create_role_requires_name():
+def test_create_role_requires_role_id():
     # Given
     signature = inspect.signature(RoleServiceMixin.create_role)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "name", "kwargs"]
+    assert list(signature.parameters) == ["self", "role_id", "kwargs"]
 
 
 def test_get_role_as_abstract_method():
@@ -38,12 +38,12 @@ def test_get_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_get_role_requires_name():
+def test_get_role_requires_role_id():
     # Given
     signature = inspect.signature(RoleServiceMixin.get_role)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "name"]
+    assert list(signature.parameters) == ["self", "role_id"]
 
 
 def test_delete_role_as_abstract_method():
@@ -54,12 +54,12 @@ def test_delete_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_delete_role_requires_name():
+def test_delete_role_requires_role_id():
     # Given
     signature = inspect.signature(RoleServiceMixin.delete_role)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "name"]
+    assert list(signature.parameters) == ["self", "role_id"]
 
 
 def test_edit_role_as_abstract_method():
@@ -70,12 +70,12 @@ def test_edit_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_edit_role_requires_name():
+def test_edit_role_requires_role_id():
     # Given
     signature = inspect.signature(RoleServiceMixin.edit_role)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "name", "kwargs"]
+    assert list(signature.parameters) == ["self", "role_id", "kwargs"]
 
 
 def test_assign_role_as_abstract_method():
@@ -86,12 +86,12 @@ def test_assign_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_assign_role_requires_user_and_role_name():
+def test_assign_role_requires_user_and_role_id():
     # Given
     signature = inspect.signature(RoleServiceMixin.assign_role)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "user", "role_name"]
+    assert list(signature.parameters) == ["self", "user", "role_id"]
 
 
 def test_revoke_role_as_abstract_method():
@@ -102,9 +102,9 @@ def test_revoke_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_revoke_role_requires_user_and_role_name():
+def test_revoke_role_requires_user_and_role_id():
     # Given
     signature = inspect.signature(RoleServiceMixin.revoke_role)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "user", "role_name"]
+    assert list(signature.parameters) == ["self", "user", "role_id"]

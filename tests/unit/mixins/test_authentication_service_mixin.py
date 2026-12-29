@@ -71,12 +71,12 @@ def test_is_authenticated_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_is_authenticated_requires_userid():
+def test_is_authenticated_requires_user_id():
     # Given
     signature = inspect.signature(AuthenticationServiceMixin.is_authenticated)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "userid"]
+    assert list(signature.parameters) == ["self", "user_id"]
 
 
 def test_has_authenticated_user_check_current_user_status():
