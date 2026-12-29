@@ -227,3 +227,19 @@ class AuthorizationServiceMixin(ABC):
             if method(user, permission):
                 return True
         return False
+
+
+class DBSecurityMixin(
+    UserServiceMixin,
+    AuthenticationServiceMixin,
+):
+    pass
+
+
+class AppSecurityMixin(
+    UserServiceMixin,
+    RoleServiceMixin,
+    AuthenticationServiceMixin,
+    AuthorizationServiceMixin,
+):
+    pass

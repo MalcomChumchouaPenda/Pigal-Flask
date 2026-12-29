@@ -8,20 +8,12 @@ from pigal_flask.components.db import DBSecurity
 # ----------------------------------------------------
 
 
-def test_extends_user_service_mixin():
+def test_extends_db_security_mixin():
     # Given
-    from pigal_flask.mixins import UserServiceMixin
+    from pigal_flask.mixins import DBSecurityMixin
 
     # When / Then
-    assert issubclass(DBSecurity, UserServiceMixin)
-
-
-def test_extends_authentication_service_mixin():
-    # Given
-    from pigal_flask.mixins import AuthenticationServiceMixin
-
-    # When / Then
-    assert issubclass(DBSecurity, AuthenticationServiceMixin)
+    assert issubclass(DBSecurity, DBSecurityMixin)
 
 
 # ---------------------------------------------------

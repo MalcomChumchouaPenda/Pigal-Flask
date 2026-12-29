@@ -1,13 +1,10 @@
 import json
-import base64
-import hashlib
 from pathlib import Path
 from flask import current_app, request, flash, url_for, redirect
 from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
-from cryptography.fernet import Fernet
-from ..mixins import UserServiceMixin, AuthenticationServiceMixin
+from ..mixins import DBSecurityMixin
 
 
 class DBAdmin(Admin):
@@ -92,7 +89,7 @@ class DBSecurityView(BaseView):
         return redirect(url_for("admin.index"))
 
 
-class DBSecurity(UserServiceMixin, AuthenticationServiceMixin):
+class DBSecurity(DBSecurityMixin):
 
     def __init__(self, registry):
         super().__init__()
