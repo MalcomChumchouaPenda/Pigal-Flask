@@ -155,6 +155,3 @@ class DBSecurity(UserServiceMixin, AuthenticationServiceMixin):
         if user is None:
             return False
         return self._current_user == user
-
-    def has_authenticated_user(self):
-        return self._current_user is not None
