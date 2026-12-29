@@ -218,11 +218,11 @@ def current_app(monkeypatch):
 
 
 @pytest.fixture
-def rbac(current_app):
+def api(current_app):
     # Given
-    rbac = MagicMock()
-    current_app.extensions = {"rbac": rbac}
-    return rbac
+    api = MagicMock()
+    current_app.extensions = {"api": api}
+    return api
 
 
 def test_can_access_endpoint_returns_true_by_default(nav, current_app):
@@ -238,7 +238,7 @@ def test_can_access_endpoint_returns_true_by_default(nav, current_app):
     assert result is True
 
 
-def test_can_access_endpoint_checks_login_required(nav, current_app, rbac):
+def test_can_access_endpoint_checks_login_required(nav, current_app, api):
     # Given
     user = MagicMock()
     view = lambda: True
@@ -249,11 +249,11 @@ def test_can_access_endpoint_checks_login_required(nav, current_app, rbac):
     result = nav.can_access_endpoint("any.page", user)
 
     # Then
-    rbac.is_authenticated.assert_called_with(user)
-    assert rbac.is_authenticated.return_value is result
+    api.security.is_authenticated.assert_called_with(user)
+    assert api.security.is_authenticated.return_value is result
 
 
-def test_can_access_endpoint_checks_accepted_roles(nav, current_app, rbac):
+def test_can_access_endpoint_checks_accepted_roles(nav, current_app, api):
     # Given
     user = MagicMock()
     view = lambda: True
@@ -264,11 +264,11 @@ def test_can_access_endpoint_checks_accepted_roles(nav, current_app, rbac):
     result = nav.can_access_endpoint("any.page", user)
 
     # Then
-    rbac.has_roles.assert_called_with(user, "admin", "user")
-    assert rbac.has_roles.return_value is result
+    api.security.has_roles.assert_called_with(user, "admin", "user")
+    assert api.security.has_roles.return_value is result
 
 
-def test_can_access_endpoint_checks_accepted_permissions(nav, current_app, rbac):
+def test_can_access_endpoint_checks_accepted_permissions(nav, current_app, api):
     # Given
     user = MagicMock()
     view = lambda: True
@@ -279,8 +279,8 @@ def test_can_access_endpoint_checks_accepted_permissions(nav, current_app, rbac)
     result = nav.can_access_endpoint("any.page", user)
 
     # Then
-    rbac.has_permissions.assert_called_with(user, "some.do")
-    assert rbac.has_permissions.return_value is result
+    api.security.has_permissions.assert_called_with(user, "some.do")
+    assert api.security.has_permissions.return_value is result
 
 
 def test_can_access_url_searchs_mapping_endpoint(nav, current_app):
@@ -346,12 +346,12 @@ def menus_with_endpoints():
 
 def test_visible_menus_checks_endpoint_access_with_current_user(
     nav,
-    rbac,
+    api,
     menus_with_endpoints,
 ):
     # Given
     user = MagicMock()
-    rbac.get_current_user.return_value = user
+    api.security.get_current_user.return_value = user
     nav.can_access_endpoint = MagicMock()
     nav.menus = menus_with_endpoints
 
@@ -366,12 +366,12 @@ def test_visible_menus_checks_endpoint_access_with_current_user(
 
 def test_visible_menus_checks_returns_accessible_links_with_endpoints(
     nav,
-    rbac,
+    api,
     menus_with_endpoints,
 ):
     # Given
     user = MagicMock()
-    rbac.get_current_user.return_value = user
+    api.security.get_current_user.return_value = user
     nav.can_access_endpoint = MagicMock(return_value=True)
     nav.menus = menus_with_endpoints
 
@@ -385,12 +385,12 @@ def test_visible_menus_checks_returns_accessible_links_with_endpoints(
 
 def test_visible_menus_ignores_unaccessible_links_with_endpoints(
     nav,
-    rbac,
+    api,
     menus_with_endpoints,
 ):
     # Given
     user = MagicMock()
-    rbac.get_current_user.return_value = user
+    api.security.get_current_user.return_value = user
     nav.can_access_endpoint = MagicMock(return_value=False)
     nav.menus = menus_with_endpoints
 
@@ -425,12 +425,12 @@ def menus_with_urls():
 
 def test_visible_menus_checks_url_access_with_current_user(
     nav,
-    rbac,
+    api,
     menus_with_urls,
 ):
     # Given
     user = MagicMock()
-    rbac.get_current_user.return_value = user
+    api.security.get_current_user.return_value = user
     nav.can_access_url = MagicMock()
     nav.menus = menus_with_urls
 
@@ -445,12 +445,12 @@ def test_visible_menus_checks_url_access_with_current_user(
 
 def test_visible_menus_checks_returns_accessible_links_with_urls(
     nav,
-    rbac,
+    api,
     menus_with_urls,
 ):
     # Given
     user = MagicMock()
-    rbac.get_current_user.return_value = user
+    api.security.get_current_user.return_value = user
     nav.can_access_url = MagicMock(return_value=True)
     nav.menus = menus_with_urls
 
@@ -464,12 +464,12 @@ def test_visible_menus_checks_returns_accessible_links_with_urls(
 
 def test_visible_menus_ignores_unaccessible_links_with_urls(
     nav,
-    rbac,
+    api,
     menus_with_urls,
 ):
     # Given
     user = MagicMock()
-    rbac.get_current_user.return_value = user
+    api.security.get_current_user.return_value = user
     nav.can_access_url = MagicMock(return_value=False)
     nav.menus = menus_with_urls
 

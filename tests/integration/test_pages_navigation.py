@@ -1,16 +1,39 @@
 import pytest
 from flask import Flask
-from pigal_flask.extensions import ProjectUI
-from pigal_flask.mixins import RBACServiceMixin
+from pigal_flask.extensions import ProjectUI, ProjectAPI
+from pigal_flask.mixins import AppSecurityMixin
 
 
-class FakeRBACService(RBACServiceMixin):
+class FakeAppSecurity(AppSecurityMixin):
+
+    delete_user = lambda: True
+    edit_user = lambda: True
+    change_password = lambda: True
+    create_role = lambda: True
+    delete_role = lambda: True
+    get_role = lambda: True
+    edit_role = lambda: True
+    revoke_role = lambda: True
+    has_permission = lambda: True
 
     def __init__(self):
         super().__init__()
         self._identity = None
+        self._store = {}
 
-    def login(self, user):
+    def create_user(self, userid, password, **kwargs):
+        user = dict(id=userid, pwd=password, roles=[])
+        self._store[userid] = user
+
+    def get_user(self, userid):
+        return self._store[userid]
+
+    def assign_role(self, user, role_name):
+        user["roles"].append(role_name)
+        return user
+
+    def login(self, credentials):
+        user = self._store[credentials["userid"]]
         self._identity = user
 
     def logout(self):
@@ -22,21 +45,16 @@ class FakeRBACService(RBACServiceMixin):
     def is_authenticated(self, user):
         return user is not None
 
-    def has_roles(self, user, *roles):
-        for role in roles:
-            if role in user["roles"]:
-                return True
-
-    def has_permissions(self, user, *permissions):
-        for permission in permissions:
-            if permission in user["permissions"]:
-                return True
+    def has_role(self, user, role):
+        return role in user["roles"]
 
 
 @pytest.fixture
-def rbac():
+def api():
     # Given
-    return FakeRBACService()
+    api = ProjectAPI()
+    api.security = FakeAppSecurity()
+    return api
 
 
 @pytest.fixture
@@ -56,10 +74,10 @@ def nav(ui):
 
 
 @pytest.fixture
-def app(ui, rbac):
+def app(ui, api):
     # Given
     app = Flask(__name__)
-    app.extensions["rbac"] = rbac
+    app.extensions["api"] = api
     app.extensions["ui"] = ui
     return app
 
@@ -73,17 +91,18 @@ def client(app):
 @pytest.fixture
 def bp(ui):
     # Given
-    bp = ui.Blueprint("demo", __name__)
-    return bp
+    return ui.Blueprint("demo", __name__)
 
 
 @pytest.fixture
-def user():
-    return {
-        "name": "user_1",
-        "roles": ["role_a", "role_b"],
-        "permissions": ["do_x", "do_y"],
-    }
+def user(api):
+    # Given
+    security = api.security
+    security.create_user("user_1", "0000")
+    user = security.get_user("user_1")
+    user = security.assign_role(user, "role_a")
+    user = security.assign_role(user, "role_b")
+    return user
 
 
 def test_get_visible_menu_without_restriction(app, bp, nav):
@@ -102,7 +121,7 @@ def test_get_visible_menu_without_restriction(app, bp, nav):
     assert menu["children"][0]["label"] == "Hello"
 
 
-def test_get_visible_menu_if_authenticated_user(app, bp, rbac, user, nav):
+def test_get_visible_menu_if_authenticated_user(app, bp, api, user, nav):
     # Given
     @bp.route("/hello")
     @bp.require_login
@@ -111,7 +130,8 @@ def test_get_visible_menu_if_authenticated_user(app, bp, rbac, user, nav):
 
     # When
     app.register_blueprint(bp)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menu("main")
 
@@ -136,7 +156,7 @@ def test_get_hidden_menu_if_unauthenticated_user(app, bp, nav):
     assert menu["children"] == []
 
 
-def test_get_visible_menu_if_authorized_user(app, bp, rbac, user, nav):
+def test_get_visible_menu_if_authorized_user(app, bp, api, user, nav):
     # Given
     @bp.route("/hello")
     @bp.accept_roles("role_a")
@@ -145,7 +165,8 @@ def test_get_visible_menu_if_authorized_user(app, bp, rbac, user, nav):
 
     # When
     app.register_blueprint(bp)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menu("main")
 
@@ -154,7 +175,7 @@ def test_get_visible_menu_if_authorized_user(app, bp, rbac, user, nav):
     assert menu["children"][0]["label"] == "Hello"
 
 
-def test_get_hidden_menu_if_unauthorized_user(app, bp, rbac, user, nav):
+def test_get_hidden_menu_if_unauthorized_user(app, bp, api, user, nav):
     # Given
     @bp.route("/hello")
     @bp.accept_roles("role_c")
@@ -163,7 +184,8 @@ def test_get_hidden_menu_if_unauthorized_user(app, bp, rbac, user, nav):
 
     # When
     app.register_blueprint(bp)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menu("main")
 

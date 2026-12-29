@@ -54,9 +54,9 @@ class RBACProtectionMixin:
         @wraps(func)
         def wrapper(*args, **kwargs):
             extensions = current_app.extensions
-            rbac = extensions["rbac"]
-            user = rbac.get_current_user()
-            if not rbac.is_authenticated(user):
+            security = extensions["api"].security
+            user = security.get_current_user()
+            if not security.is_authenticated(user):
                 error_handler = extensions[self.rbac_error_handler_id]
                 return error_handler.handle_unauthenticated()
             return func(*args, **kwargs)
@@ -69,12 +69,12 @@ class RBACProtectionMixin:
             @wraps(func)
             def wrapper(*args, **kwargs):
                 extensions = current_app.extensions
-                rbac = extensions["rbac"]
-                user = rbac.get_current_user()
-                if not rbac.is_authenticated(user):
+                security = extensions["api"].security
+                user = security.get_current_user()
+                if not security.is_authenticated(user):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
-                if not rbac.has_roles(user, *roles):
+                if not security.has_roles(user, *roles):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
@@ -89,12 +89,12 @@ class RBACProtectionMixin:
             @wraps(func)
             def wrapper(*args, **kwargs):
                 extensions = current_app.extensions
-                rbac = extensions["rbac"]
-                user = rbac.get_current_user()
-                if not rbac.is_authenticated(user):
+                security = extensions["api"].security
+                user = security.get_current_user()
+                if not security.is_authenticated(user):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
-                if not rbac.has_permissions(user, *permissions):
+                if not security.has_permissions(user, *permissions):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)

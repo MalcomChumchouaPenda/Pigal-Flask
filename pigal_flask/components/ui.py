@@ -106,21 +106,22 @@ class UINavigation:
         return self.can_access_endpoint(endpoint, user)
 
     def can_access_endpoint(self, endpoint, user):
-        rbac = current_app.extensions["rbac"]
         view = current_app.view_functions.get(endpoint)
+        api = current_app.extensions["api"]
+        security = api.security
         if hasattr(view, "_login_required"):
-            return rbac.is_authenticated(user)
+            return security.is_authenticated(user)
         elif hasattr(view, "_accepted_roles"):
             roles = view._accepted_roles
-            return rbac.has_roles(user, *roles)
+            return security.has_roles(user, *roles)
         elif hasattr(view, "_accepted_permissions"):
             permissions = view._accepted_permissions
-            return rbac.has_permissions(user, *permissions)
+            return security.has_permissions(user, *permissions)
         return True
 
     def visible_menu(self, root):
-        rbac = current_app.extensions["rbac"]
-        user = rbac.get_current_user()
+        api = current_app.extensions["api"]
+        user = api.security.get_current_user()
         return self.__check_menu(self.menus[root], user)
 
     def __check_menu(self, menu, user):

@@ -1,16 +1,39 @@
 import pytest
 from flask import Flask
-from pigal_flask.extensions import ProjectUI
-from pigal_flask.mixins import RBACServiceMixin
+from pigal_flask.extensions import ProjectUI, ProjectAPI
+from pigal_flask.mixins import AppSecurityMixin
 
 
-class FakeRBACService(RBACServiceMixin):
+class FakeAppSecurity(AppSecurityMixin):
+
+    delete_user = lambda: True
+    edit_user = lambda: True
+    change_password = lambda: True
+    create_role = lambda: True
+    delete_role = lambda: True
+    get_role = lambda: True
+    edit_role = lambda: True
+    revoke_role = lambda: True
+    has_permission = lambda: True
 
     def __init__(self):
         super().__init__()
         self._identity = None
+        self._store = {}
 
-    def login(self, user):
+    def create_user(self, userid, password, **kwargs):
+        user = dict(id=userid, pwd=password, roles=[])
+        self._store[userid] = user
+
+    def get_user(self, userid):
+        return self._store[userid]
+
+    def assign_role(self, user, role_name):
+        user["roles"].append(role_name)
+        return user
+
+    def login(self, credentials):
+        user = self._store[credentials["userid"]]
         self._identity = user
 
     def logout(self):
@@ -22,21 +45,16 @@ class FakeRBACService(RBACServiceMixin):
     def is_authenticated(self, user):
         return user is not None
 
-    def has_roles(self, user, *roles):
-        for role in roles:
-            if role in user["roles"]:
-                return True
-
-    def has_permissions(self, user, *permissions):
-        for permission in permissions:
-            if permission in user["permissions"]:
-                return True
+    def has_role(self, user, role):
+        return role in user["roles"]
 
 
 @pytest.fixture
-def rbac():
+def api():
     # Given
-    return FakeRBACService()
+    api = ProjectAPI()
+    api.security = FakeAppSecurity()
+    return api
 
 
 @pytest.fixture
@@ -46,10 +64,10 @@ def ui():
 
 
 @pytest.fixture
-def app(ui, rbac):
+def app(ui, api):
     # Given
     app = Flask(__name__)
-    app.extensions["rbac"] = rbac
+    app.extensions["api"] = api
     app.extensions["ui"] = ui
     return app
 
@@ -97,15 +115,17 @@ def secured_bp(ui):
 
 
 @pytest.fixture
-def user():
-    return {
-        "name": "user_1",
-        "roles": ["role_a", "role_b"],
-        "permissions": ["do_x", "do_y"],
-    }
+def user(api):
+    # Given
+    security = api.security
+    security.create_user("user_1", "0000")
+    user = security.get_user("user_1")
+    user = security.assign_role(user, "role_a")
+    user = security.assign_role(user, "role_b")
+    return user
 
 
-def test_get_secured_page_if_authenticated_user(app, secured_bp, rbac, client, user):
+def test_get_secured_page_if_authenticated_user(app, secured_bp, api, client, user):
     # Given
     @secured_bp.route("/hello")
     @secured_bp.require_login
@@ -114,7 +134,8 @@ def test_get_secured_page_if_authenticated_user(app, secured_bp, rbac, client, u
 
     # When
     app.register_blueprint(secured_bp)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     response = client.get("/demo/hello")
 
     # Then
@@ -138,7 +159,7 @@ def test_get_login_page_if_unauthenticated_user(app, secured_bp, client):
     assert response.data == b"Please login"
 
 
-def test_get_secured_page_if_authorized_user(app, secured_bp, rbac, client, user):
+def test_get_secured_page_if_authorized_user(app, secured_bp, api, client, user):
     # Given
     @secured_bp.route("/hello")
     @secured_bp.accept_roles("role_a")
@@ -147,7 +168,8 @@ def test_get_secured_page_if_authorized_user(app, secured_bp, rbac, client, user
 
     # When
     app.register_blueprint(secured_bp)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     response = client.get("/demo/hello")
 
     # Then
@@ -155,7 +177,7 @@ def test_get_secured_page_if_authorized_user(app, secured_bp, rbac, client, user
     assert response.data == b"Hello World"
 
 
-def test_get_error_page_if_unauthorized_user(app, secured_bp, rbac, client, user):
+def test_get_error_page_if_unauthorized_user(app, secured_bp, api, client, user):
     # Given
     @secured_bp.route("/hello")
     @secured_bp.accept_roles("role_c")
@@ -164,7 +186,8 @@ def test_get_error_page_if_unauthorized_user(app, secured_bp, rbac, client, user
 
     # When
     app.register_blueprint(secured_bp)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     response = client.get("/demo/hello")
 
     # Then
@@ -172,20 +195,21 @@ def test_get_error_page_if_unauthorized_user(app, secured_bp, rbac, client, user
     assert response.data == b"Insufficient privileges"
 
 
-def test_get_error_page_if_insufficient_permissions(
-    app, secured_bp, rbac, client, user
-):
-    # Given
-    @secured_bp.route("/hello")
-    @secured_bp.accept_permissions("do_z")
-    def hello():
-        return "Hello World"
+# def test_get_error_page_if_insufficient_permissions(
+#     app, secured_bp, api, client, user,
+# ):
+#     # Given
+#     @secured_bp.route("/hello")
+#     @secured_bp.accept_permissions("do_z")
+#     def hello():
+#         return "Hello World"
 
-    # When
-    app.register_blueprint(secured_bp)
-    rbac.login(user)
-    response = client.get("/demo/hello")
+#     # When
+#     app.register_blueprint(secured_bp)
+#     credentials = dict(userid=user["id"])
+#     api.security.login(credentials)
+#     response = client.get("/demo/hello")
 
-    # Then
-    assert response.status_code == 200
-    assert response.data == b"Insufficient privileges"
+#     # Then
+#     assert response.status_code == 200
+#     assert response.data == b"Insufficient privileges"

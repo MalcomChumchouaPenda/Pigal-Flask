@@ -1,16 +1,39 @@
 import pytest
 from flask import Flask
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.mixins import RBACServiceMixin
+from pigal_flask.mixins import AppSecurityMixin
 
 
-class FakeRBACService(RBACServiceMixin):
+class FakeAppSecurity(AppSecurityMixin):
+
+    delete_user = lambda: True
+    edit_user = lambda: True
+    change_password = lambda: True
+    create_role = lambda: True
+    delete_role = lambda: True
+    get_role = lambda: True
+    edit_role = lambda: True
+    revoke_role = lambda: True
+    has_permission = lambda: True
 
     def __init__(self):
         super().__init__()
         self._identity = None
+        self._store = {}
 
-    def login(self, user):
+    def create_user(self, userid, password, **kwargs):
+        user = dict(id=userid, pwd=password, roles=[])
+        self._store[userid] = user
+
+    def get_user(self, userid):
+        return self._store[userid]
+
+    def assign_role(self, user, role_name):
+        user["roles"].append(role_name)
+        return user
+
+    def login(self, credentials):
+        user = self._store[credentials["userid"]]
         self._identity = user
 
     def logout(self):
@@ -22,34 +45,22 @@ class FakeRBACService(RBACServiceMixin):
     def is_authenticated(self, user):
         return user is not None
 
-    def has_roles(self, user, *roles):
-        for role in roles:
-            if role in user["roles"]:
-                return True
-
-    def has_permissions(self, user, *permissions):
-        for permission in permissions:
-            if permission in user["permissions"]:
-                return True
-
-
-@pytest.fixture
-def rbac():
-    # Given
-    return FakeRBACService()
+    def has_role(self, user, role):
+        return role in user["roles"]
 
 
 @pytest.fixture
 def api():
     # Given
-    return ProjectAPI()
+    api = ProjectAPI()
+    api.security = FakeAppSecurity()
+    return api
 
 
 @pytest.fixture
-def app(api, rbac):
+def app(api):
     # Given
     app = Flask(__name__)
-    app.extensions["rbac"] = rbac
     app.extensions["api"] = api
     return app
 
@@ -98,15 +109,17 @@ def secured_ns(api):
 
 
 @pytest.fixture
-def user():
-    return {
-        "name": "user_1",
-        "roles": ["role_a", "role_b"],
-        "permissions": ["do_x", "do_y"],
-    }
+def user(api):
+    # Given
+    security = api.security
+    security.create_user("user_1", "0000")
+    user = security.get_user("user_1")
+    user = security.assign_role(user, "role_a")
+    user = security.assign_role(user, "role_b")
+    return user
 
 
-def test_get_success_if_authenticated_user(app, api, secured_ns, rbac, client, user):
+def test_get_success_if_authenticated_user(app, api, secured_ns, client, user):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
@@ -117,7 +130,8 @@ def test_get_success_if_authenticated_user(app, api, secured_ns, rbac, client, u
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -143,7 +157,7 @@ def test_get_error_reponse_if_unauthenticated_user(app, api, secured_ns, client)
     assert response.json == {"message": "unauthenticated"}
 
 
-def test_get_success_response_if_access(app, api, secured_ns, rbac, client, user):
+def test_get_success_response_if_access(app, api, secured_ns, client, user):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
@@ -154,7 +168,8 @@ def test_get_success_response_if_access(app, api, secured_ns, rbac, client, user
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -162,7 +177,7 @@ def test_get_success_response_if_access(app, api, secured_ns, rbac, client, user
     assert response.json == {"message": "Hello, World!"}
 
 
-def test_get_error_reponse_if_access_denied(app, api, secured_ns, rbac, client, user):
+def test_get_error_reponse_if_access_denied(app, api, secured_ns, client, user):
     # Given
     @secured_ns.route("/hello")
     class HelloWorld(api.Resource):
@@ -173,7 +188,8 @@ def test_get_error_reponse_if_access_denied(app, api, secured_ns, rbac, client, 
     # When
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
-    rbac.login(user)
+    credentials = dict(userid=user["id"])
+    api.security.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then

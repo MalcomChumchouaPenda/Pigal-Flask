@@ -93,6 +93,11 @@ def test_has_private_preconfigured_rest_api(api):
     assert api._rest_api.app is api.blueprint
 
 
+def test_has_api_security(api):
+    # Then
+    assert api.security is None
+
+
 def test_calls_init_error_handlers(api):
     # Then
     api.init_error_handlers.assert_called_once()
@@ -147,9 +152,14 @@ def registry():
     return registry
 
 
+class FakeSecurityMixin:
+    pass
+
+
 @pytest.fixture
-def api_before_load(api):
+def api_before_load(api, monkeypatch):
     # Given
+    monkeypatch.setattr("pigal_flask.extensions.AppSecurityMixin", FakeSecurityMixin)
     api.add_namespace = MagicMock()
     return api
 
@@ -176,6 +186,32 @@ def test_load_project_adds_api_namespaces(api_before_load, app, registry):
 
     # Then
     api.add_namespace.assert_any_call(ns)
+
+
+def test_init_app_finds_project_app_security(api_before_load, app, registry):
+    # Given
+    api = api_before_load
+
+    # When
+    api.load_project(app, registry)
+
+    # Then
+    registry.find_subclasses.assert_called_with(
+        "modules/auth/services", FakeSecurityMixin
+    )
+
+
+def test_init_app_creates_security_with_found_classes(api_before_load, app, registry):
+    # Given
+    api = api_before_load
+    app_security_cls = MagicMock()
+    registry.find_subclasses.return_value = [app_security_cls]
+
+    # When
+    api.load_project(app, registry)
+
+    # Then
+    assert api.security is app_security_cls.return_value
 
 
 # ----------------------------------------------------

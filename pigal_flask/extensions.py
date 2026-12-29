@@ -6,7 +6,12 @@ from flask_sqlalchemy import SQLAlchemy
 from .components.ui import UINavigation, UIBlueprint
 from .components.api import APINamespace, APIService
 from .components.db import DBAdmin, DBModel, DBModelView, DBSecurityView, DBSecurity
-from .mixins import RBACErrorHandlerMixin, RBACServiceMixin, ConfigCheckerMixin
+from .mixins import (
+    RBACErrorHandlerMixin,
+    RBACServiceMixin,
+    ConfigCheckerMixin,
+    AppSecurityMixin,
+)
 
 
 class ProjectAPI(RBACErrorHandlerMixin):
@@ -14,6 +19,7 @@ class ProjectAPI(RBACErrorHandlerMixin):
     def __init__(self, registry=None, app=None, **kwargs):
         super().__init__()
         self.registry = registry
+        self.security = None
         self.init_error_handlers()
         self.Service = APIService
         self.Namespace = APINamespace
@@ -36,9 +42,20 @@ class ProjectAPI(RBACErrorHandlerMixin):
         app.extensions["api"] = self
 
     def load_project(self, app, registry):
+        self._load_namespaces(app, registry)
+        self._load_security(registry)
+
+    def _load_namespaces(self, app, registry):
         for ns in registry.find_instances("modules.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
+
+    def _load_security(self, registry):
+        security_path = "modules/auth/services"
+        security_classes = registry.find_subclasses(security_path, AppSecurityMixin)
+        if len(security_classes) > 0:
+            security_cls = security_classes[0]
+            self.security = security_cls()
 
     def add_namespace(self, ns):
         self._rest_api.add_namespace(ns, path=ns.path)
