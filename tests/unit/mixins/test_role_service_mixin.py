@@ -108,3 +108,35 @@ def test_revoke_role_requires_user_and_role_id():
 
     # When / Then
     assert list(signature.parameters) == ["self", "user", "role_id"]
+
+
+def test_assign_permission_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.assign_permission
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_assign_permission_requires_user_and_permission():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.assign_permission)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "user", "permission"]
+
+
+def test_revoke_permission_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.revoke_permission
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_revoke_permission_requires_user_and_permission():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.revoke_permission)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "user", "permission"]

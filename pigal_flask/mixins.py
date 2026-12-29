@@ -161,6 +161,14 @@ class RoleServiceMixin(ABC):
     def revoke_role(self, user, role_id):
         pass
 
+    @abstractmethod
+    def assign_permission(self, user, permission):
+        pass
+
+    @abstractmethod
+    def revoke_permission(self, user, permission):
+        pass
+
 
 class AuthenticationServiceMixin(ABC):
 

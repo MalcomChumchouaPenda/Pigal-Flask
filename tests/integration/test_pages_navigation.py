@@ -14,7 +14,7 @@ class FakeAppSecurity(AppSecurityMixin):
     get_role = lambda: True
     edit_role = lambda: True
     revoke_role = lambda: True
-    has_permission = lambda: True
+    revoke_permission = lambda: True
 
     def __init__(self):
         super().__init__()
@@ -22,7 +22,7 @@ class FakeAppSecurity(AppSecurityMixin):
         self._store = {}
 
     def create_user(self, user_id, password, **kwargs):
-        user = dict(id=user_id, pwd=password, roles=[])
+        user = dict(id=user_id, pwd=password, roles=[], permissions=[])
         self._store[user_id] = user
 
     def get_user(self, user_id):
@@ -30,6 +30,10 @@ class FakeAppSecurity(AppSecurityMixin):
 
     def assign_role(self, user, role_name):
         user["roles"].append(role_name)
+        return user
+
+    def assign_permission(self, user, permission):
+        user["permissions"].append(permission)
         return user
 
     def login(self, credentials):
@@ -47,6 +51,9 @@ class FakeAppSecurity(AppSecurityMixin):
 
     def has_role(self, user, role):
         return role in user["roles"]
+
+    def has_permission(self, user, permission):
+        return permission in user["permissions"]
 
 
 @pytest.fixture
@@ -102,6 +109,8 @@ def user(api):
     user = security.get_user("user_1")
     user = security.assign_role(user, "role_a")
     user = security.assign_role(user, "role_b")
+    user = security.assign_permission(user, "do_x")
+    user = security.assign_permission(user, "do_y")
     return user
 
 
