@@ -173,7 +173,7 @@ class NamingMixin:
 class UserServiceMixin(ABC):
 
     @abstractmethod
-    def create_user(self, userid, password):
+    def create_user(self, userid, password, **kwargs):
         pass
 
     @abstractmethod
@@ -182,6 +182,10 @@ class UserServiceMixin(ABC):
 
     @abstractmethod
     def get_user(self, userid):
+        pass
+
+    @abstractmethod
+    def edit_user(self, userid, **kwargs):
         pass
 
     @abstractmethod
@@ -201,6 +205,10 @@ class RoleServiceMixin(ABC):
 
     @abstractmethod
     def delete_role(self, name):
+        pass
+
+    @abstractmethod
+    def edit_role(self, name, **kwargs):
         pass
 
     @abstractmethod

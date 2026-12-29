@@ -62,6 +62,22 @@ def test_delete_role_requires_name():
     assert list(signature.parameters) == ["self", "name"]
 
 
+def test_edit_role_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.edit_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_edit_role_requires_name():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.edit_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "name", "kwargs"]
+
+
 def test_assign_role_as_abstract_method():
     # Given
     method = RoleServiceMixin.assign_role

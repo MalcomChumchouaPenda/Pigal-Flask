@@ -27,7 +27,7 @@ def test_create_user_requires_userid_and_password():
     signature = inspect.signature(UserServiceMixin.create_user)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "userid", "password"]
+    assert list(signature.parameters) == ["self", "userid", "password", "kwargs"]
 
 
 def test_delete_user_as_abstract_method():
@@ -60,6 +60,22 @@ def test_get_user_requires_userid():
 
     # When / Then
     assert list(signature.parameters) == ["self", "userid"]
+
+
+def test_edit_user_as_abstract_method():
+    # Given
+    method = UserServiceMixin.edit_user
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_edit_user_requires_userid():
+    # Given
+    signature = inspect.signature(UserServiceMixin.edit_user)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "userid", "kwargs"]
 
 
 def test_change_password_as_abstract_method():
