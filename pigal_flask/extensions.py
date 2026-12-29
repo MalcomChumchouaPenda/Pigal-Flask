@@ -108,7 +108,7 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         super().__init__(*args, **kwargs)
         self.registry = registry
         self.admin = DBAdmin()
-        self.security = DBSecurity()
+        self.security = DBSecurity(registry)
         self.login_view = DBSecurityView()
 
     def init_app(self, app):
@@ -124,12 +124,8 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         super().init_app(app)
 
     def _configure_db_security(self, config):
-        kwargs = dict(project_dir=self.registry.project_dir)
-        path = config["PIGAL_DB_SECURITY_PATH"]
-        key = config["PIGAL_DB_SECURITY_KEY"]
         pwd = config["PIGAL_DB_ROOT_PASSWORD"]
         security = self.security
-        security.init_store(path.format_map(kwargs), key)
         security.create_user("root", pwd)
         self.admin.add_view(self.login_view)
 

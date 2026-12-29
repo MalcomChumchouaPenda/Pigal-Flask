@@ -7,7 +7,7 @@ from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
 from cryptography.fernet import Fernet
-from ..mixins import DBSecurityMixin
+from ..mixins import UserServiceMixin, AuthenticationServiceMixin
 
 
 class DBAdmin(Admin):
@@ -92,45 +92,56 @@ class DBSecurityView(BaseView):
         return redirect(url_for("admin.index"))
 
 
-class DBSecurity(DBSecurityMixin):
+class DBSecurity(UserServiceMixin, AuthenticationServiceMixin):
 
-    def __init__(self):
+    def __init__(self, registry):
         super().__init__()
-        self._path = None
-        self._fernet = None
+        root_dir = Path(registry.project_dir)
+        self.store_path = root_dir / "databases" / ".dbstore"
         self._current_user = None
 
-    @classmethod
-    def generate_fernet_key(cls, value):
-        digest = hashlib.sha256(value.encode("utf-8")).digest()
-        return base64.urlsafe_b64encode(digest)
-
-    def init_store(self, path, key):
-        key = self.generate_fernet_key(key)
-        self._path = Path(path)
-        self._fernet = Fernet(key)
-
     def load_store(self):
-        if not self._path.exists():
+        path = self.store_path
+        if not path.exists():
             return {}
-        encrypted = self._path.read_bytes()
-        decrypted = self._fernet.decrypt(encrypted)
-        return json.loads(decrypted)
+        text = path.read_text()
+        if len(text.strip()) == 0:
+            return {}
+        return json.loads(text)
 
     def save_store(self, data):
-        encoded = json.dumps(data).encode()
-        encrypted = self._fernet.encrypt(encoded)
-        self._path.write_bytes(encrypted)
+        self.store_path.write_text(json.dumps(data))
 
-    def create_user(self, identifier, password):
+    def create_user(self, userid, password):
         store = self.load_store()
-        store[identifier] = password
+        store[userid] = password
         self.save_store(store)
 
-    def login(self, identifier, password):
+    def change_password(self, userid, password):
         store = self.load_store()
-        if password == store.get(identifier):
-            self._current_user = identifier
+        store[userid] = password
+        self.save_store(store)
+
+    def edit_user(self, userid, **kwargs):
+        pass
+
+    def get_user(self, userid):
+        store = self.load_store()
+        if userid in store:
+            return userid
+        return None
+
+    def delete_user(self, userid):
+        store = self.load_store()
+        store.pop(userid)
+        self.save_store(store)
+
+    def login(self, credentials):
+        store = self.load_store()
+        userid = credentials.get("userid")
+        password = credentials.get("password")
+        if password == store.get(userid):
+            self._current_user = userid
             return True
         return False
 

@@ -33,7 +33,8 @@ class FakeDBAdmin:
 
 
 class FakeDBSecurity:
-    pass
+    def __init__(self, *args, **kwargs):
+        pass
 
 
 class FakeDBSecurityView:
@@ -259,22 +260,6 @@ def test_init_app_creates_sqlalchemy_binds_by_module(app, db_before_init, regist
 
     # Then
     assert app.config["SQLALCHEMY_BINDS"]["any"] == "sqlite:///C:/demo/any.db"
-
-
-def test_init_app_inits_db_security_store(app, db_before_init):
-    # Given
-    db = db_before_init
-    security = db.security
-    config = app.config
-
-    # When
-    db.init_app(app)
-
-    # Then
-    security.init_store.assert_called_once_with(
-        config["PIGAL_DB_SECURITY_PATH"],
-        config["PIGAL_DB_SECURITY_KEY"],
-    )
 
 
 def test_init_app_creates_db_root_user(app, db_before_init):

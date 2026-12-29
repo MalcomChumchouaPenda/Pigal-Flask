@@ -8,12 +8,20 @@ from pigal_flask.components.db import DBSecurity
 # ----------------------------------------------------
 
 
-def test_extends_db_security_mixin():
+def test_extends_user_service_mixin():
     # Given
-    from pigal_flask.mixins import DBSecurityMixin
+    from pigal_flask.mixins import UserServiceMixin
 
     # When / Then
-    assert issubclass(DBSecurity, DBSecurityMixin)
+    assert issubclass(DBSecurity, UserServiceMixin)
+
+
+def test_extends_authentication_service_mixin():
+    # Given
+    from pigal_flask.mixins import AuthenticationServiceMixin
+
+    # When / Then
+    assert issubclass(DBSecurity, AuthenticationServiceMixin)
 
 
 # ---------------------------------------------------
@@ -21,10 +29,30 @@ def test_extends_db_security_mixin():
 # ----------------------------------------------------
 
 
+def test_cannot_be_instantiated_without_registry():
+    # Given / When / Then
+    with pytest.raises(TypeError, match="registry"):
+        DBSecurity()
+
+
 @pytest.fixture
-def security():
+def project_dir(tmp_path):
     # Given
-    return DBSecurity()
+    project_dir = tmp_path / "demo"
+    project_dir.mkdir(parents=True)
+    return project_dir
+
+
+@pytest.fixture
+def registry(project_dir):
+    # Given
+    return MagicMock(project_dir=project_dir)
+
+
+@pytest.fixture
+def security(registry):
+    # Given
+    return DBSecurity(registry)
 
 
 def test_has_default_private_current_user(security):
@@ -32,14 +60,9 @@ def test_has_default_private_current_user(security):
     assert security._current_user is None
 
 
-def test_has_default_private_path(security):
+def test_has_default_store_path(security, project_dir):
     # When / Then
-    assert security._path is None
-
-
-def test_has_default_private_fernet(security):
-    # When / Then
-    assert security._fernet is None
+    assert security.store_path == project_dir / "databases/.dbstore"
 
 
 # ---------------------------------------------------
@@ -47,64 +70,26 @@ def test_has_default_private_fernet(security):
 # ----------------------------------------------------
 
 
-def test_init_store_sets_path(security):
+def test_load_store_reads_jsonified_data(security):
     # Given
-    from pathlib import Path
-
-    # When
-    security.init_store(".dbstore", "my-key")
-
-    # Then
-    assert isinstance(security._path, Path)
-
-
-def test_init_store_sets_fernet_with_key(security):
-    # Given
-    from cryptography.fernet import Fernet
-
-    # When
-    security.init_store(".dbstore", "my-key")
-
-    # Then
-    assert isinstance(security._fernet, Fernet)
-
-
-@pytest.fixture
-def configured_security(security):
-    # Given
-    security._path = MagicMock()
-    security._fernet = MagicMock()
-    return security
-
-
-@pytest.fixture
-def json(monkeypatch):
-    # Given
-    mock_json = MagicMock()
-    monkeypatch.setattr("pigal_flask.components.db.json", mock_json)
-    return mock_json
-
-
-def test_load_store_returns_decrypted_data(configured_security, json):
-    # Given
-    security = configured_security
-    fernet = security._fernet
-    path = security._path
+    path = MagicMock()
+    path.exists.return_value = True
+    path.read_text.return_value = '{"john":"doe"}'
+    security.store_path = path
 
     # When
     store = security.load_store()
 
     # Then
-    fernet.decrypt.assert_called_with(path.read_bytes.return_value)
-    json.loads.assert_called_with(fernet.decrypt.return_value)
-    assert store is json.loads.return_value
+    assert store == {"john": "doe"}
 
 
-def test_load_store_returns_empty_dict_if_no_path(configured_security):
+def test_load_store_returns_empty_dict_if_no_path(security):
     # Given
-    security = configured_security
-    path = security._path
+    path = MagicMock()
     path.exists.return_value = False
+    path.read_text.return_value = '{"john":"doe"}'
+    security.store_path = path
 
     # When
     store = security.load_store()
@@ -113,37 +98,38 @@ def test_load_store_returns_empty_dict_if_no_path(configured_security):
     assert store == {}
 
 
-def test_save_store_returns_decrypted_data(configured_security):
+def test_load_store_returns_empty_dict_if_no_data(security):
     # Given
-    security = configured_security
-    fernet = security._fernet
-    path = security._path
-    store = {"x": 1}
+    path = MagicMock()
+    path.exists.return_value = True
+    path.read_text.return_value = ""
+    security.store_path = path
 
     # When
-    security.save_store(store)
+    store = security.load_store()
 
     # Then
-    path.write_bytes.assert_called_with(fernet.encrypt.return_value)
+    assert store == {}
+
+
+def test_save_store_writes_jsonified_data(security):
+    # Given
+    path = MagicMock()
+    security.store_path = path
+
+    # When
+    security.save_store({"john": "doe"})
+
+    # Then
+    path.write_text.assert_called_with('{"john": "doe"}')
 
 
 # ---------------------------------------------------
-#  AUTH METHODS
+#  USER SERVICE METHODS
 # ----------------------------------------------------
 
 
-def test_get_current_user_returns_private_property(security):
-    # Given
-    security._current_user = object()
-
-    # When
-    user = security.get_current_user()
-
-    # Then
-    assert user == security._current_user
-
-
-def test_create_user_stores_credentials(security):
+def test_create_user_stores_new_data(security):
     # Given
     security.load_store = MagicMock(return_value={"any": "any"})
     security.save_store = MagicMock()
@@ -156,39 +142,97 @@ def test_create_user_stores_credentials(security):
     security.save_store.assert_called_with({"demo": "demo", "any": "any"})
 
 
+def test_delete_user_stores_updated_data(security):
+    # Given
+    security.load_store = MagicMock(return_value={"demo": "demo"})
+    security.save_store = MagicMock()
+
+    # When
+    security.delete_user("demo")
+
+    # Then
+    security.load_store.assert_called_with()
+    security.save_store.assert_called_with({})
+
+
+@pytest.mark.parametrize("userid, expected", [("demo", "demo"), ("any", None)])
+def test_get_user_returns_stored_userid(security, userid, expected):
+    # Given
+    security.load_store = MagicMock(return_value={"demo": "demo"})
+
+    # When
+    result = security.get_user(userid)
+
+    # Then
+    assert result == expected
+
+
+def test_edit_user_does_nothing(security):
+    # Given
+    security.load_store = MagicMock()
+    security.save_store = MagicMock()
+
+    # When
+    security.edit_user("demo")
+
+    # Then
+    security.load_store.assert_not_called()
+    security.save_store.assert_not_called()
+
+
+def test_change_password_stores_updated_data(security):
+    # Given
+    security.load_store = MagicMock(return_value={"demo": "demo"})
+    security.save_store = MagicMock()
+
+    # When
+    security.change_password("demo", "admin")
+
+    # Then
+    security.load_store.assert_called_with()
+    security.save_store.assert_called_with({"demo": "admin"})
+
+
+# ---------------------------------------------------
+#  AUTHENTICATION METHODS
+# ----------------------------------------------------
+
+
 @pytest.mark.parametrize(
-    "identifier, password, expected",
+    "userid, password, expected",
     [
         ("demo", "demo", True),
         ("demo", "admin", False),
         ("admin", "admin", False),
     ],
 )
-def test_login_checks_credentials(security, identifier, password, expected):
+def test_login_checks_credentials(security, userid, password, expected):
     # Given
     security.load_store = MagicMock(return_value={"demo": "demo"})
 
     # When
-    result = security.login(identifier, password)
+    credentials = dict(userid=userid, password=password)
+    result = security.login(credentials)
 
     # Then
     assert result is expected
 
 
 @pytest.mark.parametrize(
-    "identifier, password, expected",
+    "userid, password, expected",
     [
         ("demo", "demo", "demo"),
         ("demo", "admin", None),
         ("admin", "admin", None),
     ],
 )
-def test_login_updates_current_user(security, identifier, password, expected):
+def test_login_updates_current_user(security, userid, password, expected):
     # Given
     security.load_store = MagicMock(return_value={"demo": "demo"})
 
     # When
-    security.login(identifier, password)
+    credentials = dict(userid=userid, password=password)
+    security.login(credentials)
 
     # Then
     assert security._current_user is expected
@@ -205,6 +249,17 @@ def test_logout_updates_current_user(security):
     assert security._current_user is None
 
 
+def test_get_current_user_returns_private_property(security):
+    # Given
+    security._current_user = object()
+
+    # When
+    user = security.get_current_user()
+
+    # Then
+    assert user == security._current_user
+
+
 @pytest.mark.parametrize("user, expected", [("demo", True), (None, False)])
 def test_is_authenticated_compares_user_with_current_user(security, user, expected):
     # Given
@@ -212,18 +267,6 @@ def test_is_authenticated_compares_user_with_current_user(security, user, expect
 
     # When
     result = security.is_authenticated(user)
-
-    # Then
-    assert result is expected
-
-
-@pytest.mark.parametrize("user, expected", [("demo", True), (None, False)])
-def test_has_authenticated_user_checks_with_current_user(security, user, expected):
-    # Given
-    security._current_user = user
-
-    # When
-    result = security.has_authenticated_user()
 
     # Then
     assert result is expected
