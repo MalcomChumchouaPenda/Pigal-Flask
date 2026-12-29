@@ -8,7 +8,6 @@ from .components.api import APINamespace, APIService
 from .components.db import DBAdmin, DBModel, DBModelView, DBSecurityView, DBSecurity
 from .mixins import (
     RBACErrorHandlerMixin,
-    RBACServiceMixin,
     ConfigCheckerMixin,
     AppSecurityMixin,
 )
@@ -177,34 +176,3 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
 
     def add_view(self, view):
         self.admin.add_view(view)
-
-
-class ProjectRBAC:
-
-    def __init__(self, registry, app=None):
-        super().__init__()
-        self.registry = registry
-        self.service = None
-        if app is not None:
-            self.init_app(app)
-
-    def init_app(self, app):
-        app.extensions["rbac"] = self
-        app.jinja_env.globals.update(rbac=self)
-        service_path = "modules/auth/services"
-        service_classes = self.registry.find_subclasses(service_path, RBACServiceMixin)
-        if len(service_classes) > 0:
-            service_cls = service_classes[0]
-            self.service = service_cls()
-
-    def get_current_user(self):
-        return self.service.get_current_user()
-
-    def is_authenticated(self, user):
-        return self.service.is_authenticated(user)
-
-    def has_roles(self, user, *roles):
-        return self.service.has_roles(user, *roles)
-
-    def has_permissions(self, user, *permissions):
-        return self.service.has_permissions(user, *permissions)

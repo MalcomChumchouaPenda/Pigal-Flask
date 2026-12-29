@@ -5,25 +5,6 @@ from flask import current_app
 from .exceptions import InvalidAppConfig
 
 
-class RBACServiceMixin(ABC):
-
-    @abstractmethod
-    def get_current_user(self):
-        """Check is user is authenticated"""
-
-    @abstractmethod
-    def is_authenticated(self, user):
-        """Check is user is authenticated"""
-
-    @abstractmethod
-    def has_roles(self, user, *roles):
-        """Check if user has accepted roles"""
-
-    @abstractmethod
-    def has_permissions(self, user, *permissions):
-        """Check if user has accepted permissions"""
-
-
 class RBACErrorHandlerMixin:
 
     def init_error_handlers(self):
