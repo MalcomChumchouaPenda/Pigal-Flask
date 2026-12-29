@@ -1,0 +1,94 @@
+import inspect
+import pytest
+from pigal_flask.mixins import RoleServiceMixin
+
+
+# ---------------------------------------------------
+#  CONTRACTS
+# ----------------------------------------------------
+
+
+def test_cannot_be_instantiated():
+    # Given / When / Then
+    with pytest.raises(TypeError, match="abstract"):
+        RoleServiceMixin()
+
+
+def test_create_role_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.create_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_create_role_requires_name():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.create_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "name", "kwargs"]
+
+
+def test_get_role_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.get_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_get_role_requires_name():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.get_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "name"]
+
+
+def test_delete_role_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.delete_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_delete_role_requires_name():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.delete_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "name"]
+
+
+def test_assign_role_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.assign_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_assign_role_requires_user_and_role_name():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.assign_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "user", "role_name"]
+
+
+def test_revoke_role_as_abstract_method():
+    # Given
+    method = RoleServiceMixin.revoke_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_revoke_role_requires_user_and_role_name():
+    # Given
+    signature = inspect.signature(RoleServiceMixin.revoke_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "user", "role_name"]

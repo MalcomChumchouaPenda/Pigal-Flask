@@ -168,3 +168,93 @@ class NamingMixin:
     def to_kebab_case(name):
         name = re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name)
         return re.sub(r"[-_\s]+", "-", name).lower()
+
+
+class UserServiceMixin(ABC):
+
+    @abstractmethod
+    def create_user(self, userid, password):
+        pass
+
+    @abstractmethod
+    def delete_user(self, userid):
+        pass
+
+    @abstractmethod
+    def get_user(self, userid):
+        pass
+
+    @abstractmethod
+    def change_password(self, userid, password):
+        pass
+
+
+class RoleServiceMixin(ABC):
+
+    @abstractmethod
+    def create_role(self, name, **kwargs):
+        pass
+
+    @abstractmethod
+    def get_role(self, name):
+        pass
+
+    @abstractmethod
+    def delete_role(self, name):
+        pass
+
+    @abstractmethod
+    def assign_role(self, user, role_name):
+        pass
+
+    @abstractmethod
+    def revoke_role(self, user, role_name):
+        pass
+
+
+class AuthenticationServiceMixin(ABC):
+
+    @abstractmethod
+    def login(self, credentials):
+        pass
+
+    @abstractmethod
+    def logout(self):
+        pass
+
+    @abstractmethod
+    def get_current_user(self):
+        pass
+
+    @abstractmethod
+    def is_authenticated(self, userid):
+        pass
+
+    def has_authenticated_user(self):
+        user = self.get_current_user()
+        return self.is_authenticated(user)
+
+
+class AuthorizationServiceMixin(ABC):
+
+    @abstractmethod
+    def has_role(self, user, role):
+        pass
+
+    @abstractmethod
+    def has_permission(self, user, permission):
+        pass
+
+    def has_roles(self, user, *roles):
+        method = self.has_role
+        for role in roles:
+            if method(user, role):
+                return True
+        return False
+
+    def has_permissions(self, user, *permissions):
+        method = self.has_permission
+        for permission in permissions:
+            if method(user, permission):
+                return True
+        return False
