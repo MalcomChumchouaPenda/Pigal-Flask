@@ -1,6 +1,6 @@
 import sys
 import pytest
-from pigal_flask.extensions import ProjectRegistry
+from pigal_flask.components.app import AppRegistry
 from pigal_flask.exceptions import InvalidProjectStructure
 
 
@@ -34,7 +34,7 @@ def project_dir(tmp_path_factory, monkeypatch):
 def test_autodetects_project_dir(filename, project_dir):
     # Given
     filename = str(project_dir / filename)
-    registry = ProjectRegistry(filename)
+    registry = AppRegistry(filename)
 
     # Then
     assert registry.project_dir == str(project_dir)
@@ -58,7 +58,7 @@ def test_raises_error_when_dir_missing(tmp_path_factory, expected):
     # Then
     match_ = f"'{expected}' directory is required but not found"
     with pytest.raises(InvalidProjectStructure, match=match_):
-        ProjectRegistry(str(filename))
+        AppRegistry(str(filename))
 
 
 # ----------------------------------------------------
@@ -71,7 +71,7 @@ def registry(project_dir):
     # Given
     filename = project_dir / "app/__init__.py"
     filename.touch()
-    return ProjectRegistry(str(filename))
+    return AppRegistry(str(filename))
 
 
 def test_load_modules_imports_appropriate_python_modules(project_dir, registry):
