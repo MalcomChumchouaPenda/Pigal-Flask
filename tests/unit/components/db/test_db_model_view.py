@@ -125,7 +125,7 @@ def redirect(monkeypatch):
     return mock_redirect
 
 
-def test_inaccessible_callback_redirects_to_login_view(
+def test_inaccessible_callback_redirects_to_security_view(
     model_view,
     redirect,
     url_for,

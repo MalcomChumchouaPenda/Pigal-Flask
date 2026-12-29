@@ -94,9 +94,9 @@ def test_has_db_security(db):
     assert isinstance(db.security, FakeDBSecurity)
 
 
-def test_has_db_login_view(db):
+def test_has_db_security_view(db):
     # Then
-    assert isinstance(db.login_view, FakeDBSecurityView)
+    assert isinstance(db.security_view, FakeDBSecurityView)
 
 
 # ----------------------------------------------------
@@ -156,7 +156,7 @@ def db_before_init(db):
     # Given
     db.admin = MagicMock()
     db.security = MagicMock()
-    db.login_view = MagicMock()
+    db.security_view = MagicMock()
     db.check_config = MagicMock()
     return db
 
@@ -275,17 +275,17 @@ def test_init_app_creates_db_root_user(app, db_before_init):
     security.create_user.assert_called_with("root", password)
 
 
-def test_init_app_adds_login_view_to_admin(app, db_before_init):
+def test_init_app_adds_security_view_to_admin(app, db_before_init):
     # Given
     db = db_before_init
     admin = db.admin
-    login_view = db.login_view
+    security_view = db.security_view
 
     # When
     db.init_app(app)
 
     # Then
-    admin.add_view.assert_any_call(login_view)
+    admin.add_view.assert_any_call(security_view)
 
 
 def test_init_app_calls_db_admin_init_app(app, db_before_init):
