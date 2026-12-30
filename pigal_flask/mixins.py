@@ -168,7 +168,7 @@ class AuthorizationServiceMixin(ABC):
         pass
 
     @abstractmethod
-    def assign_permission(self, user_id, permission_id):
+    def assign_default_permission(self, user, permission):
         pass
 
     #

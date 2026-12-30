@@ -29,7 +29,7 @@ class FakeAppSecurity(AppSecurityMixin):
         user["roles"].append(role_name)
         return user
 
-    def assign_permission(self, user, permission):
+    def assign_default_permission(self, user, permission):
         user["permissions"].append(permission)
         return user
 

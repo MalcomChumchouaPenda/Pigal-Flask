@@ -60,7 +60,7 @@ def test_assign_default_role_as_abstract_method():
     assert method.__isabstractmethod__ is True
 
 
-def test_assign_default_role_requires_user_and_role_ids():
+def test_assign_default_role_requires_user_and_role():
     # Given
     signature = inspect.signature(AuthorizationServiceMixin.assign_default_role)
 
@@ -68,20 +68,20 @@ def test_assign_default_role_requires_user_and_role_ids():
     assert list(signature.parameters) == ["self", "user", "role"]
 
 
-def test_assign_permission_as_abstract_method():
+def test_assign_default_permission_as_abstract_method():
     # Given
-    method = AuthorizationServiceMixin.assign_permission
+    method = AuthorizationServiceMixin.assign_default_permission
 
     # When / Then
     assert method.__isabstractmethod__ is True
 
 
-def test_assign_permission_requires_user_and_permission_ids():
+def test_assign_default_permission_requires_user_and_permission():
     # Given
-    signature = inspect.signature(AuthorizationServiceMixin.assign_permission)
+    signature = inspect.signature(AuthorizationServiceMixin.assign_default_permission)
 
     # When / Then
-    assert list(signature.parameters) == ["self", "user_id", "permission_id"]
+    assert list(signature.parameters) == ["self", "user", "permission"]
 
 
 # ---------------------------------------------------
@@ -128,7 +128,7 @@ def service():
         create_default_role = MagicMock()
         create_default_permission = MagicMock()
         assign_default_role = MagicMock()
-        assign_permission = MagicMock()
+        assign_default_permission = MagicMock()
         has_role = MagicMock()
         has_permission = MagicMock()
 
