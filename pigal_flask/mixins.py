@@ -160,7 +160,7 @@ class AuthorizationServiceMixin(ABC):
         pass
 
     @abstractmethod
-    def create_permission(self, permission_id, **kwargs):
+    def create_default_permission(self, permission_id, **kwargs):
         pass
 
     @abstractmethod

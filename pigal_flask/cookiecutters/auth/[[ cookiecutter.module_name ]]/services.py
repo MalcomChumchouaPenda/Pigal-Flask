@@ -28,7 +28,7 @@ class AppSecurity(AppSecurityMixin):
             db.session.commit()
         return role
 
-    def create_permission(self, permission_id, **kwargs):
+    def create_default_permission(self, permission_id, **kwargs):
         permission = db.session.get(Permission, permission_id)
         if permission is None:
             permission = Permission(name=permission_id)

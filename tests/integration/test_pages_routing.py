@@ -18,8 +18,8 @@ class FakeAppSecurity(AppSecurityMixin):
     def create_default_role(self, role_id, **kwargs):
         return super().create_default_role(role_id, **kwargs)
 
-    def create_permission(self, permission_id, **kwargs):
-        return super().create_permission(permission_id, **kwargs)
+    def create_default_permission(self, permission_id, **kwargs):
+        return super().create_default_permission(permission_id, **kwargs)
 
     def create_default_user(self, user_id, password, **kwargs):
         user = dict(id=user_id, pwd=password, roles=[], permissions=[])
