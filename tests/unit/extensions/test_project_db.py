@@ -73,18 +73,29 @@ def db(before_instanciation):
 
 
 def test_has_db_admin(db):
-    # Then
+    # When / Then
     assert isinstance(db.admin, FakeDBAdmin)
 
 
 def test_has_db_security(db):
-    # Then
+    # When / Then
     assert isinstance(db.security, FakeDBSecurity)
 
 
 def test_has_db_security_view(db):
-    # Then
+    # When / Then
     assert isinstance(db.security_view, FakeDBSecurityView)
+
+
+def test_exposes_current_user_from_db_security(db):
+    # Given
+    db.security = MagicMock()
+
+    # When
+    user = db.current_user
+
+    # Then
+    assert user is db.security.get_current_user()
 
 
 # ----------------------------------------------------

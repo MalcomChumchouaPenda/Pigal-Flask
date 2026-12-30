@@ -32,6 +32,10 @@ class ProjectAPI(
         if app is not None:
             self.init_app(app)
 
+    @property
+    def current_user(self):
+        return self.security.get_current_user()
+
     def init_app(self, app):
         self.load_project(app)
         rest_api = self._rest_api
@@ -127,11 +131,15 @@ class ProjectDB(
     )
 
     def __init__(self, *args, **kwargs):
-        kwargs.setdefault("model_class", DBModel)
-        super().__init__(*args, **kwargs)
         self.admin = DBAdmin()
         self.security = DBSecurity()
         self.security_view = DBSecurityView()
+        kwargs.setdefault("model_class", DBModel)
+        super().__init__(*args, **kwargs)
+
+    @property
+    def current_user(self):
+        return self.security.get_current_user()
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")

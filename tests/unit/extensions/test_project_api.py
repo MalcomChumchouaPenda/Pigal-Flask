@@ -94,6 +94,17 @@ def test_has_api_security(api):
     assert api.security is None
 
 
+def test_exposes_current_user_from_api_security(api):
+    # Given
+    api.security = MagicMock()
+
+    # When
+    user = api.current_user
+
+    # Then
+    assert user is api.security.get_current_user()
+
+
 def test_calls_init_error_handlers(api):
     # Then
     api.init_error_handlers.assert_called_once()

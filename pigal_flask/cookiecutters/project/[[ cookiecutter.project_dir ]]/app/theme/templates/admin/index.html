@@ -7,7 +7,7 @@
     <p>
       Welcome 
       {% if db.security.has_authenticated_user() %} 
-        <b>{{ db.security.get_current_user() }}</b>
+        <b>{{ db.current_user }}</b>
       {% endif %}
       to your application data administration panel
     </p>
