@@ -159,7 +159,7 @@ class ProjectDB(
         app.config["SQLALCHEMY_DATABASE_URI"] = uri
         app.logger.debug(f"Prepare database: default => {uri}")
         bind_keys = {}
-        for module_id in self.find_domains():
+        for module_id in self.find_domain_names():
             uri_args["module_id"] = module_id
             uri = uri_template.format_map(uri_args)
             bind_keys[module_id] = uri

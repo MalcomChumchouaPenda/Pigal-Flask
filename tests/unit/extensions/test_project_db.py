@@ -168,7 +168,7 @@ def app():
 def db_before_uri(db):
     # Given
     db.project_dir = "C:/demo"
-    db.find_domains = MagicMock(return_value=[])
+    db.find_domain_names = MagicMock(return_value=[])
     return db
 
 
@@ -186,7 +186,7 @@ def test_prepare_db_uri_creates_sqlalchemy_database_uri(app, db_before_uri):
 def test_prepare_db_uri_creates_sqlalchemy_binds_uri(app, db_before_uri):
     # Given
     db = db_before_uri
-    db.find_domains.return_value = ["any"]
+    db.find_domain_names.return_value = ["any"]
 
     # When
     db.prepare_db_uri(app)

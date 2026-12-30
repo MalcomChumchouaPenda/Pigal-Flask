@@ -146,20 +146,20 @@ def test_load_domain_modules_returns_import_names(mixin_with_project_dir):
 # ----------------------------------------------------
 
 
-def test_find_domains_returns_module_names(mixin_with_project_dir):
+def test_find_domain_names_returns_module_names(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
     (project_dir / "domains/demo/any.py").touch()
 
     # When
-    names = mixin.find_domains()
+    names = mixin.find_domain_names()
 
     # Then
     assert names == ["demo"]
 
 
-def test_find_domains_ignores_private_domains(mixin_with_project_dir):
+def test_find_domain_names_ignores_private_domains(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/_demo1").mkdir(parents=True)
@@ -168,20 +168,20 @@ def test_find_domains_ignores_private_domains(mixin_with_project_dir):
     (project_dir / "domains/_demo2/any/__init__.py").touch()
 
     # When
-    names = mixin.find_domains()
+    names = mixin.find_domain_names()
 
     # Then
     assert names == []
 
 
-def test_find_domains_doesnt_import_packages(mixin_with_project_dir):
+def test_find_domain_names_doesnt_import_packages(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
     (project_dir / "domains/demo/any.py").touch()
 
     # When
-    mixin.find_domains()
+    mixin.find_domain_names()
 
     # Then
     assert "domains.demo" not in sys.modules

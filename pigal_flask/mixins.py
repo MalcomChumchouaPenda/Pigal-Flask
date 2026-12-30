@@ -235,7 +235,7 @@ class ProjectLoaderMixin:
         if len(missing) > 0:
             raise InvalidProjectStructure("\n".join(missing))
 
-    def find_domains(self):
+    def find_domain_names(self):
         domains_dir = os.path.join(self.project_dir, "domains")
         return [name for name in os.listdir(domains_dir) if not name.startswith("_")]
 
