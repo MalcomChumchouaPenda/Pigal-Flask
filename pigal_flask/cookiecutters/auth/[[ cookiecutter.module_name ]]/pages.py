@@ -1,7 +1,5 @@
 from flask import render_template, request, redirect, url_for
-from flask_login import login_user, logout_user
-from app.extensions import ui
-from .models import USERS
+from app.extensions import ui, api
 
 
 @ui.unauthenticated_handler
@@ -20,18 +18,15 @@ bp = ui.Blueprint("auth", __name__)
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form["username"]
-
-        user = USERS.get(username)
-        if user:
-            login_user(user)
+        user_id = request.form["username"]
+        credentials = {"user_id":user_id}
+        if api.security.login(credentials):
             next_url = request.args.get("next")
             return redirect(next_url or url_for("home.dashboard"))
-
     return render_template("auth/login.jinja")
 
 
 @bp.route("/logout")
 def logout():
-    logout_user()
+    api.security.logout()
     return redirect(url_for("auth.login"))

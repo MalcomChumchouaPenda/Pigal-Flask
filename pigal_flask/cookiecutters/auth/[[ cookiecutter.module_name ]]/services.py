@@ -1,31 +1,55 @@
-from flask_login import current_user
-from pigal_flask.mixins import RBACServiceMixin
-from app.extensions import login_manager
-from .models import USERS
+from pigal_flask.mixins import AppSecurityMixin
 
 
-@login_manager.user_loader
-def load_user(user_id):
-    for user in USERS.values():
-        if user.get_id() == user_id:
-            return user
-    return None
+class AppSecurity(AppSecurityMixin):
 
+    delete_user = lambda: True
+    edit_user = lambda: True
+    change_password = lambda: True
+    create_role = lambda: True
+    delete_role = lambda: True
+    get_role = lambda: True
+    edit_role = lambda: True
+    revoke_role = lambda: True
+    revoke_permission = lambda: True
 
-class RBAC(RBACServiceMixin):
+    def __init__(self):
+        super().__init__()
+        self._identity = None
+        self._store = {}
+
+    def create_user(self, user_id, password, **kwargs):
+        user = dict(id=user_id, pwd=password, roles=[], permissions=[])
+        self._store[user_id] = user
+
+    def get_user(self, user_id):
+        return self._store[user_id]
+
+    def assign_role(self, user, role_name):
+        user["roles"].append(role_name)
+        return user
+
+    def assign_permission(self, user, permission):
+        user["permissions"].append(permission)
+        return user
+
+    def login(self, credentials):
+        # user = self._store[credentials["user_id"]]
+        self._identity = credentials["user_id"]
+        return True
+
+    def logout(self):
+        self._identity = None
+        return False
 
     def get_current_user(self):
-        return current_user
+        return self._identity
 
     def is_authenticated(self, user):
-        return user.is_authenticated
+        return user is not None
 
-    def has_roles(self, user, *roles):
-        for role in roles:
-            if role in user.roles:
-                return True
+    def has_role(self, user, role):
+        return role in user["roles"]
 
-    def has_permissions(self, user, *permissions):
-        for permission in permissions:
-            if permission in user.permissions:
-                return True
+    def has_permission(self, user, permission):
+        return permission in user["permissions"]

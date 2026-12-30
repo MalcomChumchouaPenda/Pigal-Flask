@@ -139,6 +139,7 @@ def test_add_view_uses_db_admin(db):
 #  DB URI PREPARATION
 # ----------------------------------------------------
 
+
 @pytest.fixture
 def app():
     # Given
@@ -188,6 +189,7 @@ def test_prepare_db_uri_creates_sqlalchemy_binds_uri(app, db_before_uri):
 # ----------------------------------------------------
 #  PROJECT LOADING
 # ----------------------------------------------------
+
 
 @pytest.fixture
 def db_before_load(db):
@@ -312,7 +314,6 @@ def test_init_security_calls_admin_init_app(app, db_not_secured):
     admin.init_app.assert_called_once_with(app)
 
 
-
 # ----------------------------------------------------
 #  APP INITIATORS
 # ----------------------------------------------------
@@ -329,7 +330,7 @@ def db_before_init(db, app):
     db.prepare_db_uri = MagicMock()
     db.load_project = MagicMock()
     db.init_security = MagicMock()
-    app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///:memory:"
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
     return db
 
 
@@ -355,7 +356,6 @@ def test_init_app_inits_project_dir(app, db_before_init):
     db.init_project_dir.assert_called_with(app)
 
 
-
 def test_init_app_prepares_db_uri(app, db_before_init):
     # Given
     db = db_before_init
@@ -365,7 +365,6 @@ def test_init_app_prepares_db_uri(app, db_before_init):
 
     # Then
     db.prepare_db_uri.assert_called_with(app)
-    
 
 
 def test_init_app_loads_project(app, db_before_init):
@@ -377,7 +376,6 @@ def test_init_app_loads_project(app, db_before_init):
 
     # Then
     db.load_project.assert_called_with(app)
-    
 
 
 def test_init_app_inits_security(app, db_before_init):
@@ -389,7 +387,6 @@ def test_init_app_inits_security(app, db_before_init):
 
     # Then
     db.init_security.assert_called_with(app)
-    
 
 
 def test_init_app_registers_db_as_extension(app, db_before_init):

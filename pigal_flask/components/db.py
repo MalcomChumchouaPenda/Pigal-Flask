@@ -75,8 +75,9 @@ class DBSecurityView(BaseView):
         if request.method == "POST":
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
+            credentials = {"user_id":username, "password":password}
             db = current_app.extensions["db"]
-            if not db.security.login(username, password):
+            if not db.security.login(credentials):
                 flash("Invalid username or password.", "danger")
                 return self.render("admin/login.html")
             return redirect(url_for("admin.index"))
@@ -100,7 +101,7 @@ class DBSecurity(DBSecurityMixin, ProjectLoaderMixin):
     def init_app(self, app):
         self.init_project_dir(app)
         options = app.config["PIGAL_DB_SECURITY_OPTIONS"]
-        if options["path"].startswith('/'):
+        if options["path"].startswith("/"):
             self.store_path = Path(self.project_dir) / options["path"][1:]
         else:
             self.store_path = Path(options["path"])

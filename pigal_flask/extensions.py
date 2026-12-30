@@ -146,7 +146,6 @@ class ProjectDB(
         self.load_project(app)
         self.init_security(app)
 
-    
     def init_security(self, app):
         pwd = app.config["PIGAL_DB_ROOT_PASSWORD"]
         security = self.security
@@ -170,7 +169,6 @@ class ProjectDB(
             bind_keys[module_id] = uri
             app.logger.debug(f"Prepare database: {module_id} => {uri}")
         app.config["SQLALCHEMY_BINDS"] = bind_keys
-
 
     def load_project(self, app):
         self.load_domains("domains.*/models")
