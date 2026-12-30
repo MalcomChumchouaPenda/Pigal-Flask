@@ -10,14 +10,17 @@ from .mixins import (
     RBACErrorHandlerMixin,
     ConfigCheckerMixin,
     AppSecurityMixin,
+    ProjectLoaderMixin,
 )
 
 
-class ProjectAPI(RBACErrorHandlerMixin):
+class ProjectAPI(
+    RBACErrorHandlerMixin,
+    ProjectLoaderMixin,
+):
 
-    def __init__(self, registry=None, app=None, **kwargs):
+    def __init__(self, app=None, **kwargs):
         super().__init__()
-        self.registry = registry
         self.security = None
         self.init_error_handlers()
         self.Service = APIService
@@ -31,8 +34,7 @@ class ProjectAPI(RBACErrorHandlerMixin):
             self.init_app(app)
 
     def init_app(self, app):
-        if self.registry:
-            self.load_project(app, self.registry)
+        self.load_project(app)
         rest_api = self._rest_api
         rest_api.title = app.config["PIGAL_PROJECT_NAME"] + " API"
         rest_api.version = app.config["PIGAL_PROJECT_VERSION"]
@@ -40,18 +42,19 @@ class ProjectAPI(RBACErrorHandlerMixin):
         app.jinja_env.globals.update(api=self)
         app.extensions["api"] = self
 
-    def load_project(self, app, registry):
-        self._load_namespaces(app, registry)
-        self._load_security(registry)
+    def load_project(self, app):
+        self.init_project_dir(app)
+        self._load_namespaces(app)
+        self._load_security()
 
-    def _load_namespaces(self, app, registry):
-        for ns in registry.find_instances("domains.*/resources", APINamespace):
+    def _load_namespaces(self, app):
+        for ns in self.find_instances("domains.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
 
-    def _load_security(self, registry):
+    def _load_security(self):
         security_path = "domains/auth/services"
-        security_classes = registry.find_subclasses(security_path, AppSecurityMixin)
+        security_classes = self.find_subclasses(security_path, AppSecurityMixin)
         if len(security_classes) > 0:
             security_cls = security_classes[0]
             self.security = security_cls()
@@ -63,16 +66,19 @@ class ProjectAPI(RBACErrorHandlerMixin):
         return self._event_bus.signal(name)
 
 
-class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
+class ProjectUI(
+    RBACErrorHandlerMixin,
+    ConfigCheckerMixin,
+    ProjectLoaderMixin,
+):
 
     required_config = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_PROJECT_VERSION",
     )
 
-    def __init__(self, registry=None, app=None):
+    def __init__(self, app=None):
         super().__init__()
-        self.registry = registry
         self.init_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
@@ -82,8 +88,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
     def init_app(self, app):
         app.extensions["ui"] = self
         self.check_config(app.config)
-        if self.registry:
-            self.load_project(app, self.registry)
+        self.load_project(app)
         self._prepare_navigation(app)
 
     def _prepare_navigation(self, app):
@@ -92,9 +97,10 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
         nav.build_menus()
         app.jinja_env.globals.update(ui=self)
 
-    def load_project(self, app, registry):
-        registry.load_domains("domains.*/navigation")
-        for bp in registry.find_instances("domains.*/pages", UIBlueprint):
+    def load_project(self, app):
+        self.init_project_dir(app)
+        self.load_domains("domains.*/navigation")
+        for bp in self.find_instances("domains.*/pages", UIBlueprint):
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
 
@@ -108,7 +114,11 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
         self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
 
 
-class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
+class ProjectDB(
+    ConfigCheckerMixin,
+    ProjectLoaderMixin,
+    SQLAlchemy,
+):
 
     ModelView = DBModelView
     required_config = (
@@ -119,12 +129,11 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         "PIGAL_DB_ROOT_PASSWORD",
     )
 
-    def __init__(self, registry, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         kwargs.setdefault("model_class", DBModel)
         super().__init__(*args, **kwargs)
-        self.registry = registry
         self.admin = DBAdmin()
-        self.security = DBSecurity(registry)
+        self.security = DBSecurity()
         self.security_view = DBSecurityView()
 
     def init_app(self, app):
@@ -132,6 +141,8 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         app.extensions["db"] = self
         app.jinja_env.globals.update(db=self)
         self.check_config(app.config)
+        self.init_project_dir(app)
+        self.security.init_app(app)
         self._prepare_default_db(app)
         self._prepare_domains_db(app)
         self._configure_db_security(app.config)
@@ -146,30 +157,26 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         self.admin.add_view(self.security_view)
 
     def _prepare_default_db(self, app):
-        registry = self.registry
-        uri = self._prepare_uri(app, registry, "default")
+        uri = self._prepare_uri(app, "default")
         app.config["SQLALCHEMY_DATABASE_URI"] = uri
         app.logger.debug(f"Prepare database: default => {uri}")
 
     def _prepare_domains_db(self, app):
         bind_keys = {}
-        registry = self.registry
-        for module_name in registry.load_domains("domains.*/models"):
+        for module_name in self.load_domains("domains.*/models"):
             module_id = re.search(r"^domains\.(.+)\.models$", module_name).group(1)
-            uri = self._prepare_uri(app, registry, module_id)
+            uri = self._prepare_uri(app, module_id)
             bind_keys[module_id] = uri
             app.logger.debug(f"Prepare database: {module_id} => {uri}")
         app.config["SQLALCHEMY_BINDS"] = bind_keys
 
     def _configure_db_admin(self):
-        registry = self.registry
-        for view_cls in registry.find_subclasses("domains.*/admin", self.ModelView):
+        for view_cls in self.find_subclasses("domains.*/admin", self.ModelView):
             view = view_cls(view_cls.model, self.session)
             self.admin.add_view(view)
 
-    @classmethod
-    def _prepare_uri(cls, app, registry, module_id):
-        project_dir = registry.project_dir
+    def _prepare_uri(self, app, module_id):
+        project_dir = self.project_dir
         uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
         uri_args = {"project_dir": project_dir, "module_id": module_id}
         return uri_template.format_map(uri_args)

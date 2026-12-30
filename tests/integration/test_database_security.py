@@ -5,13 +5,20 @@ from pigal_flask.extensions import ProjectDB
 
 
 @pytest.fixture(scope="module")
-def db(tmp_path_factory):
+def project_dir(tmp_path_factory):
     # Given
-    registry = MagicMock()
-    registry.project_dir = tmp_path_factory.mktemp("test")
-    (registry.project_dir / "databases").mkdir(parents=True)
-    db = ProjectDB(registry)
+    project_dir = tmp_path_factory.mktemp("test")
+    (project_dir / "app").mkdir(parents=True)
+    (project_dir / "domains/auth").mkdir(parents=True)
+    (project_dir / "domains/home").mkdir(parents=True)
+    (project_dir / "databases").mkdir(parents=True)
+    return project_dir
 
+
+@pytest.fixture(scope="module")
+def db():
+    # Given
+    db = ProjectDB()
     class Item(db.Model):
         id = db.Column(db.Integer, primary_key=True)
 
@@ -20,9 +27,10 @@ def db(tmp_path_factory):
 
 
 @pytest.fixture(scope="module")
-def app(db):
+def app(db, project_dir):
     # Given
     app = Flask(__name__)
+    app.root_path = project_dir / 'app.py'
     app.config.update(
         PIGAL_PROJECT_NAME="demo",
         PIGAL_DB_URI_TEMPLATE="sqlite:///:memory:",

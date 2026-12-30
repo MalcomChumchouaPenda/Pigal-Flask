@@ -18,6 +18,14 @@ def test_extends_rbac_error_handler_mixin():
     assert issubclass(ProjectAPI, RBACErrorHandlerMixin)
 
 
+def test_extends_project_loader_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectLoaderMixin
+
+    # Then
+    assert issubclass(ProjectAPI, ProjectLoaderMixin)
+
+
 # ----------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
@@ -38,18 +46,6 @@ def before_instanciation(monkeypatch):
     monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.APINamespace", FakeNamespace)
     monkeypatch.setattr("pigal_flask.extensions.APIService", FakeService)
-
-
-@pytest.mark.usefixtures("before_instanciation")
-def test_can_be_instantiated_with_registry():
-    # Given
-    registry = MagicMock()
-
-    # When
-    api = ProjectAPI(registry=registry)
-
-    # Then
-    assert api.registry is registry
 
 
 @pytest.fixture
@@ -142,16 +138,6 @@ def test_signal_returns_different_instances_for_different_names(api):
 # ----------------------------------------------------
 
 
-@pytest.fixture
-def registry():
-    # Given
-    registry = MagicMock()
-    registry.load_domains.return_value = []
-    registry.find_instances.return_value = []
-    registry.find_subclasses.return_value = []
-    return registry
-
-
 class FakeSecurityMixin:
     pass
 
@@ -161,54 +147,68 @@ def api_before_load(api, monkeypatch):
     # Given
     monkeypatch.setattr("pigal_flask.extensions.AppSecurityMixin", FakeSecurityMixin)
     api.add_namespace = MagicMock()
+    api.init_project_dir = MagicMock()
+    api.load_domains = MagicMock(return_value=[])
+    api.find_instances = MagicMock(return_value=[])
+    api.find_subclasses = MagicMock(return_value=[])
     return api
 
 
-def test_load_project_finds_api_namespaces(api_before_load, app, registry):
+def test_load_project_inits_project_dir(api_before_load, app):
     # Given
     api = api_before_load
 
     # When
-    api.load_project(app, registry)
+    api.load_project(app)
 
     # Then
-    registry.find_instances.assert_called_with("domains.*/resources", FakeNamespace)
+    api.init_project_dir.assert_called_with(app)
 
 
-def test_load_project_adds_api_namespaces(api_before_load, app, registry):
+def test_load_project_finds_api_namespaces(api_before_load, app):
+    # Given
+    api = api_before_load
+
+    # When
+    api.load_project(app)
+
+    # Then
+    api.find_instances.assert_called_with("domains.*/resources", FakeNamespace)
+
+
+def test_load_project_adds_api_namespaces(api_before_load, app):
     # Given
     api = api_before_load
     ns = MagicMock()
-    registry.find_instances.return_value = [ns]
+    api.find_instances.return_value = [ns]
 
     # When
-    api.load_project(app, registry)
+    api.load_project(app)
 
     # Then
     api.add_namespace.assert_any_call(ns)
 
 
-def test_init_app_finds_project_app_security(api_before_load, app, registry):
+def test_load_project_finds_project_app_security(api_before_load, app):
     # Given
     api = api_before_load
+    pattern = "domains/auth/services"
 
     # When
-    api.load_project(app, registry)
+    api.load_project(app)
 
     # Then
-    registry.find_subclasses.assert_called_with(
-        "domains/auth/services", FakeSecurityMixin
-    )
+    api.find_subclasses.assert_called_with(pattern, FakeSecurityMixin)
 
 
-def test_init_app_creates_security_with_found_classes(api_before_load, app, registry):
+def test_load_project_creates_security_with_found_classes(api_before_load, app):
     # Given
     api = api_before_load
     app_security_cls = MagicMock()
-    registry.find_subclasses.return_value = [app_security_cls]
+    api.find_subclasses.return_value = [app_security_cls]
 
     # When
-    api.load_project(app, registry)
+    api.load_project(app)
 
     # Then
     assert api.security is app_security_cls.return_value
@@ -265,7 +265,6 @@ def api_before_init(api):
     api.add_namespace = MagicMock()
     api._rest_api = MagicMock()
     api.blueprint = MagicMock()
-    api.registry = MagicMock()
     return api
 
 
@@ -281,28 +280,15 @@ def test_init_app_updates_rest_api_title_and_version(app, api_before_init):
     assert api._rest_api.version == "0.1"
 
 
-def test_init_app_loads_project_if_registry(app, api_before_init):
+def test_init_app_loads_project(app, api_before_init):
     # Given
     api = api_before_init
-    api.registry = MagicMock()
 
     # When
     api.init_app(app)
 
     # Then
-    api.load_project.assert_called_once_with(app, api.registry)
-
-
-def test_init_app_doesnt_load_project_if_no_registry(app, api_before_init):
-    # Given
-    api = api_before_init
-    api.registry = None
-
-    # When
-    api.init_app(app)
-
-    # Then
-    api.load_project.assert_not_called()
+    api.load_project.assert_called_once_with(app)
 
 
 def test_init_app_registers_preconfigured_blueprint(app, api_before_init):

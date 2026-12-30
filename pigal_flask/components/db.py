@@ -4,7 +4,7 @@ from flask import current_app, request, flash, url_for, redirect
 from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
-from ..mixins import DBSecurityMixin
+from ..mixins import DBSecurityMixin, ProjectLoaderMixin
 
 
 class DBAdmin(Admin):
@@ -89,13 +89,17 @@ class DBSecurityView(BaseView):
         return redirect(url_for("admin.index"))
 
 
-class DBSecurity(DBSecurityMixin):
+class DBSecurity(DBSecurityMixin, ProjectLoaderMixin):
 
-    def __init__(self, registry):
-        super().__init__()
-        root_dir = Path(registry.project_dir)
-        self.store_path = root_dir / "databases" / ".dbstore"
+    def __init__(self):
+        super().__init__()        
         self._current_user = None
+        self.project_dir = None
+        self.store_path = None
+
+    def init_app(self, app):
+        self.init_project_dir(app)
+        self.store_path = Path(self.project_dir) / "databases" / ".dbstore"
 
     def load_store(self):
         path = self.store_path

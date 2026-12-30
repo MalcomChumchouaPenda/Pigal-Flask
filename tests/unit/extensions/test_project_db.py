@@ -23,6 +23,14 @@ def test_is_config_checker_mixin():
     assert issubclass(ProjectDB, ConfigCheckerMixin)
 
 
+def test_extends_project_loader_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectLoaderMixin
+
+    # Then
+    assert issubclass(ProjectDB, ProjectLoaderMixin)
+
+
 # ----------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
@@ -33,8 +41,7 @@ class FakeDBAdmin:
 
 
 class FakeDBSecurity:
-    def __init__(self, *args, **kwargs):
-        pass
+    pass
 
 
 class FakeDBSecurityView:
@@ -49,12 +56,6 @@ def before_instanciation(monkeypatch):
     monkeypatch.setattr("pigal_flask.extensions.DBSecurityView", FakeDBSecurityView)
 
 
-def test_cannot_be_instantiated_without_registry():
-    # Given / When / Then
-    with pytest.raises(TypeError, match="registry"):
-        ProjectDB()
-
-
 def test_has_required_config():
     # Given / When / Then
     assert ProjectDB.required_config == (
@@ -67,21 +68,10 @@ def test_has_required_config():
 
 
 @pytest.fixture
-def registry():
-    # Given
-    return MagicMock(project_dir="C:/demo")
-
-
-@pytest.fixture
-def db(registry, before_instanciation):
+def db(before_instanciation):
     # Given
     before_instanciation
-    return ProjectDB(registry)
-
-
-def test_has_registry(db, registry):
-    # When / Then
-    assert db.registry is registry
+    return ProjectDB()
 
 
 def test_has_db_admin(db):
@@ -158,6 +148,11 @@ def db_before_init(db):
     db.security = MagicMock()
     db.security_view = MagicMock()
     db.check_config = MagicMock()
+    db.project_dir = "C:/demo"
+    db.init_project_dir = MagicMock()
+    db.load_domains = MagicMock(return_value=[])
+    db.find_instances = MagicMock(return_value=[])
+    db.find_subclasses = MagicMock(return_value=[])
     return db
 
 
@@ -188,7 +183,7 @@ def test_init_app_checks_app_config(app, db_before_init):
     db.check_config.assert_called_with(app.config)
 
 
-def test_init_app_loads_models_files(app, db_before_init, registry):
+def test_init_app_inits_project_dir(app, db_before_init):
     # Given
     db = db_before_init
 
@@ -196,10 +191,10 @@ def test_init_app_loads_models_files(app, db_before_init, registry):
     db.init_app(app)
 
     # Then
-    registry.load_domains.assert_any_call("domains.*/models")
+    db.init_project_dir.assert_called_with(app)
 
 
-def test_init_app_finds_db_model_view_subclasses(app, db_before_init, registry):
+def test_init_app_inits_security_with_app(app, db_before_init):
     # Given
     db = db_before_init
 
@@ -207,14 +202,36 @@ def test_init_app_finds_db_model_view_subclasses(app, db_before_init, registry):
     db.init_app(app)
 
     # Then
-    registry.find_subclasses.assert_called_with("domains.*/admin", db.ModelView)
+    db.security.init_app.assert_called_with(app)
 
 
-def test_init_app_creates_db_model_views_instances(app, db_before_init, registry):
+def test_init_app_loads_models_files(app, db_before_init):
+    # Given
+    db = db_before_init
+
+    # When
+    db.init_app(app)
+
+    # Then
+    db.load_domains.assert_any_call("domains.*/models")
+
+
+def test_init_app_finds_db_model_view_subclasses(app, db_before_init):
+    # Given
+    db = db_before_init
+
+    # When
+    db.init_app(app)
+
+    # Then
+    db.find_subclasses.assert_called_with("domains.*/admin", db.ModelView)
+
+
+def test_init_app_creates_db_model_views_instances(app, db_before_init):
     # Given
     db = db_before_init
     view_cls = MagicMock()
-    registry.find_subclasses.return_value = [view_cls]
+    db.find_subclasses.return_value = [view_cls]
 
     # When
     db.init_app(app)
@@ -223,11 +240,11 @@ def test_init_app_creates_db_model_views_instances(app, db_before_init, registry
     view_cls.assert_called_with(view_cls.model, db.session)
 
 
-def test_init_app_adds_db_model_views_to_db_admin(app, db_before_init, registry):
+def test_init_app_adds_db_model_views_to_db_admin(app, db_before_init):
     # Given
     db = db_before_init
     view_cls = MagicMock()
-    registry.find_subclasses.return_value = [view_cls]
+    db.find_subclasses.return_value = [view_cls]
 
     # When
     db.init_app(app)
@@ -248,11 +265,10 @@ def test_init_app_creates_sqlalchemy_database_uri(app, db_before_init):
     assert app.config["SQLALCHEMY_DATABASE_URI"] == "sqlite:///C:/demo/default.db"
 
 
-def test_init_app_creates_sqlalchemy_binds_by_module(app, db_before_init, registry):
+def test_init_app_creates_sqlalchemy_binds_by_module(app, db_before_init):
     # Given
     db = db_before_init
-    registry = db.registry
-    registry.load_domains.return_value = ["domains.any.models"]
+    db.load_domains.return_value = ["domains.any.models"]
     app.config["PIGAL_DB_URI_TEMPLATE"] = "sqlite:///{project_dir}/{module_id}.db"
 
     # When

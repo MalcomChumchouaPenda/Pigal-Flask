@@ -16,15 +16,44 @@ def test_extends_db_security_mixin():
     assert issubclass(DBSecurity, DBSecurityMixin)
 
 
+def test_extends_project_loader_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectLoaderMixin
+
+    # Then
+    assert issubclass(DBSecurity, ProjectLoaderMixin)
+
+
 # ---------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
 
 
-def test_cannot_be_instantiated_without_registry():
-    # Given / When / Then
-    with pytest.raises(TypeError, match="registry"):
-        DBSecurity()
+
+@pytest.fixture
+def security():
+    # Given
+    return DBSecurity()
+
+
+def test_has_default_project_dir(security):
+    # When / Then
+    assert security.project_dir is None
+
+
+def test_has_default_private_current_user(security):
+    # When / Then
+    assert security._current_user is None
+
+
+def test_has_default_store_path(security):
+    # When / Then
+    assert security.store_path is None
+
+
+# ---------------------------------------------------
+#  APP INITIATORS
+# ----------------------------------------------------
 
 
 @pytest.fixture
@@ -36,24 +65,39 @@ def project_dir(tmp_path):
 
 
 @pytest.fixture
-def registry(project_dir):
+def app():
     # Given
-    return MagicMock(project_dir=project_dir)
+    app = MagicMock()
+    return app
 
 
 @pytest.fixture
-def security(registry):
+def security_before_init(security, project_dir):
     # Given
-    return DBSecurity(registry)
+    side_effect = lambda app: setattr(security, "project_dir", project_dir)
+    security.init_project_dir = MagicMock(side_effect=side_effect)
+    return security
 
 
-def test_has_default_private_current_user(security):
-    # When / Then
-    assert security._current_user is None
+def test_init_app_inits_project_dir(security_before_init, app, project_dir):
+    # Given
+    security = security_before_init
+
+    # When
+    security.init_app(app)
+
+    # Then
+    assert security.project_dir == project_dir
 
 
-def test_has_default_store_path(security, project_dir):
-    # When / Then
+def test_init_app_sets_store_path(security_before_init, app, project_dir):
+    # Given
+    security = security_before_init
+
+    # When
+    security.init_app(app)
+
+    # Then
     assert security.store_path == project_dir / "databases/.dbstore"
 
 

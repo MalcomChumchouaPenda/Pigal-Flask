@@ -1,21 +1,25 @@
 import sys
 import pytest
-from pigal_flask.components.app import AppRegistry
+from unittest.mock import MagicMock
+from pigal_flask.mixins import ProjectLoaderMixin
 from pigal_flask.exceptions import InvalidProjectStructure
 
 
 # ----------------------------------------------------
-#  PROPERTIES
+#  PROJECT DIR IDENTIFICATION
 # ----------------------------------------------------
+
+
+@pytest.fixture
+def mixin():
+    # Given
+    return ProjectLoaderMixin()
 
 
 @pytest.fixture
 def project_dir(tmp_path_factory, monkeypatch):
     # Given
     project_dir = tmp_path_factory.mktemp("fake")
-    (project_dir / "app").mkdir()
-    (project_dir / "domains/auth").mkdir(parents=True)
-    (project_dir / "domains/home").mkdir(parents=True)
     monkeypatch.syspath_prepend(str(project_dir))
     yield project_dir
     for name in list(sys.modules):
@@ -31,13 +35,19 @@ def project_dir(tmp_path_factory, monkeypatch):
         "app/somefile.py",
     ],
 )
-def test_autodetects_project_dir(filename, project_dir):
+def test_init_project_dir_stores_found_project_dir(mixin, project_dir, filename):
     # Given
+    (project_dir / "app").mkdir()
+    (project_dir / "domains/auth").mkdir(parents=True)
+    (project_dir / "domains/home").mkdir(parents=True)
     filename = str(project_dir / filename)
-    registry = AppRegistry(filename)
+    app = MagicMock(root_path=filename)
+
+    # When
+    mixin.init_project_dir(app)
 
     # Then
-    assert registry.project_dir == str(project_dir)
+    assert mixin.project_dir == str(project_dir)
 
 
 @pytest.mark.parametrize(
@@ -49,84 +59,138 @@ def test_autodetects_project_dir(filename, project_dir):
         "domains/home",
     ],
 )
-def test_raises_error_when_dir_missing(tmp_path_factory, expected):
+def test_init_project_dir_raises_error_when_missing(mixin, project_dir, expected):
     # Given
-    project_dir = tmp_path_factory.mktemp("fake")
-    filename = project_dir / "__init__.py"
-    filename.touch()
+    filename = str(project_dir / "__init__.py")
+    app = MagicMock(root_path=filename)
 
-    # Then
+    # When / Then
     match_ = f"'{expected}' directory is required but not found"
     with pytest.raises(InvalidProjectStructure, match=match_):
-        AppRegistry(str(filename))
+        mixin.init_project_dir(app)
 
 
 # ----------------------------------------------------
-#  BEHAVIORS
+#  DOMAINS LOADING
 # ----------------------------------------------------
 
 
 @pytest.fixture
-def registry(project_dir):
+def mixin_with_project_dir(mixin, project_dir):
     # Given
-    filename = project_dir / "app/__init__.py"
-    filename.touch()
-    return AppRegistry(str(filename))
+    mixin.project_dir = str(project_dir)
+    return mixin, project_dir
 
 
-def test_load_domains_imports_appropriate_python_domains(project_dir, registry):
+def test_load_domains_imports_appropriate_python_modules(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
     (project_dir / "domains/demo/any.py").touch()
     (project_dir / "domains/demo/other.py").touch()
 
     # When
-    registry.load_domains("domains.*/any")
+    mixin.load_domains("domains.*/any")
 
     # Then
     assert "domains.demo.any" in sys.modules
     assert "domains.demo.other" not in sys.modules
 
 
-def test_load_domains_imports_appropriate_python_packages(project_dir, registry):
+def test_load_domains_imports_appropriate_python_packages(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo/any").mkdir(parents=True)
     (project_dir / "domains/demo/any/__init__.py").touch()
     (project_dir / "domains/demo/any/some.py").touch()
 
     # When
-    registry.load_domains("domains.*/any")
+    mixin.load_domains("domains.*/any")
 
     # Then
     assert "domains.demo.any" in sys.modules
     assert "domains.demo.any.some" not in sys.modules
 
 
-def test_load_domains_ignores_private_domains(project_dir, registry):
+def test_load_domains_ignores_private_domains(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/_demo1").mkdir(parents=True)
     (project_dir / "domains/_demo1/any.py").touch()
     (project_dir / "domains/_demo2/any").mkdir(parents=True)
     (project_dir / "domains/_demo2/any/__init__.py").touch()
 
     # When
-    registry.load_domains("domains.*/any")
+    mixin.load_domains("domains.*/any")
 
     # Then
     assert "domains._demo1.any" not in sys.modules
     assert "domains._demo2.any2" not in sys.modules
 
 
-def test_load_domains_returns_module_names(project_dir, registry):
+def test_load_domains_returns_import_names(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
     (project_dir / "domains/demo/any.py").touch()
 
     # When
-    names = registry.load_domains("domains.*/any")
+    names = mixin.load_domains("domains.*/any")
 
     # Then
     assert names == ["domains.demo.any"]
+
+
+# ----------------------------------------------------
+#  DOMAINS SEARCH
+# ----------------------------------------------------
+
+
+def test_find_domains_returns_module_names(mixin_with_project_dir):
+    # Given
+    mixin, project_dir = mixin_with_project_dir
+    (project_dir / "domains/demo").mkdir(parents=True)
+    (project_dir / "domains/demo/any.py").touch()
+
+    # When
+    names = mixin.find_domains()
+
+    # Then
+    assert names == ["demo"]
+
+
+def test_find_domains_ignores_private_domains(mixin_with_project_dir):
+    # Given
+    mixin, project_dir = mixin_with_project_dir
+    (project_dir / "domains/_demo1").mkdir(parents=True)
+    (project_dir / "domains/_demo1/any.py").touch()
+    (project_dir / "domains/_demo2/any").mkdir(parents=True)
+    (project_dir / "domains/_demo2/any/__init__.py").touch()
+
+    # When
+    names = mixin.find_domains()
+
+    # Then
+    assert names == []
+
+
+def test_find_domains_doesnt_import_packages(mixin_with_project_dir):
+    # Given
+    mixin, project_dir = mixin_with_project_dir
+    (project_dir / "domains/demo").mkdir(parents=True)
+    (project_dir / "domains/demo/any.py").touch()
+
+    # When
+    mixin.find_domains()
+
+    # Then
+    assert "domains.demo" not in sys.modules
+    assert "domains.demo.any" not in sys.modules
+
+
+# ----------------------------------------------------
+#  INSTANCES SEARCH
+# ----------------------------------------------------
 
 
 @pytest.fixture
@@ -143,8 +207,9 @@ class MockService:
 
 
 @pytest.mark.usefixtures("mock_classes")
-def test_find_instances_returns_appropriate_instances(project_dir, registry):
+def test_find_instances_returns_appropriate_instances(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
     (project_dir / "domains/demo/any.py").write_text(
         """
@@ -156,7 +221,7 @@ def test_find_instances_returns_appropriate_instances(project_dir, registry):
     )
 
     # When
-    result = registry.find_instances("domains.*/any", MockService)
+    result = mixin.find_instances("domains.*/any", MockService)
 
     # Then
     assert len(result) == 1
@@ -164,8 +229,9 @@ def test_find_instances_returns_appropriate_instances(project_dir, registry):
 
 
 @pytest.mark.usefixtures("mock_classes")
-def test_find_instances_ignores_private_domains(project_dir, registry):
+def test_find_instances_ignores_private_domains(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/_demo").mkdir(parents=True)
     (project_dir / "domains/_demo/any.py").write_text(
         """
@@ -176,15 +242,21 @@ def test_find_instances_ignores_private_domains(project_dir, registry):
     )
 
     # When
-    result = registry.find_instances("domains.*/any", MockService)
+    result = mixin.find_instances("domains.*/any", MockService)
 
     # Then
     assert len(result) == 0
 
 
+# ----------------------------------------------------
+#  SUBCLASSES SEARCH
+# ----------------------------------------------------
+
+
 @pytest.mark.usefixtures("mock_classes")
-def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
+def test_find_subclasses_returns_appropriate_subclasses(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
     (project_dir / "domains/demo/any.py").write_text(
         """
@@ -195,7 +267,7 @@ def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
     )
 
     # When
-    result = registry.find_subclasses("domains.*/any", MockService)
+    result = mixin.find_subclasses("domains.*/any", MockService)
 
     # Then
     assert len(result) == 1
@@ -203,8 +275,9 @@ def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
 
 
 @pytest.mark.usefixtures("mock_classes")
-def test_find_subclasses_ignores_private_domains(project_dir, registry):
+def test_find_subclasses_ignores_private_domains(mixin_with_project_dir):
     # Given
+    mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/_demo").mkdir(parents=True)
     (project_dir / "domains/_demo/any.py").write_text(
         """
@@ -214,7 +287,7 @@ def test_find_subclasses_ignores_private_domains(project_dir, registry):
     )
 
     # When
-    result = registry.find_subclasses("domains.*/any", MockService)
+    result = mixin.find_subclasses("domains.*/any", MockService)
 
     # Then
     assert len(result) == 0

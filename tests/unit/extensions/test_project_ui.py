@@ -16,12 +16,20 @@ def test_extends_rbac_error_handler_mixin():
     assert issubclass(ProjectUI, RBACErrorHandlerMixin)
 
 
-def test_is_config_checker_mixin():
+def test_extends_config_checker_mixin():
     # Given
     from pigal_flask.mixins import ConfigCheckerMixin
 
     # Then
     assert issubclass(ProjectUI, ConfigCheckerMixin)
+
+
+def test_extends_project_loader_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectLoaderMixin
+
+    # Then
+    assert issubclass(ProjectUI, ProjectLoaderMixin)
 
 
 # ----------------------------------------------------
@@ -52,18 +60,6 @@ def before_instanciation(monkeypatch):
     monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
-
-
-@pytest.mark.usefixtures("before_instanciation")
-def test_can_be_instantiated_with_registry():
-    # Given
-    registry = MagicMock()
-
-    # When
-    ui = ProjectUI(registry=registry)
-
-    # Then
-    assert ui.registry is registry
 
 
 @pytest.fixture
@@ -158,54 +154,59 @@ def app():
 
 
 @pytest.fixture
-def registry():
-    # Given
-    registry = MagicMock()
-    registry.load_domains.return_value = []
-    registry.find_instances.return_value = []
-    return registry
-
-
-@pytest.fixture
 def ui_before_load(ui):
     # Given
     ui.navigation = MagicMock()
+    ui.init_project_dir = MagicMock()
+    ui.load_domains = MagicMock(return_value=[])
+    ui.find_instances = MagicMock(return_value=[])
     return ui
 
 
-def test_load_project_finds_ui_blueprints(ui_before_load, app, registry):
+def test_load_project_inits_project_dir(ui_before_load, app):
     # Given
     ui = ui_before_load
 
     # When
-    ui.load_project(app, registry)
+    ui.load_project(app)
 
     # Then
-    registry.find_instances.assert_called_with("domains.*/pages", FakeUIBlueprint)
+    ui.init_project_dir.assert_called_with(app)
 
 
-def test_load_project_registers_ui_blueprints(ui_before_load, app, registry):
+def test_load_project_finds_ui_blueprints(ui_before_load, app):
+    # Given
+    ui = ui_before_load
+
+    # When
+    ui.load_project(app)
+
+    # Then
+    ui.find_instances.assert_called_with("domains.*/pages", FakeUIBlueprint)
+
+
+def test_load_project_registers_ui_blueprints(ui_before_load, app):
     # Given
     ui = ui_before_load
     bp = MagicMock()
-    registry.find_instances.return_value = [bp]
+    ui.find_instances.return_value = [bp]
 
     # When
-    ui.load_project(app, registry)
+    ui.load_project(app)
 
     # Then
     app.register_blueprint.assert_any_call(bp)
 
 
-def test_load_project_loads_navigation_files(ui_before_load, app, registry):
+def test_load_project_loads_navigation_files(ui_before_load, app):
     # Given
     ui = ui_before_load
 
     # When
-    ui.load_project(app, registry)
+    ui.load_project(app)
 
     # Then
-    registry.load_domains.assert_called_with("domains.*/navigation")
+    ui.load_domains.assert_called_with("domains.*/navigation")
 
 
 # ----------------------------------------------------
@@ -233,28 +234,15 @@ def test_init_app_checks_app_config(app, ui_before_init):
     ui.check_config.assert_called_once_with(app.config)
 
 
-def test_init_app_loads_project_if_registry(app, ui_before_init):
+def test_init_app_loads_project(app, ui_before_init):
     # Given
     ui = ui_before_init
-    ui.registry = MagicMock()
 
     # When
     ui.init_app(app)
 
     # Then
-    ui.load_project.assert_called_once_with(app, ui.registry)
-
-
-def test_init_app_doesnt_load_project_if_no_registry(app, ui_before_init):
-    # Given
-    ui = ui_before_init
-    ui.registry = None
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    ui.load_project.assert_not_called()
+    ui.load_project.assert_called_once_with(app)
 
 
 def test_init_app_builds_ui_navigation(app, ui_before_init):
