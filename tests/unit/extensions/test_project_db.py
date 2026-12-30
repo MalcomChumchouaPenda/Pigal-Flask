@@ -117,6 +117,17 @@ def test_provides_model_view_class_which_generated_category(db):
     assert view.category == "my_demo"
 
 
+def test_create_defaults_loads_defaults_files(db):
+    # Given
+    db.load_domains = MagicMock()
+
+    # When
+    db.create_defaults()
+
+    # Then
+    db.load_domains.assert_any_call("domains.*/defaults")
+
+
 # ----------------------------------------------------
 #   ADMIN VIEWS
 # ----------------------------------------------------

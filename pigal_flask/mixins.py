@@ -118,6 +118,16 @@ class NamingMixin:
 
 class AuthenticationServiceMixin(ABC):
 
+    #
+    # Default users
+    #
+    @abstractmethod
+    def create_user(self, user_id, password, **kwargs):
+        pass
+
+    #
+    # Authentication methods
+    #
     @abstractmethod
     def login(self, credentials):
         pass
@@ -140,6 +150,30 @@ class AuthenticationServiceMixin(ABC):
 
 
 class AuthorizationServiceMixin(ABC):
+
+    #
+    # Default roles/permissions
+    #
+
+    @abstractmethod
+    def create_role(self, role_id, **kwargs):
+        pass
+
+    @abstractmethod
+    def create_permission(self, permission_id, **kwargs):
+        pass
+
+    @abstractmethod
+    def assign_role(self, user_id, role_id):
+        pass
+
+    @abstractmethod
+    def assign_permission(self, user_id, permission_id):
+        pass
+
+    #
+    # Authorization methods
+    #
 
     @abstractmethod
     def has_role(self, user, role_id):

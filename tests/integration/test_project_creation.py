@@ -104,6 +104,7 @@ def test_creates_auth_module(basic_project):
     assert os.path.isdir(str(auth_dir / "static"))
     assert os.path.isdir(str(auth_dir / "templates"))
     assert os.path.isfile(str(auth_dir / "models.py"))
+    assert os.path.isfile(str(auth_dir / "defaults.py"))
     assert os.path.isfile(str(auth_dir / "services.py"))
     assert os.path.isfile(str(auth_dir / "pages.py"))
 

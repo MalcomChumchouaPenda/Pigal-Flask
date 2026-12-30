@@ -5,7 +5,7 @@ from pigal_flask.mixins import AuthenticationServiceMixin
 
 
 # ---------------------------------------------------
-#  CONTRACTS
+#  PROPERTIES
 # ----------------------------------------------------
 
 
@@ -13,6 +13,32 @@ def test_cannot_be_instantiated():
     # Given / When / Then
     with pytest.raises(TypeError, match="abstract"):
         AuthenticationServiceMixin()
+
+
+# ---------------------------------------------------
+#  DEFAULT USER METHODS
+# ----------------------------------------------------
+
+
+def test_create_user_as_abstract_method():
+    # Given
+    method = AuthenticationServiceMixin.create_user
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_create_user_requires_user_id_and_password():
+    # Given
+    signature = inspect.signature(AuthenticationServiceMixin.create_user)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "user_id", "password", "kwargs"]
+
+
+# ---------------------------------------------------
+#  AUTHENTICATION METHODS
+# ----------------------------------------------------
 
 
 def test_login_as_abstract_method():
@@ -82,6 +108,7 @@ def test_is_authenticated_requires_user_id():
 def test_has_authenticated_user_check_current_user_status():
     # Given
     class FakeService(AuthenticationServiceMixin):
+        create_user = MagicMock()
         login = MagicMock()
         logout = MagicMock()
         get_current_user = MagicMock()

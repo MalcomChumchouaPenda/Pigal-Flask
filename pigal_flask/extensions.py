@@ -153,7 +153,6 @@ class ProjectDB(
         admin = self.admin
         admin.add_view(self.security_view)
         admin.init_app(app)
-        print("\n\t", self.metadatas)
 
     def prepare_db_uri(self, app):
         project_dir = self.project_dir
@@ -178,3 +177,6 @@ class ProjectDB(
 
     def add_view(self, view):
         self.admin.add_view(view)
+
+    def create_defaults(self):
+        self.load_domains(("domains.*/defaults"))

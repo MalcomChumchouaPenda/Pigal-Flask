@@ -83,6 +83,7 @@ def test_creates_expected_structure_with_standard_template(standard_module):
     assert (standard_module / "pages.py").is_file()
     assert (standard_module / "admin.py").is_file()
     assert (standard_module / "models.py").is_file()
+    assert (standard_module / "defaults.py").is_file()
 
 
 def test_generates_pages_with_standard_template(standard_module):
@@ -161,6 +162,7 @@ def test_creates_expected_structure_with_full_template(full_module):
     assert (full_module / "pages.py").is_file()
     assert (full_module / "resources.py").is_file()
     assert (full_module / "services.py").is_file()
+    assert (full_module / "defaults.py").is_file()
 
 
 def test_generates_pages_for_full_template(full_module):

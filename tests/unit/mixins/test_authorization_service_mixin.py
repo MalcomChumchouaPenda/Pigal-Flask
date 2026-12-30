@@ -5,7 +5,7 @@ from pigal_flask.mixins import AuthorizationServiceMixin
 
 
 # ---------------------------------------------------
-#  CONTRACTS
+#  PROPERTIES
 # ----------------------------------------------------
 
 
@@ -13,6 +13,80 @@ def test_cannot_be_instantiated():
     # Given / When / Then
     with pytest.raises(TypeError, match="abstract"):
         AuthorizationServiceMixin()
+
+
+# ---------------------------------------------------
+#  DEFAULT ROLES / PERMISSIONS METHODS
+# ----------------------------------------------------
+
+
+def test_create_role_as_abstract_method():
+    # Given
+    method = AuthorizationServiceMixin.create_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_create_role_requires_role_id():
+    # Given
+    signature = inspect.signature(AuthorizationServiceMixin.create_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "role_id", "kwargs"]
+
+
+def test_create_permission_as_abstract_method():
+    # Given
+    method = AuthorizationServiceMixin.create_permission
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_create_permission_requires_permission_id():
+    # Given
+    signature = inspect.signature(AuthorizationServiceMixin.create_permission)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "permission_id", "kwargs"]
+
+
+def test_assign_role_as_abstract_method():
+    # Given
+    method = AuthorizationServiceMixin.assign_role
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_assign_role_requires_user_and_role_ids():
+    # Given
+    signature = inspect.signature(AuthorizationServiceMixin.assign_role)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "user_id", "role_id"]
+
+
+def test_assign_permission_as_abstract_method():
+    # Given
+    method = AuthorizationServiceMixin.assign_permission
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_assign_permission_requires_user_and_permission_ids():
+    # Given
+    signature = inspect.signature(AuthorizationServiceMixin.assign_permission)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "user_id", "permission_id"]
+
+
+# ---------------------------------------------------
+#  AUTHORIZATIONS METHODS
+# ----------------------------------------------------
 
 
 def test_has_role_as_abstract_method():
@@ -51,6 +125,10 @@ def test_has_permission_requires_user_and_permission():
 def service():
     # Given
     class FakeService(AuthorizationServiceMixin):
+        create_role = MagicMock()
+        create_permission = MagicMock()
+        assign_role = MagicMock()
+        assign_permission = MagicMock()
         has_role = MagicMock()
         has_permission = MagicMock()
 
