@@ -1,5 +1,4 @@
 from flask import Flask
-from domains.auth.services import *
 from .config import Config
 from .extensions import api, ui, db
 

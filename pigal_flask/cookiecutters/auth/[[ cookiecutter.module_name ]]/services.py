@@ -1,42 +1,45 @@
+from flask import session
+from werkzeug.security import check_password_hash
 from pigal_flask.mixins import AppSecurityMixin
+from app.extensions import db
+from .models import User
 
 
 class AppSecurity(AppSecurityMixin):
 
-    def __init__(self):
-        super().__init__()
-        self._identity = None
-        self._store = {}
-
-    def create_user(self, user_id, password, **kwargs):
-        user = dict(id=user_id, pwd=password, roles=[], permissions=[])
-        self._store[user_id] = user
-
-    def get_user(self, user_id):
-        return self._store[user_id]
-
-    def assign_role(self, user, role_name):
-        user["roles"].append(role_name)
-        return user
-
-    def assign_permission(self, user, permission):
-        user["permissions"].append(permission)
-        return user
+    SESSION_KEY = "user_id"
 
     def login(self, credentials):
-        # user = self._store[credentials["user_id"]]
-        self._identity = credentials["user_id"]
+        user = db.session.get(User, credentials["name"])
+        if user is None:
+            return False
+
+        if not check_password_hash(user.password, credentials["password"]):
+            return False
+
+        session.pop(self.SESSION_KEY, None)
+        session[self.SESSION_KEY] = user.name
         return True
 
     def logout(self):
-        self._identity = None
-        return False
+        if self.SESSION_KEY not in session:
+            return False
+
+        session.pop(self.SESSION_KEY)
+        return True
 
     def get_current_user(self):
-        return self._identity
+        user_id = session.get(self.SESSION_KEY)
+
+        if user_id is None:
+            return None
+
+        return db.session.get(User, user_id)
 
     def is_authenticated(self, user):
-        return user is not None
+        if user is None:
+            return False
+        return session.get(self.SESSION_KEY) == user.name
 
     def has_role(self, user, role):
         return role in user["roles"]

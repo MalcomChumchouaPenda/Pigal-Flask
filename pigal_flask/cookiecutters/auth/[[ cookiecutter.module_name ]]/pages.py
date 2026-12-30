@@ -18,8 +18,9 @@ bp = ui.Blueprint("auth", __name__)
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        user_id = request.form["username"]
-        credentials = {"user_id": user_id}
+        username = request.form["username"]
+        password = request.form["password"]
+        credentials = {"name": username, "password": password}
         if api.security.login(credentials):
             next_url = request.args.get("next")
             return redirect(next_url or url_for("home.dashboard"))

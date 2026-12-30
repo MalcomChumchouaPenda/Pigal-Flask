@@ -1,4 +1,3 @@
-import re
 from blinker import Namespace
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
@@ -154,6 +153,7 @@ class ProjectDB(
         admin = self.admin
         admin.add_view(self.security_view)
         admin.init_app(app)
+        print("\n\t", self.metadatas)
 
     def prepare_db_uri(self, app):
         project_dir = self.project_dir
