@@ -119,10 +119,10 @@ class UINavigation:
             return security.has_permissions(user, *permissions)
         return True
 
-    def visible_menu(self, root):
+    def visible_menus(self, nav):
         api = current_app.extensions["api"]
         user = api.security.get_current_user()
-        return self.__check_menu(self.menus[root], user)
+        return self.__check_menu(self.menus[nav], user)
 
     def __check_menu(self, menu, user):
         selected = []

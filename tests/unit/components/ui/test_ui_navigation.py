@@ -356,7 +356,7 @@ def test_visible_menus_checks_endpoint_access_with_current_user(
     nav.menus = menus_with_endpoints
 
     # When
-    nav.visible_menu("a")
+    nav.visible_menus("a")
 
     # Then
     nav.can_access_endpoint.assert_any_call("demo.x", user)
@@ -376,7 +376,7 @@ def test_visible_menus_checks_returns_accessible_links_with_endpoints(
     nav.menus = menus_with_endpoints
 
     # When
-    menu = nav.visible_menu("a")
+    menu = nav.visible_menus("a")
 
     # Then
     assert len(menu["children"]) == 2
@@ -395,7 +395,7 @@ def test_visible_menus_ignores_unaccessible_links_with_endpoints(
     nav.menus = menus_with_endpoints
 
     # When
-    menu = nav.visible_menu("a")
+    menu = nav.visible_menus("a")
 
     # Then
     assert len(menu["children"]) == 0
@@ -435,7 +435,7 @@ def test_visible_menus_checks_url_access_with_current_user(
     nav.menus = menus_with_urls
 
     # When
-    nav.visible_menu("a")
+    nav.visible_menus("a")
 
     # Then
     nav.can_access_url.assert_any_call("/x", user)
@@ -455,7 +455,7 @@ def test_visible_menus_checks_returns_accessible_links_with_urls(
     nav.menus = menus_with_urls
 
     # When
-    menu = nav.visible_menu("a")
+    menu = nav.visible_menus("a")
 
     # Then
     assert len(menu["children"]) == 2
@@ -474,7 +474,7 @@ def test_visible_menus_ignores_unaccessible_links_with_urls(
     nav.menus = menus_with_urls
 
     # When
-    menu = nav.visible_menu("a")
+    menu = nav.visible_menus("a")
 
     # Then
     assert len(menu["children"]) == 0

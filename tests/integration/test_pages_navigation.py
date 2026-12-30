@@ -114,7 +114,7 @@ def user(api):
     return user
 
 
-def test_get_visible_menu_without_restriction(app, bp, nav):
+def test_get_visible_menus_without_restriction(app, bp, nav):
     # Given
     @bp.route("/hello")
     def hello():
@@ -123,14 +123,14 @@ def test_get_visible_menu_without_restriction(app, bp, nav):
     # When
     app.register_blueprint(bp)
     with app.app_context():
-        menu = nav.visible_menu("main")
+        menu = nav.visible_menus("main")
 
     # Then
     assert len(menu["children"]) == 1
     assert menu["children"][0]["label"] == "Hello"
 
 
-def test_get_visible_menu_if_authenticated_user(app, bp, api, user, nav):
+def test_get_visible_menus_if_authenticated_user(app, bp, api, user, nav):
     # Given
     @bp.route("/hello")
     @bp.require_login
@@ -142,7 +142,7 @@ def test_get_visible_menu_if_authenticated_user(app, bp, api, user, nav):
     credentials = dict(user_id=user["id"])
     api.security.login(credentials)
     with app.app_context():
-        menu = nav.visible_menu("main")
+        menu = nav.visible_menus("main")
 
     # Then
     assert len(menu["children"]) == 1
@@ -159,13 +159,13 @@ def test_get_hidden_menu_if_unauthenticated_user(app, bp, nav):
     # When
     app.register_blueprint(bp)
     with app.app_context():
-        menu = nav.visible_menu("main")
+        menu = nav.visible_menus("main")
 
     # Then
     assert menu["children"] == []
 
 
-def test_get_visible_menu_if_authorized_user(app, bp, api, user, nav):
+def test_get_visible_menus_if_authorized_user(app, bp, api, user, nav):
     # Given
     @bp.route("/hello")
     @bp.accept_roles("role_a")
@@ -177,7 +177,7 @@ def test_get_visible_menu_if_authorized_user(app, bp, api, user, nav):
     credentials = dict(user_id=user["id"])
     api.security.login(credentials)
     with app.app_context():
-        menu = nav.visible_menu("main")
+        menu = nav.visible_menus("main")
 
     # Then
     assert len(menu["children"]) == 1
@@ -196,7 +196,7 @@ def test_get_hidden_menu_if_unauthorized_user(app, bp, api, user, nav):
     credentials = dict(user_id=user["id"])
     api.security.login(credentials)
     with app.app_context():
-        menu = nav.visible_menu("main")
+        menu = nav.visible_menus("main")
 
     # Then
     assert menu["children"] == []

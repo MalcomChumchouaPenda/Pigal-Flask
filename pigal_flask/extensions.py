@@ -104,8 +104,8 @@ class ProjectUI(
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
 
-    def visible_menu(self, root):
-        return self.navigation.visible_menu(root)
+    def visible_menus(self, nav):
+        return self.navigation.visible_menus(nav)
 
     def add_menu(self, id, label=None, to=None):
         self.navigation.add_menu(id, label=label, to=to)

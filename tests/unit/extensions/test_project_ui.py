@@ -89,17 +89,17 @@ def test_calls_init_error_handlers(ui):
 # ----------------------------------------------------
 
 
-def test_visible_menu_calls_navigation(ui):
+def test_visible_menus_calls_navigation(ui):
     # Given
     nav = MagicMock()
     ui.navigation = nav
 
     # When
-    result = ui.visible_menu("any")
+    result = ui.visible_menus("any")
 
     # Then
-    nav.visible_menu.assert_called_with("any")
-    assert nav.visible_menu.return_value is result
+    nav.visible_menus.assert_called_with("any")
+    assert nav.visible_menus.return_value is result
 
 
 # ----------------------------------------------------
