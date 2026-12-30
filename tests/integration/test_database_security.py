@@ -19,6 +19,7 @@ def project_dir(tmp_path_factory):
 def db():
     # Given
     db = ProjectDB()
+
     class Item(db.Model):
         id = db.Column(db.Integer, primary_key=True)
 
@@ -30,12 +31,11 @@ def db():
 def app(db, project_dir):
     # Given
     app = Flask(__name__)
-    app.root_path = project_dir / 'app.py'
+    app.root_path = project_dir / "app.py"
     app.config.update(
         PIGAL_PROJECT_NAME="demo",
         PIGAL_DB_URI_TEMPLATE="sqlite:///:memory:",
-        PIGAL_DB_SECURITY_PATH="{project_dir}/databases/.dbstore",
-        PIGAL_DB_SECURITY_KEY="my-secret",
+        PIGAL_DB_SECURITY_OPTIONS={"path": "/databases/.dbstore"},
         PIGAL_DB_ROOT_PASSWORD="admin",
     )
     db.init_app(app)

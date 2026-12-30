@@ -61,8 +61,7 @@ def test_has_required_config():
     assert ProjectDB.required_config == (
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
-        "PIGAL_DB_SECURITY_PATH",
-        "PIGAL_DB_SECURITY_KEY",
+        "PIGAL_DB_SECURITY_OPTIONS",
         "PIGAL_DB_ROOT_PASSWORD",
     )
 
@@ -165,8 +164,7 @@ def app():
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_DB_URI_TEMPLATE": "sqlite:///:memory:",
-        "PIGAL_DB_SECURITY_PATH": "/databases/.dbstore",
-        "PIGAL_DB_SECURITY_KEY": "my-secret",
+        "PIGAL_DB_SECURITY_OPTIONS": {"foo": "bar"},
         "PIGAL_DB_ROOT_PASSWORD": "admin",
     }
     return app

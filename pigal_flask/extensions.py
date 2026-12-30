@@ -124,8 +124,7 @@ class ProjectDB(
     required_config = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
-        "PIGAL_DB_SECURITY_PATH",
-        "PIGAL_DB_SECURITY_KEY",
+        "PIGAL_DB_SECURITY_OPTIONS",
         "PIGAL_DB_ROOT_PASSWORD",
     )
 

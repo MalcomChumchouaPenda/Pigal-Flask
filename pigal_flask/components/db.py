@@ -92,14 +92,18 @@ class DBSecurityView(BaseView):
 class DBSecurity(DBSecurityMixin, ProjectLoaderMixin):
 
     def __init__(self):
-        super().__init__()        
+        super().__init__()
         self._current_user = None
         self.project_dir = None
         self.store_path = None
 
     def init_app(self, app):
         self.init_project_dir(app)
-        self.store_path = Path(self.project_dir) / "databases" / ".dbstore"
+        options = app.config["PIGAL_DB_SECURITY_OPTIONS"]
+        if options["path"].startswith('/'):
+            self.store_path = Path(self.project_dir) / options["path"][1:]
+        else:
+            self.store_path = Path(options["path"])
 
     def load_store(self):
         path = self.store_path

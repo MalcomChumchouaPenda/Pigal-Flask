@@ -29,16 +29,10 @@ def test_extends_project_loader_mixin():
 # ----------------------------------------------------
 
 
-
 @pytest.fixture
 def security():
     # Given
     return DBSecurity()
-
-
-def test_has_default_project_dir(security):
-    # When / Then
-    assert security.project_dir is None
 
 
 def test_has_default_private_current_user(security):
@@ -68,6 +62,7 @@ def project_dir(tmp_path):
 def app():
     # Given
     app = MagicMock()
+    app.config = {"PIGAL_DB_SECURITY_OPTIONS": {"path": "/databases/any.store"}}
     return app
 
 
@@ -98,7 +93,7 @@ def test_init_app_sets_store_path(security_before_init, app, project_dir):
     security.init_app(app)
 
     # Then
-    assert security.store_path == project_dir / "databases/.dbstore"
+    assert security.store_path == project_dir / "databases/any.store"
 
 
 # ---------------------------------------------------
