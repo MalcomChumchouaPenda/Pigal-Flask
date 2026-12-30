@@ -26,7 +26,6 @@ def test_to_kebab_case(name, expected):
     assert NamingMixin.to_kebab_case(name) == expected
 
 
-
 @pytest.mark.parametrize(
     "name, expected",
     [
@@ -37,5 +36,3 @@ def test_to_kebab_case(name, expected):
 )
 def test_to_snake_case(name, expected):
     assert NamingMixin.to_snake_case(name) == expected
-
-    

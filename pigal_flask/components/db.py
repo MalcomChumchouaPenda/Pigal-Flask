@@ -19,9 +19,10 @@ class DBModel(NamingMixin, DeclarativeBase):
 
     @classmethod
     def _find_domain_name(cls, import_name):
-        name_parts = import_name.split(".")
-        i = name_parts.index("models")
-        return name_parts[i - 1]
+        if "models" in import_name:
+            name_parts = import_name.split(".")
+            i = name_parts.index("models")
+            return name_parts[i - 1]
 
     @declared_attr
     def __bind_key__(cls):
@@ -29,10 +30,11 @@ class DBModel(NamingMixin, DeclarativeBase):
 
     @declared_attr
     def __tablename__(cls):
-        domain_name = cls._find_domain_name(cls.__module__)
         model_name = cls.to_snake_case(cls.__name__)
+        domain_name = cls._find_domain_name(cls.__module__)
+        if domain_name is None:
+            return model_name
         return f"{domain_name}_{model_name}"
-    
 
 
 class DBModelView(ModelView):

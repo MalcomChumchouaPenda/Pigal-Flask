@@ -15,7 +15,6 @@ def test_extends_declarative_base():
     assert issubclass(DBModel, DeclarativeBase)
 
 
-
 def test_extends_declarative_base():
     # Given
     from pigal_flask.mixins import NamingMixin
@@ -23,11 +22,11 @@ def test_extends_declarative_base():
     # When / Then
     assert issubclass(DBModel, NamingMixin)
 
-    
 
 # ---------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
+
 
 @pytest.fixture
 def db():
@@ -74,4 +73,3 @@ def test_can_use_explicit_bind_key(db):
 
     # Then
     assert DModel.__bind_key__ == "custom"
-

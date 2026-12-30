@@ -121,7 +121,7 @@ class NamingMixin:
         name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name)
         return name.lower()
 
-    
+
 class AuthenticationServiceMixin(ABC):
 
     #
