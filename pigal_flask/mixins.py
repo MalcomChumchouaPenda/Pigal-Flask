@@ -116,64 +116,6 @@ class NamingMixin:
         return re.sub(r"[-_\s]+", "-", name).lower()
 
 
-class UserServiceMixin(ABC):
-
-    @abstractmethod
-    def create_user(self, user_id, password, **kwargs):
-        pass
-
-    @abstractmethod
-    def delete_user(self, user_id):
-        pass
-
-    @abstractmethod
-    def get_user(self, user_id):
-        pass
-
-    @abstractmethod
-    def edit_user(self, user_id, **kwargs):
-        pass
-
-    @abstractmethod
-    def change_password(self, user_id, password):
-        pass
-
-
-class RoleServiceMixin(ABC):
-
-    @abstractmethod
-    def create_role(self, role_id, **kwargs):
-        pass
-
-    @abstractmethod
-    def get_role(self, role_id):
-        pass
-
-    @abstractmethod
-    def delete_role(self, role_id):
-        pass
-
-    @abstractmethod
-    def edit_role(self, role_id, **kwargs):
-        pass
-
-    @abstractmethod
-    def assign_role(self, user, role_id):
-        pass
-
-    @abstractmethod
-    def revoke_role(self, user, role_id):
-        pass
-
-    @abstractmethod
-    def assign_permission(self, user, permission):
-        pass
-
-    @abstractmethod
-    def revoke_permission(self, user, permission):
-        pass
-
-
 class AuthenticationServiceMixin(ABC):
 
     @abstractmethod
@@ -222,19 +164,11 @@ class AuthorizationServiceMixin(ABC):
         return False
 
 
-class DBSecurityMixin(
-    UserServiceMixin,
-    AuthenticationServiceMixin,
-):
+class DBSecurityMixin(AuthenticationServiceMixin):
     pass
 
 
-class AppSecurityMixin(
-    UserServiceMixin,
-    RoleServiceMixin,
-    AuthenticationServiceMixin,
-    AuthorizationServiceMixin,
-):
+class AppSecurityMixin(AuthenticationServiceMixin, AuthorizationServiceMixin):
     pass
 
 

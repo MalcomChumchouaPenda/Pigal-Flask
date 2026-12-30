@@ -3,16 +3,6 @@ from pigal_flask.mixins import AppSecurityMixin
 
 class AppSecurity(AppSecurityMixin):
 
-    delete_user = lambda: True
-    edit_user = lambda: True
-    change_password = lambda: True
-    create_role = lambda: True
-    delete_role = lambda: True
-    get_role = lambda: True
-    edit_role = lambda: True
-    revoke_role = lambda: True
-    revoke_permission = lambda: True
-
     def __init__(self):
         super().__init__()
         self._identity = None

@@ -75,7 +75,7 @@ class DBSecurityView(BaseView):
         if request.method == "POST":
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
-            credentials = {"user_id":username, "password":password}
+            credentials = {"user_id": username, "password": password}
             db = current_app.extensions["db"]
             if not db.security.login(credentials):
                 flash("Invalid username or password.", "danger")
