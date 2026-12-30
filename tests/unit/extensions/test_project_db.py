@@ -136,24 +136,8 @@ def test_add_view_uses_db_admin(db):
 
 
 # ----------------------------------------------------
-#  APP INITIATORS
+#  DB URI PREPARATION
 # ----------------------------------------------------
-
-
-@pytest.fixture
-def db_before_init(db):
-    # Given
-    db.admin = MagicMock()
-    db.security = MagicMock()
-    db.security_view = MagicMock()
-    db.check_config = MagicMock()
-    db.project_dir = "C:/demo"
-    db.init_project_dir = MagicMock()
-    db.load_domains = MagicMock(return_value=[])
-    db.find_instances = MagicMock(return_value=[])
-    db.find_subclasses = MagicMock(return_value=[])
-    return db
-
 
 @pytest.fixture
 def app():
@@ -163,11 +147,190 @@ def app():
     app.extensions = {}
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
-        "PIGAL_DB_URI_TEMPLATE": "sqlite:///:memory:",
+        "PIGAL_DB_URI_TEMPLATE": "sqlite:///{project_dir}/{module_id}.db",
         "PIGAL_DB_SECURITY_OPTIONS": {"foo": "bar"},
         "PIGAL_DB_ROOT_PASSWORD": "admin",
     }
     return app
+
+
+@pytest.fixture
+def db_before_uri(db):
+    # Given
+    db.project_dir = "C:/demo"
+    db.find_domains = MagicMock(return_value=[])
+    return db
+
+
+def test_prepare_db_uri_creates_sqlalchemy_database_uri(app, db_before_uri):
+    # Given
+    db = db_before_uri
+
+    # When
+    db.prepare_db_uri(app)
+
+    # Then
+    assert app.config["SQLALCHEMY_DATABASE_URI"] == "sqlite:///C:/demo/default.db"
+
+
+def test_prepare_db_uri_creates_sqlalchemy_binds_uri(app, db_before_uri):
+    # Given
+    db = db_before_uri
+    db.find_domains.return_value = ["any"]
+
+    # When
+    db.prepare_db_uri(app)
+
+    # Then
+    assert app.config["SQLALCHEMY_BINDS"]["any"] == "sqlite:///C:/demo/any.db"
+
+
+# ----------------------------------------------------
+#  PROJECT LOADING
+# ----------------------------------------------------
+
+@pytest.fixture
+def db_before_load(db):
+    # Given
+    db.admin = MagicMock()
+    db.project_dir = "C:/demo"
+    db.load_domains = MagicMock(return_value=[])
+    db.find_subclasses = MagicMock(return_value=[])
+    return db
+
+
+def test_load_project_loads_models_files(app, db_before_load):
+    # Given
+    db = db_before_load
+
+    # When
+    db.load_project(app)
+
+    # Then
+    db.load_domains.assert_any_call("domains.*/models")
+
+
+def test_load_project_finds_db_model_view_subclasses(app, db_before_load):
+    # Given
+    db = db_before_load
+
+    # When
+    db.load_project(app)
+
+    # Then
+    db.find_subclasses.assert_called_with("domains.*/admin", db.ModelView)
+
+
+def test_load_project_creates_db_model_views_instances(app, db_before_load):
+    # Given
+    db = db_before_load
+    view_cls = MagicMock()
+    db.find_subclasses.return_value = [view_cls]
+
+    # When
+    db.load_project(app)
+
+    # Then
+    view_cls.assert_called_with(view_cls.model, db.session)
+
+
+def test_load_project_adds_db_model_views_to_db_admin(app, db_before_load):
+    # Given
+    db = db_before_load
+    admin = db.admin
+    view_cls = MagicMock()
+    db.find_subclasses.return_value = [view_cls]
+
+    # When
+    db.load_project(app)
+
+    # Then
+    admin.add_view.assert_any_call(view_cls.return_value)
+
+
+# ----------------------------------------------------
+#  SECURITY INITIATOR
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def db_not_secured(db):
+    # Given
+    db.admin = MagicMock()
+    db.security = MagicMock()
+    db.security_view = MagicMock()
+    return db
+
+
+def test_init_security_creates_db_root_user(app, db_not_secured):
+    # Given
+    db = db_not_secured
+    security = db.security
+    password = app.config["PIGAL_DB_ROOT_PASSWORD"]
+
+    # When
+    db.init_security(app)
+
+    # Then
+    security.create_user.assert_called_with("root", password)
+
+
+def test_init_security_adds_security_view_to_admin(app, db_not_secured):
+    # Given
+    db = db_not_secured
+    admin = db.admin
+    security_view = db.security_view
+
+    # When
+    db.init_security(app)
+
+    # Then
+    admin.add_view.assert_any_call(security_view)
+
+
+def test_init_security_calls_security_init_app(app, db_not_secured):
+    # Given
+    db = db_not_secured
+    security = db.security
+
+    # When
+    db.init_security(app)
+
+    # Then
+    security.init_app.assert_called_with(app)
+
+
+def test_init_security_calls_admin_init_app(app, db_not_secured):
+    # Given
+    db = db_not_secured
+    admin = db.admin
+
+    # When
+    db.init_security(app)
+
+    # Then
+    admin.init_app.assert_called_once_with(app)
+
+
+
+# ----------------------------------------------------
+#  APP INITIATORS
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def db_before_init(db, app):
+    # Given
+    db.admin = MagicMock()
+    db.security = MagicMock()
+    db.security_view = MagicMock()
+    db.check_config = MagicMock()
+    db.init_project_dir = MagicMock()
+    db.prepare_db_uri = MagicMock()
+    db.load_project = MagicMock()
+    db.init_security = MagicMock()
+    app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///:memory:"
+    return db
 
 
 def test_init_app_checks_app_config(app, db_before_init):
@@ -192,7 +355,8 @@ def test_init_app_inits_project_dir(app, db_before_init):
     db.init_project_dir.assert_called_with(app)
 
 
-def test_init_app_inits_security_with_app(app, db_before_init):
+
+def test_init_app_prepares_db_uri(app, db_before_init):
     # Given
     db = db_before_init
 
@@ -200,10 +364,11 @@ def test_init_app_inits_security_with_app(app, db_before_init):
     db.init_app(app)
 
     # Then
-    db.security.init_app.assert_called_with(app)
+    db.prepare_db_uri.assert_called_with(app)
+    
 
 
-def test_init_app_loads_models_files(app, db_before_init):
+def test_init_app_loads_project(app, db_before_init):
     # Given
     db = db_before_init
 
@@ -211,10 +376,11 @@ def test_init_app_loads_models_files(app, db_before_init):
     db.init_app(app)
 
     # Then
-    db.load_domains.assert_any_call("domains.*/models")
+    db.load_project.assert_called_with(app)
+    
 
 
-def test_init_app_finds_db_model_view_subclasses(app, db_before_init):
+def test_init_app_inits_security(app, db_before_init):
     # Given
     db = db_before_init
 
@@ -222,96 +388,8 @@ def test_init_app_finds_db_model_view_subclasses(app, db_before_init):
     db.init_app(app)
 
     # Then
-    db.find_subclasses.assert_called_with("domains.*/admin", db.ModelView)
-
-
-def test_init_app_creates_db_model_views_instances(app, db_before_init):
-    # Given
-    db = db_before_init
-    view_cls = MagicMock()
-    db.find_subclasses.return_value = [view_cls]
-
-    # When
-    db.init_app(app)
-
-    # Then
-    view_cls.assert_called_with(view_cls.model, db.session)
-
-
-def test_init_app_adds_db_model_views_to_db_admin(app, db_before_init):
-    # Given
-    db = db_before_init
-    view_cls = MagicMock()
-    db.find_subclasses.return_value = [view_cls]
-
-    # When
-    db.init_app(app)
-
-    # Then
-    db.admin.add_view.assert_any_call(view_cls.return_value)
-
-
-def test_init_app_creates_sqlalchemy_database_uri(app, db_before_init):
-    # Given
-    db = db_before_init
-    app.config["PIGAL_DB_URI_TEMPLATE"] = "sqlite:///{project_dir}/{module_id}.db"
-
-    # When
-    db.init_app(app)
-
-    # Then
-    assert app.config["SQLALCHEMY_DATABASE_URI"] == "sqlite:///C:/demo/default.db"
-
-
-def test_init_app_creates_sqlalchemy_binds_by_module(app, db_before_init):
-    # Given
-    db = db_before_init
-    db.load_domains.return_value = ["domains.any.models"]
-    app.config["PIGAL_DB_URI_TEMPLATE"] = "sqlite:///{project_dir}/{module_id}.db"
-
-    # When
-    db.init_app(app)
-
-    # Then
-    assert app.config["SQLALCHEMY_BINDS"]["any"] == "sqlite:///C:/demo/any.db"
-
-
-def test_init_app_creates_db_root_user(app, db_before_init):
-    # Given
-    db = db_before_init
-    security = db.security
-    password = app.config["PIGAL_DB_ROOT_PASSWORD"]
-
-    # When
-    db.init_app(app)
-
-    # Then
-    security.create_user.assert_called_with("root", password)
-
-
-def test_init_app_adds_security_view_to_admin(app, db_before_init):
-    # Given
-    db = db_before_init
-    admin = db.admin
-    security_view = db.security_view
-
-    # When
-    db.init_app(app)
-
-    # Then
-    admin.add_view.assert_any_call(security_view)
-
-
-def test_init_app_calls_db_admin_init_app(app, db_before_init):
-    # Given
-    db = db_before_init
-    admin = db.admin
-
-    # When
-    db.init_app(app)
-
-    # Then
-    admin.init_app.assert_called_once_with(app)
+    db.init_security.assert_called_with(app)
+    
 
 
 def test_init_app_registers_db_as_extension(app, db_before_init):

@@ -141,44 +141,42 @@ class ProjectDB(
         app.jinja_env.globals.update(db=self)
         self.check_config(app.config)
         self.init_project_dir(app)
-        self.security.init_app(app)
-        self._prepare_default_db(app)
-        self._prepare_domains_db(app)
-        self._configure_db_security(app.config)
-        self._configure_db_admin()
-        self.admin.init_app(app)
+        self.prepare_db_uri(app)
         super().init_app(app)
+        self.load_project(app)
+        self.init_security(app)
 
-    def _configure_db_security(self, config):
-        pwd = config["PIGAL_DB_ROOT_PASSWORD"]
+    
+    def init_security(self, app):
+        pwd = app.config["PIGAL_DB_ROOT_PASSWORD"]
         security = self.security
+        security.init_app(app)
         security.create_user("root", pwd)
-        self.admin.add_view(self.security_view)
+        admin = self.admin
+        admin.add_view(self.security_view)
+        admin.init_app(app)
 
-    def _prepare_default_db(self, app):
-        uri = self._prepare_uri(app, "default")
+    def prepare_db_uri(self, app):
+        project_dir = self.project_dir
+        uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
+        uri_args = {"project_dir": project_dir, "module_id": "default"}
+        uri = uri_template.format_map(uri_args)
         app.config["SQLALCHEMY_DATABASE_URI"] = uri
         app.logger.debug(f"Prepare database: default => {uri}")
-
-    def _prepare_domains_db(self, app):
         bind_keys = {}
-        for module_name in self.load_domains("domains.*/models"):
-            module_id = re.search(r"^domains\.(.+)\.models$", module_name).group(1)
-            uri = self._prepare_uri(app, module_id)
+        for module_id in self.find_domains():
+            uri_args["module_id"] = module_id
+            uri = uri_template.format_map(uri_args)
             bind_keys[module_id] = uri
             app.logger.debug(f"Prepare database: {module_id} => {uri}")
         app.config["SQLALCHEMY_BINDS"] = bind_keys
 
-    def _configure_db_admin(self):
+
+    def load_project(self, app):
+        self.load_domains("domains.*/models")
         for view_cls in self.find_subclasses("domains.*/admin", self.ModelView):
             view = view_cls(view_cls.model, self.session)
             self.admin.add_view(view)
-
-    def _prepare_uri(self, app, module_id):
-        project_dir = self.project_dir
-        uri_template = app.config["PIGAL_DB_URI_TEMPLATE"]
-        uri_args = {"project_dir": project_dir, "module_id": module_id}
-        return uri_template.format_map(uri_args)
 
     def add_view(self, view):
         self.admin.add_view(view)
