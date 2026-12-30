@@ -24,9 +24,7 @@ user_permissions = db.Table(
 
 class User(db.Model):
 
-    __bind_key__ = "auth"
     __tablename__ = "users"
-
     name = db.Column(db.String(80), primary_key=True)
     password = db.Column(db.String(255), nullable=False)
     roles = db.relationship("Role", secondary=user_roles, back_populates="users")
@@ -39,18 +37,14 @@ class User(db.Model):
 
 class Role(db.Model):
 
-    __bind_key__ = "auth"
     __tablename__ = "roles"
-
     name = db.Column(db.String(80), primary_key=True)
     users = db.relationship("User", secondary=user_roles, back_populates="roles")
 
 
 class Permission(db.Model):
 
-    __bind_key__ = "auth"
     __tablename__ = "permissions"
-
     name = db.Column(db.String(120), primary_key=True)
     users = db.relationship(
         "User",

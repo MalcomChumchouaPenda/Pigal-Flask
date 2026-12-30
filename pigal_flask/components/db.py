@@ -4,7 +4,7 @@ from flask import current_app, request, flash, url_for, redirect
 from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
-from ..mixins import DBSecurityMixin, ProjectLoaderMixin
+from ..mixins import DBSecurityMixin, ProjectLoaderMixin, NamingMixin
 
 
 class DBAdmin(Admin):
@@ -15,29 +15,24 @@ class DBAdmin(Admin):
         self.name = f"{project_name} Admin"
 
 
-class DBModel(DeclarativeBase):
+class DBModel(NamingMixin, DeclarativeBase):
 
     @classmethod
-    def _find_key(cls, import_name, near):
+    def _find_domain_name(cls, import_name):
         name_parts = import_name.split(".")
-        i = name_parts.index(near)
+        i = name_parts.index("models")
         return name_parts[i - 1]
 
     @declared_attr
     def __bind_key__(cls):
-        try:
-            return cls._find_key(cls.__module__, "models")
-        except ValueError:
-            return None
+        return cls._find_domain_name(cls.__module__)
 
     @declared_attr
     def __tablename__(cls):
-        try:
-            key = cls._find_key(cls.__module__, "models")
-            name = cls.__name__.lower()
-            return f"{key}_{name}"
-        except ValueError:
-            return cls.__name__.lower()
+        domain_name = cls._find_domain_name(cls.__module__)
+        model_name = cls.to_snake_case(cls.__name__)
+        return f"{domain_name}_{model_name}"
+    
 
 
 class DBModelView(ModelView):
