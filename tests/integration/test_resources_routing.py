@@ -14,6 +14,7 @@ class FakeAppSecurity(AppSecurityMixin):
     def create_default_user(self, user_id, password, **kwargs):
         user = dict(id=user_id, pwd=password, roles=[], permissions=[])
         self._store[user_id] = user
+        return user
 
     def create_default_role(self, role_id, **kwargs):
         return super().create_default_role(role_id, **kwargs)
@@ -24,7 +25,7 @@ class FakeAppSecurity(AppSecurityMixin):
     def get_user(self, user_id):
         return self._store[user_id]
 
-    def assign_role(self, user, role_name):
+    def assign_default_role(self, user, role_name):
         user["roles"].append(role_name)
         return user
 
@@ -115,10 +116,9 @@ def secured_ns(api):
 def user(api):
     # Given
     security = api.security
-    security.create_default_user("user_1", "0000")
-    user = security.get_user("user_1")
-    user = security.assign_role(user, "role_a")
-    user = security.assign_role(user, "role_b")
+    user = security.create_default_user("user_1", "0000")
+    user = security.assign_default_role(user, "role_a")
+    user = security.assign_default_role(user, "role_b")
     return user
 
 

@@ -164,7 +164,7 @@ class AuthorizationServiceMixin(ABC):
         pass
 
     @abstractmethod
-    def assign_role(self, user_id, role_id):
+    def assign_default_role(self, user, role):
         pass
 
     @abstractmethod

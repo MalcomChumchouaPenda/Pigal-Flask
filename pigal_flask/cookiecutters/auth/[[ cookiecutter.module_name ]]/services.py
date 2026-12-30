@@ -36,15 +36,7 @@ class AppSecurity(AppSecurityMixin):
             db.session.commit()
         return permission
 
-    def assign_role(self, user_id, role_id):
-        user = db.session.get(User, user_id)
-        if user is None:
-            raise LookupError(f"User '{user_id}' not found.")
-
-        role = db.session.get(Role, role_id)
-        if role is None:
-            raise LookupError(f"Role '{role_id}' not found.")
-
+    def assign_default_role(self, user, role):
         if role not in user.roles:
             user.roles.append(role)
             db.session.commit()
