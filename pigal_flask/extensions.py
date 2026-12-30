@@ -45,12 +45,12 @@ class ProjectAPI(RBACErrorHandlerMixin):
         self._load_security(registry)
 
     def _load_namespaces(self, app, registry):
-        for ns in registry.find_instances("modules.*/resources", APINamespace):
+        for ns in registry.find_instances("domains.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
 
     def _load_security(self, registry):
-        security_path = "modules/auth/services"
+        security_path = "domains/auth/services"
         security_classes = registry.find_subclasses(security_path, AppSecurityMixin)
         if len(security_classes) > 0:
             security_cls = security_classes[0]
@@ -93,8 +93,8 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin):
         app.jinja_env.globals.update(ui=self)
 
     def load_project(self, app, registry):
-        registry.load_modules("modules.*/navigation")
-        for bp in registry.find_instances("modules.*/pages", UIBlueprint):
+        registry.load_domains("domains.*/navigation")
+        for bp in registry.find_instances("domains.*/pages", UIBlueprint):
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
 
@@ -133,7 +133,7 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         app.jinja_env.globals.update(db=self)
         self.check_config(app.config)
         self._prepare_default_db(app)
-        self._prepare_modules_db(app)
+        self._prepare_domains_db(app)
         self._configure_db_security(app.config)
         self._configure_db_admin()
         self.admin.init_app(app)
@@ -151,11 +151,11 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
         app.config["SQLALCHEMY_DATABASE_URI"] = uri
         app.logger.debug(f"Prepare database: default => {uri}")
 
-    def _prepare_modules_db(self, app):
+    def _prepare_domains_db(self, app):
         bind_keys = {}
         registry = self.registry
-        for module_name in registry.load_modules("modules.*/models"):
-            module_id = re.search(r"^modules\.(.+)\.models$", module_name).group(1)
+        for module_name in registry.load_domains("domains.*/models"):
+            module_id = re.search(r"^domains\.(.+)\.models$", module_name).group(1)
             uri = self._prepare_uri(app, registry, module_id)
             bind_keys[module_id] = uri
             app.logger.debug(f"Prepare database: {module_id} => {uri}")
@@ -163,7 +163,7 @@ class ProjectDB(ConfigCheckerMixin, SQLAlchemy):
 
     def _configure_db_admin(self):
         registry = self.registry
-        for view_cls in registry.find_subclasses("modules.*/admin", self.ModelView):
+        for view_cls in registry.find_subclasses("domains.*/admin", self.ModelView):
             view = view_cls(view_cls.model, self.session)
             self.admin.add_view(view)
 

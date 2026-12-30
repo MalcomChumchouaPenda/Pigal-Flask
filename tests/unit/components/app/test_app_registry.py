@@ -14,12 +14,12 @@ def project_dir(tmp_path_factory, monkeypatch):
     # Given
     project_dir = tmp_path_factory.mktemp("fake")
     (project_dir / "app").mkdir()
-    (project_dir / "modules/auth").mkdir(parents=True)
-    (project_dir / "modules/home").mkdir(parents=True)
+    (project_dir / "domains/auth").mkdir(parents=True)
+    (project_dir / "domains/home").mkdir(parents=True)
     monkeypatch.syspath_prepend(str(project_dir))
     yield project_dir
     for name in list(sys.modules):
-        if name.startswith("modules"):
+        if name.startswith("domains"):
             sys.modules.pop(name)
 
 
@@ -44,9 +44,9 @@ def test_autodetects_project_dir(filename, project_dir):
     "expected",
     [
         "app",
-        "modules",
-        "modules/auth",
-        "modules/home",
+        "domains",
+        "domains/auth",
+        "domains/home",
     ],
 )
 def test_raises_error_when_dir_missing(tmp_path_factory, expected):
@@ -74,59 +74,59 @@ def registry(project_dir):
     return AppRegistry(str(filename))
 
 
-def test_load_modules_imports_appropriate_python_modules(project_dir, registry):
+def test_load_domains_imports_appropriate_python_domains(project_dir, registry):
     # Given
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/any.py").touch()
-    (project_dir / "modules/demo/other.py").touch()
+    (project_dir / "domains/demo").mkdir(parents=True)
+    (project_dir / "domains/demo/any.py").touch()
+    (project_dir / "domains/demo/other.py").touch()
 
     # When
-    registry.load_modules("modules.*/any")
+    registry.load_domains("domains.*/any")
 
     # Then
-    assert "modules.demo.any" in sys.modules
-    assert "modules.demo.other" not in sys.modules
+    assert "domains.demo.any" in sys.modules
+    assert "domains.demo.other" not in sys.modules
 
 
-def test_load_modules_imports_appropriate_python_packages(project_dir, registry):
+def test_load_domains_imports_appropriate_python_packages(project_dir, registry):
     # Given
-    (project_dir / "modules/demo/any").mkdir(parents=True)
-    (project_dir / "modules/demo/any/__init__.py").touch()
-    (project_dir / "modules/demo/any/some.py").touch()
+    (project_dir / "domains/demo/any").mkdir(parents=True)
+    (project_dir / "domains/demo/any/__init__.py").touch()
+    (project_dir / "domains/demo/any/some.py").touch()
 
     # When
-    registry.load_modules("modules.*/any")
+    registry.load_domains("domains.*/any")
 
     # Then
-    assert "modules.demo.any" in sys.modules
-    assert "modules.demo.any.some" not in sys.modules
+    assert "domains.demo.any" in sys.modules
+    assert "domains.demo.any.some" not in sys.modules
 
 
-def test_load_modules_ignores_private_modules(project_dir, registry):
+def test_load_domains_ignores_private_domains(project_dir, registry):
     # Given
-    (project_dir / "modules/_demo1").mkdir(parents=True)
-    (project_dir / "modules/_demo1/any.py").touch()
-    (project_dir / "modules/_demo2/any").mkdir(parents=True)
-    (project_dir / "modules/_demo2/any/__init__.py").touch()
+    (project_dir / "domains/_demo1").mkdir(parents=True)
+    (project_dir / "domains/_demo1/any.py").touch()
+    (project_dir / "domains/_demo2/any").mkdir(parents=True)
+    (project_dir / "domains/_demo2/any/__init__.py").touch()
 
     # When
-    registry.load_modules("modules.*/any")
+    registry.load_domains("domains.*/any")
 
     # Then
-    assert "modules._demo1.any" not in sys.modules
-    assert "modules._demo2.any2" not in sys.modules
+    assert "domains._demo1.any" not in sys.modules
+    assert "domains._demo2.any2" not in sys.modules
 
 
-def test_load_modules_returns_module_names(project_dir, registry):
+def test_load_domains_returns_module_names(project_dir, registry):
     # Given
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/any.py").touch()
+    (project_dir / "domains/demo").mkdir(parents=True)
+    (project_dir / "domains/demo/any.py").touch()
 
     # When
-    names = registry.load_modules("modules.*/any")
+    names = registry.load_domains("domains.*/any")
 
     # Then
-    assert names == ["modules.demo.any"]
+    assert names == ["domains.demo.any"]
 
 
 @pytest.fixture
@@ -145,8 +145,8 @@ class MockService:
 @pytest.mark.usefixtures("mock_classes")
 def test_find_instances_returns_appropriate_instances(project_dir, registry):
     # Given
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/any.py").write_text(
+    (project_dir / "domains/demo").mkdir(parents=True)
+    (project_dir / "domains/demo/any.py").write_text(
         """
         \nfrom mock_classes import MockService
         \nclass UserService(MockService):pass
@@ -156,7 +156,7 @@ def test_find_instances_returns_appropriate_instances(project_dir, registry):
     )
 
     # When
-    result = registry.find_instances("modules.*/any", MockService)
+    result = registry.find_instances("domains.*/any", MockService)
 
     # Then
     assert len(result) == 1
@@ -164,10 +164,10 @@ def test_find_instances_returns_appropriate_instances(project_dir, registry):
 
 
 @pytest.mark.usefixtures("mock_classes")
-def test_find_instances_ignores_private_modules(project_dir, registry):
+def test_find_instances_ignores_private_domains(project_dir, registry):
     # Given
-    (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/any.py").write_text(
+    (project_dir / "domains/_demo").mkdir(parents=True)
+    (project_dir / "domains/_demo/any.py").write_text(
         """
         \nfrom mock_classes import MockService
         \nclass UserService(MockService):pass
@@ -176,7 +176,7 @@ def test_find_instances_ignores_private_modules(project_dir, registry):
     )
 
     # When
-    result = registry.find_instances("modules.*/any", MockService)
+    result = registry.find_instances("domains.*/any", MockService)
 
     # Then
     assert len(result) == 0
@@ -185,8 +185,8 @@ def test_find_instances_ignores_private_modules(project_dir, registry):
 @pytest.mark.usefixtures("mock_classes")
 def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
     # Given
-    (project_dir / "modules/demo").mkdir(parents=True)
-    (project_dir / "modules/demo/any.py").write_text(
+    (project_dir / "domains/demo").mkdir(parents=True)
+    (project_dir / "domains/demo/any.py").write_text(
         """
         \nfrom mock_classes import MockService
         \nclass UserService(MockService):pass
@@ -195,7 +195,7 @@ def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
     )
 
     # When
-    result = registry.find_subclasses("modules.*/any", MockService)
+    result = registry.find_subclasses("domains.*/any", MockService)
 
     # Then
     assert len(result) == 1
@@ -203,10 +203,10 @@ def test_find_subclasses_returns_appropriate_subclasses(project_dir, registry):
 
 
 @pytest.mark.usefixtures("mock_classes")
-def test_find_subclasses_ignores_private_modules(project_dir, registry):
+def test_find_subclasses_ignores_private_domains(project_dir, registry):
     # Given
-    (project_dir / "modules/_demo").mkdir(parents=True)
-    (project_dir / "modules/_demo/any.py").write_text(
+    (project_dir / "domains/_demo").mkdir(parents=True)
+    (project_dir / "domains/_demo/any.py").write_text(
         """
         \nfrom mock_classes import MockService
         \nclass UserService(MockService):pass
@@ -214,7 +214,7 @@ def test_find_subclasses_ignores_private_modules(project_dir, registry):
     )
 
     # When
-    result = registry.find_subclasses("modules.*/any", MockService)
+    result = registry.find_subclasses("domains.*/any", MockService)
 
     # Then
     assert len(result) == 0

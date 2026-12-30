@@ -97,15 +97,15 @@ def test_create_project_dir_calls_cookiecutter(manager, cookiecutter):
     )
 
 
-def test_create_module_dir_calls_cookiecutter(manager, cookiecutter):
+def test_create_domain_dir_calls_cookiecutter(manager, cookiecutter):
     # Given
-    modules_dir = "C:/demos"
+    domains_dir = "C:/demos"
     template_name = "any"
     extra_context = {"x": 1}
     template_path = os.path.join(manager.templates_dir, "any")
 
     # When
-    manager._create_module_dir(modules_dir, template_name, extra_context)
+    manager._create_domain_dir(domains_dir, template_name, extra_context)
 
     # Then
     cookiecutter.assert_called_with(
@@ -113,7 +113,7 @@ def test_create_module_dir_calls_cookiecutter(manager, cookiecutter):
         no_input=True,
         overwrite_if_exists=True,
         skip_if_file_exists=False,
-        output_dir=modules_dir,
+        output_dir=domains_dir,
         extra_context=extra_context,
     )
 
@@ -122,7 +122,7 @@ def test_create_module_dir_calls_cookiecutter(manager, cookiecutter):
 def manager_before_creation(manager):
     # Given
     manager._create_extra_context = MagicMock()
-    manager._create_module_dir = MagicMock()
+    manager._create_domain_dir = MagicMock()
     manager._create_project_dir = MagicMock()
     return manager
 
@@ -167,11 +167,11 @@ def test_create_project_creates_module_dir(manager_before_creation, module_name)
     directory = "any"
     name = "Some"
     version = "2.0"
-    modules_dir = os.path.join(root_dir, "any", "modules")
+    domains_dir = os.path.join(root_dir, "any", "domains")
     template_name = f"cookiecutters/{module_name}"
 
     # When
     manager.create_project(root_dir, directory, version, name=name)
 
     # Then
-    manager._create_module_dir.assert_any_call(modules_dir, template_name, {"x": 0})
+    manager._create_domain_dir.assert_any_call(domains_dir, template_name, {"x": 0})

@@ -1,11 +1,11 @@
 import os
 import click
-from .managers import ProjectManager, ModuleManager, ThemeManager
+from .managers import ProjectManager, DomainManager, ThemeManager
 
 
 template_dir = os.path.dirname(__file__)
 project_manager = ProjectManager()
-module_manager = ModuleManager()
+domain_manager = DomainManager()
 theme_manager = ThemeManager()
 
 
@@ -21,14 +21,14 @@ def create_project(directory, name, version):
     project_manager.create_project(root_dir, directory, version, name=name)
 
 
-@click.command("create-module")
+@click.command("create-domain")
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
 @click.option("-t", "--template", default="basic")
-def create_module(directory, name, template):
+def create_domain(directory, name, template):
     """Create new module"""
     root_dir = os.getcwd()
-    module_manager.create_module(root_dir, directory, name=name, template=template)
+    domain_manager.create_domain(root_dir, directory, name=name, template=template)
 
 
 @click.command("import-theme")

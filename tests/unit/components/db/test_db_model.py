@@ -18,7 +18,7 @@ def person_cls():
 
     # When
     class Person(DBModel):
-        __module__ = "modules.my_demo.models"
+        __module__ = "domains.my_demo.models"
         id = db.Column(db.Integer, primary_key=True)
 
     return Person

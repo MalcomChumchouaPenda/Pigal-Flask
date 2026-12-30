@@ -21,11 +21,11 @@ def manager():
 # ------------------------------------------------
 
 
-def test_check_root_dir_doesnt_raise_error_if_modules_exists(manager, tmp_path):
+def test_check_root_dir_doesnt_raise_error_if_domains_exists(manager, tmp_path):
     # Given
     root_dir = tmp_path / "demo"
-    modules_dir = root_dir / "app/theme"
-    modules_dir.mkdir(parents=True)
+    domains_dir = root_dir / "app/theme"
+    domains_dir.mkdir(parents=True)
 
     # When / Then
     manager._check_root_dir(root_dir)

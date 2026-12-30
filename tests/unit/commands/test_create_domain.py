@@ -1,14 +1,14 @@
 import pytest
 from unittest.mock import MagicMock
 from click.testing import CliRunner
-from pigal_flask.commands import create_module
+from pigal_flask.commands import create_domain
 
 
 @pytest.fixture
-def module_manager(monkeypatch):
+def domain_manager(monkeypatch):
     # Given
     mock_manager = MagicMock()
-    monkeypatch.setattr("pigal_flask.commands.module_manager", mock_manager)
+    monkeypatch.setattr("pigal_flask.commands.domain_manager", mock_manager)
     return mock_manager
 
 
@@ -20,55 +20,55 @@ def project_dir(tmp_path_factory, change_dir):
         yield test_dir
 
 
-def test_calls_module_manager_to_create_module(module_manager, project_dir):
+def test_calls_domain_manager_to_create_domain(domain_manager, project_dir):
     # Given
     runner = CliRunner()
 
     # When
-    result = runner.invoke(create_module, ["my_module"])
+    result = runner.invoke(create_domain, ["my_domain"])
 
     # Then
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
-    module_manager.create_module.assert_called_with(
+    domain_manager.create_domain.assert_called_with(
         str(project_dir),
-        "my_module",
+        "my_domain",
         name=None,
         template="basic",
     )
 
 
-def test_calls_module_manager_with_name(module_manager, project_dir):
+def test_calls_domain_manager_with_name(domain_manager, project_dir):
     # Given
     runner = CliRunner()
 
     # When
-    result = runner.invoke(create_module, ["my_module", "--name", "MyProject"])
+    result = runner.invoke(create_domain, ["my_domain", "--name", "MyProject"])
 
     # Then
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
-    module_manager.create_module.assert_called_with(
+    domain_manager.create_domain.assert_called_with(
         str(project_dir),
-        "my_module",
+        "my_domain",
         name="MyProject",
         template="basic",
     )
 
 
-def test_calls_module_manager_with_template(module_manager, project_dir):
+def test_calls_domain_manager_with_template(domain_manager, project_dir):
     # Given
     runner = CliRunner()
 
     # When
-    result = runner.invoke(create_module, ["my_module", "--template", "demo"])
+    result = runner.invoke(create_domain, ["my_domain", "--template", "demo"])
 
     # Then
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
-    module_manager.create_module.assert_called_with(
+    domain_manager.create_domain.assert_called_with(
         str(project_dir),
-        "my_module",
+        "my_domain",
         name=None,
         template="demo",
     )

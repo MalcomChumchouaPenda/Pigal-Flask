@@ -84,20 +84,20 @@ class UINavigation:
         while "app" in project_dir:
             project_dir = os.path.dirname(project_dir)
 
-        modules_dir = os.path.join(project_dir, "modules")
-        if os.path.isdir(modules_dir):
-            for module_name in os.listdir(modules_dir):
+        domains_dir = os.path.join(project_dir, "domains")
+        if os.path.isdir(domains_dir):
+            for module_name in os.listdir(domains_dir):
                 if module_name.startswith("_"):
                     continue
-                cls.__import_navigation(modules_dir, module_name)
+                cls.__import_navigation(domains_dir, module_name)
 
     @classmethod
-    def __import_navigation(cls, modules_dir, module_name):
-        module_dir = os.path.join(modules_dir, module_name)
+    def __import_navigation(cls, domains_dir, module_name):
+        module_dir = os.path.join(domains_dir, module_name)
         for file_name in ("navigation", "pages"):
             file_path = os.path.join(module_dir, f"{file_name}.py")
             if os.path.isfile(file_path):
-                root = f"modules.{module_name}.{file_name}"
+                root = f"domains.{module_name}.{file_name}"
                 importlib.import_module(root)
 
     def can_access_url(self, url, user):

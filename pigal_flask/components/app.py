@@ -9,9 +9,9 @@ class AppRegistry:
 
     REQUIRED_DIRS = (
         "app",
-        "modules",
-        "modules/auth",
-        "modules/home",
+        "domains",
+        "domains/auth",
+        "domains/home",
     )
 
     def __init__(self, filename):
@@ -35,14 +35,14 @@ class AppRegistry:
         if len(missing) > 0:
             raise InvalidProjectStructure("\n".join(missing))
 
-    def load_modules(self, pattern):
-        module_names = self._find_python_modules(pattern)
+    def load_domains(self, pattern):
+        module_names = self._find_python_domains(pattern)
         for module_name in module_names:
             importlib.import_module(module_name)
         return module_names
 
     def find_instances(self, pattern, target_cls):
-        module_names = self._find_python_modules(pattern)
+        module_names = self._find_python_domains(pattern)
         found_instances = []
         for module_name in module_names:
             module = importlib.import_module(module_name)
@@ -52,7 +52,7 @@ class AppRegistry:
         return found_instances
 
     def find_subclasses(self, pattern, target_cls):
-        module_names = self._find_python_modules(pattern)
+        module_names = self._find_python_domains(pattern)
         found_classes = []
         for module_name in module_names:
             module = importlib.import_module(module_name)
@@ -63,7 +63,7 @@ class AppRegistry:
                     found_classes.append(attr)
         return found_classes
 
-    def _find_python_modules(self, pattern):
+    def _find_python_domains(self, pattern):
         root = Path(self.project_dir)
         glob_pattern = pattern.replace(".", "/").replace("*", "**")
         paths = [

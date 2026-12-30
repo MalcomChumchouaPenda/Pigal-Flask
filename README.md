@@ -9,7 +9,7 @@ an integrated information system. **Pigal** means in french ("Portail d'informat
 
 A **project** follow a modular architecture based on 02 components as shown above:
 - **app** which provide global theme, configuration and flask extensions
-- **modules** which provide home pages, authentification and authorisation services and other business functionalites
+- **domains** which provide home pages, authentification and authorisation services and other business functionalites
 
 
 ![SVG Image](docs/diagrams/pigal_module_structure.drawio.svg)
@@ -18,7 +18,7 @@ A **module** is composed of :
 
 - **pages** which provides a Web User Interface exposed by App
 - **resources** which provides a RestFul API exposed by App
-- **services** which provides a public interface for other modules
+- **services** which provides a public interface for other domains
 - **models** which provides a data models stored in SQL Database
 
 
@@ -59,7 +59,7 @@ This will create a pigal project with the following structure:
 |   |-- extensions.py     # app flask extensions
 |   |-- server.py         # app flask server
 |   
-|-- /modules              # MODULES DIRECTORY
+|-- /domains              # DOMAINS DIRECTORY
 |   |
 |   |-- /auth             # authentification and authorization module
 |   |   |-- /static       # auth static files
@@ -106,19 +106,19 @@ Go again to http://127.0.0.1:5000 to see the new theme.
 
 ### Create new module
 
-To create a new module `MyModule`, navigate to project directory and use `create-module` command:
+To create a new module `MyDomain`, navigate to project directory and use `create-domain` command:
 
 ```bash
 cd MyProject
-pigal create-module MyModule
+pigal create-domain MyDomain
 ```
 
 This will create the following structure:
 
 ```
-/modules
+/domains
 |   
-|-- /my_module            # CREATED MODULE DIRECTORY
+|-- /my_domain            # CREATED DOMAIN DIRECTORY
 |   |-- /static           # static files
 |   |-- /templates        # page templates
 |   |-- models.py         # db models
@@ -130,8 +130,8 @@ This will create the following structure:
 ```
 
 
-Go to http://127.0.0.1:5000/my-module to see default `MyModule` page. 
-Go to http://127.0.0.1:5000/api/v0/my-module to see default `MyModule` Rest API. 
+Go to http://127.0.0.1:5000/my_domain to see default `MyDomain` page. 
+Go to http://127.0.0.1:5000/api/v0/my_domain to see default `MyDomain` Rest API. 
 
 > [!IMPORTANT]
 > Pigal-Flask automatically rename module directory and urls to respect standard conventions concerning **URL naming conventions** and **python naming convention**

@@ -23,13 +23,13 @@ Basic concepts
 A **project** is a web portal project. It has a modular architecture based on 03 components:
 
 * **app** which provide configuration and Flask extensions
-* **modules** which provide specific domain frontends, backends and databases
-* **themes** which provide global themes and styling for modules frontends
+* **domains** which provide specific domain frontends, backends and databases
+* **themes** which provide global themes and styling for domains frontends
 
 .. image:: ../diagrams/pigal_project_architecture.drawio.svg
 
 
-In any project, there is two specialized modules:
+In any project, there is two specialized domains:
 
 * **home** which provide home frontend and backend
 * **auth** which handle authentification and authorization
@@ -52,7 +52,7 @@ Pages use themes for their design. Each theme contains:
 .. image:: ../diagrams/pigal_theme_structure.drawio.svg
 
 
-Web developpers can collaborate by exchanging modules or themes. 
+Web developpers can collaborate by exchanging domains or themes. 
 From a project, a module can be exported as ``.mopz`` files then imported in another project. 
 Similarly, a theme can be exported as ``.thpz`` files then imported in another project.
 
@@ -83,11 +83,11 @@ Quickstart
    :maxdepth: 1
 
    basic_projects
-   basic_modules
+   basic_domains
    basic_frontends
    basic_backends
    basic_databases
-   sharing_modules
+   sharing_domains
    sharing_themes
 
 

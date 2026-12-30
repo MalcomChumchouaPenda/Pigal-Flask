@@ -1,5 +1,5 @@
 from flask import Flask
-from modules.auth.services import *
+from domains.auth.services import *
 from .config import Config
 from .extensions import api, ui, db, rbac, login_manager
 

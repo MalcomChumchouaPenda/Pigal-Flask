@@ -21,7 +21,7 @@ Before creating a new project, you must download a theme (``MyTheme_xy.zip`` for
         +------------+---------------+------------------------+
 
         
-Application projects are built by assembling modules projects created from template projects. So:
+Application projects are built by assembling domains projects created from template projects. So:
 
 * **Template developers** create and share template projects to help other developers
 * **Frontend and backend developers** create and share module projects to meet real business needs

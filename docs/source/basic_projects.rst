@@ -20,7 +20,7 @@ This will create a project with the following structure:
     myproject/
     ├── app/                  # app configuration and execution
     ├── migrations/           # databases migration files
-    ├── modules/              # modules directory
+    ├── domains/              # domains directory
     │   ├── auth/             # security frontend and backend
     │   └── home/             # home frontend and backend
     ├── tests/                # tests files
@@ -35,8 +35,8 @@ This will create a project with the following structure:
     **At beginner level, don't modify or delete the following directories**:
     
     * ``app`` (to customize it see ...)
-    * ``modules/auth`` (to customize it see ...)
-    * ``modules/home`` (to customize it see ...)
+    * ``domains/auth`` (to customize it see ...)
+    * ``domains/home`` (to customize it see ...)
     * ``themes/default`` (to customize it see ...)
 
 
@@ -72,4 +72,4 @@ Within this structure, we can now:
 * delete specific backend (by deleting also its directory)
 
 
-**Next step in quickstart** : :ref:`Creating modules`
+**Next step in quickstart** : :ref:`Creating domains`

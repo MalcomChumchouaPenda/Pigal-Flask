@@ -107,7 +107,7 @@ def test_has_db_security_view(db):
 def test_provides_model_class_which_generated_attrs(db):
     # When
     class Person(db.Model):
-        __module__ = "modules.demo.models"
+        __module__ = "domains.demo.models"
         id = db.Column(db.Integer, primary_key=True)
 
     # Then
@@ -118,7 +118,7 @@ def test_provides_model_class_which_generated_attrs(db):
 def test_provides_model_view_class_which_generated_category(db):
     # Given
     class Person(db.Model):
-        __module__ = "modules.my_demo.models"
+        __module__ = "domains.my_demo.models"
         id = db.Column(db.Integer, primary_key=True)
 
     # When
@@ -196,7 +196,7 @@ def test_init_app_loads_models_files(app, db_before_init, registry):
     db.init_app(app)
 
     # Then
-    registry.load_modules.assert_any_call("modules.*/models")
+    registry.load_domains.assert_any_call("domains.*/models")
 
 
 def test_init_app_finds_db_model_view_subclasses(app, db_before_init, registry):
@@ -207,7 +207,7 @@ def test_init_app_finds_db_model_view_subclasses(app, db_before_init, registry):
     db.init_app(app)
 
     # Then
-    registry.find_subclasses.assert_called_with("modules.*/admin", db.ModelView)
+    registry.find_subclasses.assert_called_with("domains.*/admin", db.ModelView)
 
 
 def test_init_app_creates_db_model_views_instances(app, db_before_init, registry):
@@ -252,7 +252,7 @@ def test_init_app_creates_sqlalchemy_binds_by_module(app, db_before_init, regist
     # Given
     db = db_before_init
     registry = db.registry
-    registry.load_modules.return_value = ["modules.any.models"]
+    registry.load_domains.return_value = ["domains.any.models"]
     app.config["PIGAL_DB_URI_TEMPLATE"] = "sqlite:///{project_dir}/{module_id}.db"
 
     # When

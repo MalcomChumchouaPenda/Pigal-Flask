@@ -16,7 +16,7 @@ REM ============================================
 REM 2. Creation du nouveau module
 REM ============================================
 cd my_project
-pigal create-module my_module --template api
+pigal create-domain my_domain --template full
 
 REM ============================================
 REM 3. Demarrage du serveur de developpement

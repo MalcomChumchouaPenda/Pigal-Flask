@@ -27,7 +27,7 @@ def test_creates_project_structure(basic_project):
     assert os.path.isdir(str(basic_project / "app"))
     assert os.path.isdir(str(basic_project / "databases"))
     assert os.path.isdir(str(basic_project / "migrations"))
-    assert os.path.isdir(str(basic_project / "modules"))
+    assert os.path.isdir(str(basic_project / "domains"))
     assert os.path.isdir(str(basic_project / "tests"))
 
 
@@ -76,16 +76,16 @@ def test_creates_app_theme_components(basic_project):
     assert os.path.isdir(str(template_dir / "components"))
 
 
-def test_creates_default_modules(basic_project):
+def test_creates_default_domains(basic_project):
     # Then
-    modules_dir = basic_project / "modules"
-    assert os.path.isdir(str(modules_dir / "home"))
-    assert os.path.isdir(str(modules_dir / "auth"))
+    domains_dir = basic_project / "domains"
+    assert os.path.isdir(str(domains_dir / "home"))
+    assert os.path.isdir(str(domains_dir / "auth"))
 
 
 def test_creates_home_module(basic_project):
     # Then
-    home_dir = basic_project / "modules/home"
+    home_dir = basic_project / "domains/home"
     assert os.path.isdir(str(home_dir / "static"))
     assert os.path.isdir(str(home_dir / "templates"))
     assert os.path.isfile(str(home_dir / "pages.py"))
@@ -93,14 +93,14 @@ def test_creates_home_module(basic_project):
 
 def test_creates_home_pages_templates(basic_project):
     # Then
-    templates_dir = basic_project / "modules/home/templates/home"
+    templates_dir = basic_project / "domains/home/templates/home"
     assert os.path.isfile(str(templates_dir / "index.jinja"))
     assert os.path.isfile(str(templates_dir / "dashboard.jinja"))
 
 
 def test_creates_auth_module(basic_project):
     # Then
-    auth_dir = basic_project / "modules/auth"
+    auth_dir = basic_project / "domains/auth"
     assert os.path.isdir(str(auth_dir / "static"))
     assert os.path.isdir(str(auth_dir / "templates"))
     assert os.path.isfile(str(auth_dir / "models.py"))
@@ -110,7 +110,7 @@ def test_creates_auth_module(basic_project):
 
 def test_creates_auth_pages_templates(basic_project):
     # Then
-    templates_dir = basic_project / "modules/auth/templates/auth"
+    templates_dir = basic_project / "domains/auth/templates/auth"
     assert os.path.isfile(str(templates_dir / "login.jinja"))
 
 

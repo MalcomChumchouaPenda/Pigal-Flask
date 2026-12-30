@@ -5,7 +5,7 @@ from pigal_flask.mixins import NamingMixin
 @pytest.mark.parametrize(
     "name, expected",
     [
-        ("my_module", "MyModule"),
+        ("my_domain", "MyDomain"),
         ("user", "User"),
         ("user_management", "UserManagement"),
     ],
@@ -17,7 +17,7 @@ def test_to_camel_case(name, expected):
 @pytest.mark.parametrize(
     "name, expected",
     [
-        ("my_module", "my-module"),
+        ("my_domain", "my-domain"),
         ("user", "user"),
         ("user_management", "user-management"),
     ],

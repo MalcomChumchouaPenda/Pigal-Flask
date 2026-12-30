@@ -146,7 +146,7 @@ def test_signal_returns_different_instances_for_different_names(api):
 def registry():
     # Given
     registry = MagicMock()
-    registry.load_modules.return_value = []
+    registry.load_domains.return_value = []
     registry.find_instances.return_value = []
     registry.find_subclasses.return_value = []
     return registry
@@ -172,7 +172,7 @@ def test_load_project_finds_api_namespaces(api_before_load, app, registry):
     api.load_project(app, registry)
 
     # Then
-    registry.find_instances.assert_called_with("modules.*/resources", FakeNamespace)
+    registry.find_instances.assert_called_with("domains.*/resources", FakeNamespace)
 
 
 def test_load_project_adds_api_namespaces(api_before_load, app, registry):
@@ -197,7 +197,7 @@ def test_init_app_finds_project_app_security(api_before_load, app, registry):
 
     # Then
     registry.find_subclasses.assert_called_with(
-        "modules/auth/services", FakeSecurityMixin
+        "domains/auth/services", FakeSecurityMixin
     )
 
 
