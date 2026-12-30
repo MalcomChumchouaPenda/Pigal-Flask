@@ -20,7 +20,7 @@ class AppSecurity(AppSecurityMixin):
             db.session.commit()
         return user
 
-    def create_role(self, role_id, **kwargs):
+    def create_default_role(self, role_id, **kwargs):
         role = db.session.get(Role, role_id)
         if role is None:
             role = Role(name=role_id)

@@ -156,7 +156,7 @@ class AuthorizationServiceMixin(ABC):
     #
 
     @abstractmethod
-    def create_role(self, role_id, **kwargs):
+    def create_default_role(self, role_id, **kwargs):
         pass
 
     @abstractmethod

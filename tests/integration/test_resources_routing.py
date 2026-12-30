@@ -15,8 +15,8 @@ class FakeAppSecurity(AppSecurityMixin):
         user = dict(id=user_id, pwd=password, roles=[], permissions=[])
         self._store[user_id] = user
 
-    def create_role(self, role_id, **kwargs):
-        return super().create_role(role_id, **kwargs)
+    def create_default_role(self, role_id, **kwargs):
+        return super().create_default_role(role_id, **kwargs)
 
     def create_permission(self, permission_id, **kwargs):
         return super().create_permission(permission_id, **kwargs)

@@ -20,17 +20,17 @@ def test_cannot_be_instantiated():
 # ----------------------------------------------------
 
 
-def test_create_role_as_abstract_method():
+def test_create_default_role_as_abstract_method():
     # Given
-    method = AuthorizationServiceMixin.create_role
+    method = AuthorizationServiceMixin.create_default_role
 
     # When / Then
     assert method.__isabstractmethod__ is True
 
 
-def test_create_role_requires_role_id():
+def test_create_default_role_requires_role_id():
     # Given
-    signature = inspect.signature(AuthorizationServiceMixin.create_role)
+    signature = inspect.signature(AuthorizationServiceMixin.create_default_role)
 
     # When / Then
     assert list(signature.parameters) == ["self", "role_id", "kwargs"]
@@ -125,7 +125,7 @@ def test_has_permission_requires_user_and_permission():
 def service():
     # Given
     class FakeService(AuthorizationServiceMixin):
-        create_role = MagicMock()
+        create_default_role = MagicMock()
         create_permission = MagicMock()
         assign_role = MagicMock()
         assign_permission = MagicMock()
