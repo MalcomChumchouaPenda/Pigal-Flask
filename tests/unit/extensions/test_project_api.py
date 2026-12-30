@@ -148,7 +148,7 @@ def api_before_load(api, monkeypatch):
     monkeypatch.setattr("pigal_flask.extensions.AppSecurityMixin", FakeSecurityMixin)
     api.add_namespace = MagicMock()
     api.init_project_dir = MagicMock()
-    api.load_domains = MagicMock(return_value=[])
+    api.load_domain_modules = MagicMock(return_value=[])
     api.find_instances = MagicMock(return_value=[])
     api.find_subclasses = MagicMock(return_value=[])
     return api

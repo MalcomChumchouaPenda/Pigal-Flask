@@ -82,7 +82,7 @@ def mixin_with_project_dir(mixin, project_dir):
     return mixin, project_dir
 
 
-def test_load_domains_imports_appropriate_python_modules(mixin_with_project_dir):
+def test_load_domain_modules_imports_matching_python_modules(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
@@ -90,14 +90,14 @@ def test_load_domains_imports_appropriate_python_modules(mixin_with_project_dir)
     (project_dir / "domains/demo/other.py").touch()
 
     # When
-    mixin.load_domains("domains.*/any")
+    mixin.load_domain_modules("domains.*/any")
 
     # Then
     assert "domains.demo.any" in sys.modules
     assert "domains.demo.other" not in sys.modules
 
 
-def test_load_domains_imports_appropriate_python_packages(mixin_with_project_dir):
+def test_load_domain_modules_imports_matching_python_packages(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo/any").mkdir(parents=True)
@@ -105,14 +105,14 @@ def test_load_domains_imports_appropriate_python_packages(mixin_with_project_dir
     (project_dir / "domains/demo/any/some.py").touch()
 
     # When
-    mixin.load_domains("domains.*/any")
+    mixin.load_domain_modules("domains.*/any")
 
     # Then
     assert "domains.demo.any" in sys.modules
     assert "domains.demo.any.some" not in sys.modules
 
 
-def test_load_domains_ignores_private_domains(mixin_with_project_dir):
+def test_load_domain_modules_ignores_private_domains(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/_demo1").mkdir(parents=True)
@@ -121,21 +121,21 @@ def test_load_domains_ignores_private_domains(mixin_with_project_dir):
     (project_dir / "domains/_demo2/any/__init__.py").touch()
 
     # When
-    mixin.load_domains("domains.*/any")
+    mixin.load_domain_modules("domains.*/any")
 
     # Then
     assert "domains._demo1.any" not in sys.modules
     assert "domains._demo2.any2" not in sys.modules
 
 
-def test_load_domains_returns_import_names(mixin_with_project_dir):
+def test_load_domain_modules_returns_import_names(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
     (project_dir / "domains/demo/any.py").touch()
 
     # When
-    names = mixin.load_domains("domains.*/any")
+    names = mixin.load_domain_modules("domains.*/any")
 
     # Then
     assert names == ["domains.demo.any"]
@@ -207,7 +207,7 @@ class MockService:
 
 
 @pytest.mark.usefixtures("mock_classes")
-def test_find_instances_returns_appropriate_instances(mixin_with_project_dir):
+def test_find_instances_returns_matching_instances(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)
@@ -254,7 +254,7 @@ def test_find_instances_ignores_private_domains(mixin_with_project_dir):
 
 
 @pytest.mark.usefixtures("mock_classes")
-def test_find_subclasses_returns_appropriate_subclasses(mixin_with_project_dir):
+def test_find_subclasses_returns_matching_subclasses(mixin_with_project_dir):
     # Given
     mixin, project_dir = mixin_with_project_dir
     (project_dir / "domains/demo").mkdir(parents=True)

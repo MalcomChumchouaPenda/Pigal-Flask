@@ -158,7 +158,7 @@ def ui_before_load(ui):
     # Given
     ui.navigation = MagicMock()
     ui.init_project_dir = MagicMock()
-    ui.load_domains = MagicMock(return_value=[])
+    ui.load_domain_modules = MagicMock(return_value=[])
     ui.find_instances = MagicMock(return_value=[])
     return ui
 
@@ -206,7 +206,7 @@ def test_load_project_loads_navigation_files(ui_before_load, app):
     ui.load_project(app)
 
     # Then
-    ui.load_domains.assert_called_with("domains.*/navigation")
+    ui.load_domain_modules.assert_called_with("domains.*/navigation")
 
 
 # ----------------------------------------------------

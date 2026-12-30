@@ -98,7 +98,7 @@ class ProjectUI(
 
     def load_project(self, app):
         self.init_project_dir(app)
-        self.load_domains("domains.*/navigation")
+        self.load_domain_modules("domains.*/navigation")
         for bp in self.find_instances("domains.*/pages", UIBlueprint):
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
@@ -167,7 +167,7 @@ class ProjectDB(
         app.config["SQLALCHEMY_BINDS"] = bind_keys
 
     def load_project(self, app):
-        self.load_domains("domains.*/models")
+        self.load_domain_modules("domains.*/models")
         for view_cls in self.find_subclasses("domains.*/admin", self.ModelView):
             view = view_cls(view_cls.model, self.session)
             self.admin.add_view(view)
@@ -176,4 +176,4 @@ class ProjectDB(
         self.admin.add_view(view)
 
     def create_defaults(self):
-        self.load_domains(("domains.*/defaults"))
+        self.load_domain_modules(("domains.*/defaults"))

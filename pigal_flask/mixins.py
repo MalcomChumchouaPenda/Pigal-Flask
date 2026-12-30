@@ -239,7 +239,7 @@ class ProjectLoaderMixin:
         domains_dir = os.path.join(self.project_dir, "domains")
         return [name for name in os.listdir(domains_dir) if not name.startswith("_")]
 
-    def load_domains(self, pattern):
+    def load_domain_modules(self, pattern):
         module_names = self._find_python_domains(pattern)
         for module_name in module_names:
             importlib.import_module(module_name)

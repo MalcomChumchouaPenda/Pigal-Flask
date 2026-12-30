@@ -118,13 +118,13 @@ def test_provides_model_view_class_which_generated_category(db):
 
 def test_create_defaults_loads_defaults_files(db):
     # Given
-    db.load_domains = MagicMock()
+    db.load_domain_modules = MagicMock()
 
     # When
     db.create_defaults()
 
     # Then
-    db.load_domains.assert_any_call("domains.*/defaults")
+    db.load_domain_modules.assert_any_call("domains.*/defaults")
 
 
 # ----------------------------------------------------
@@ -205,7 +205,7 @@ def db_before_load(db):
     # Given
     db.admin = MagicMock()
     db.project_dir = "C:/demo"
-    db.load_domains = MagicMock(return_value=[])
+    db.load_domain_modules = MagicMock(return_value=[])
     db.find_subclasses = MagicMock(return_value=[])
     return db
 
@@ -218,7 +218,7 @@ def test_load_project_loads_models_files(app, db_before_load):
     db.load_project(app)
 
     # Then
-    db.load_domains.assert_any_call("domains.*/models")
+    db.load_domain_modules.assert_any_call("domains.*/models")
 
 
 def test_load_project_finds_db_model_view_subclasses(app, db_before_load):
