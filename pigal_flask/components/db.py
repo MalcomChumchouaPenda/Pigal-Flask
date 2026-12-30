@@ -118,7 +118,7 @@ class DBSecurity(DBSecurityMixin, ProjectLoaderMixin):
     def save_store(self, data):
         self.store_path.write_text(json.dumps(data))
 
-    def create_user(self, user_id, password):
+    def create_default_user(self, user_id, password):
         store = self.load_store()
         store[user_id] = password
         self.save_store(store)

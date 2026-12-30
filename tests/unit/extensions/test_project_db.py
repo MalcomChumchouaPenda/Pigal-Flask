@@ -273,8 +273,6 @@ def db_not_secured(db):
     return db
 
 
-
-
 def test_init_security_adds_security_view_to_admin(app, db_not_secured):
     # Given
     db = db_not_secured

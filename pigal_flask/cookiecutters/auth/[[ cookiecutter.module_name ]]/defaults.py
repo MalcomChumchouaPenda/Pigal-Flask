@@ -3,5 +3,5 @@ from app.extensions import api, db
 
 
 with current_app.app_context():
-    db.security.create_user("root", "admin")
-    api.security.create_user("demo", "demo")
+    db.security.create_default_user("root", "admin")
+    api.security.create_default_user("demo", "demo")

@@ -11,7 +11,7 @@ class FakeAppSecurity(AppSecurityMixin):
         self._identity = None
         self._store = {}
 
-    def create_user(self, user_id, password, **kwargs):
+    def create_default_user(self, user_id, password, **kwargs):
         user = dict(id=user_id, pwd=password, roles=[], permissions=[])
         self._store[user_id] = user
 
@@ -21,7 +21,7 @@ class FakeAppSecurity(AppSecurityMixin):
     def create_permission(self, permission_id, **kwargs):
         return super().create_permission(permission_id, **kwargs)
 
-    def create_user(self, user_id, password, **kwargs):
+    def create_default_user(self, user_id, password, **kwargs):
         user = dict(id=user_id, pwd=password, roles=[], permissions=[])
         self._store[user_id] = user
 
@@ -125,7 +125,7 @@ def secured_bp(ui):
 def user(api):
     # Given
     security = api.security
-    security.create_user("user_1", "0000")
+    security.create_default_user("user_1", "0000")
     user = security.get_user("user_1")
     user = security.assign_role(user, "role_a")
     user = security.assign_role(user, "role_b")

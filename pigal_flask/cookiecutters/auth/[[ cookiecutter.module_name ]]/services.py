@@ -11,7 +11,7 @@ class AppSecurity(AppSecurityMixin):
 
     # Default user / roles / permissions
 
-    def create_user(self, user_id, password, **kwargs):
+    def create_default_user(self, user_id, password, **kwargs):
         user = db.session.get(User, user_id)
         if user is None:
             user = User(name=user_id)

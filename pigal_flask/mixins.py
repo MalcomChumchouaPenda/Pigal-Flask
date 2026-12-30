@@ -122,7 +122,7 @@ class AuthenticationServiceMixin(ABC):
     # Default users
     #
     @abstractmethod
-    def create_user(self, user_id, password, **kwargs):
+    def create_default_user(self, user_id, password, **kwargs):
         pass
 
     #

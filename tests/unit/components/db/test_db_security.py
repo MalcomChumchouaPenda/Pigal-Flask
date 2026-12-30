@@ -160,13 +160,13 @@ def test_save_store_writes_jsonified_data(security):
 # ----------------------------------------------------
 
 
-def test_create_user_stores_new_data(security):
+def test_create_default_user_stores_new_data(security):
     # Given
     security.load_store = MagicMock(return_value={"any": "any"})
     security.save_store = MagicMock()
 
     # When
-    security.create_user("demo", "demo")
+    security.create_default_user("demo", "demo")
 
     # Then
     security.load_store.assert_called_with()
