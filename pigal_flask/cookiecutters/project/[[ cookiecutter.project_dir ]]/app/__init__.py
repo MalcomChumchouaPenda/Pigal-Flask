@@ -19,7 +19,6 @@ api.init_app(app)
 ui.init_app(app)
 
 # create db
-print("\n\tcreate all", db.metadatas)
 with app.app_context():
     db.create_all()
     db.create_defaults()

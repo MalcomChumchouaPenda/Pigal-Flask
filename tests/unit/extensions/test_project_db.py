@@ -62,7 +62,6 @@ def test_has_required_config():
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
         "PIGAL_DB_SECURITY_OPTIONS",
-        "PIGAL_DB_ROOT_PASSWORD",
     )
 
 
@@ -161,7 +160,6 @@ def app():
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_DB_URI_TEMPLATE": "sqlite:///{project_dir}/{module_id}.db",
         "PIGAL_DB_SECURITY_OPTIONS": {"foo": "bar"},
-        "PIGAL_DB_ROOT_PASSWORD": "admin",
     }
     return app
 
@@ -275,17 +273,6 @@ def db_not_secured(db):
     return db
 
 
-def test_init_security_creates_db_root_user(app, db_not_secured):
-    # Given
-    db = db_not_secured
-    security = db.security
-    password = app.config["PIGAL_DB_ROOT_PASSWORD"]
-
-    # When
-    db.init_security(app)
-
-    # Then
-    security.create_user.assert_called_with("root", password)
 
 
 def test_init_security_adds_security_view_to_admin(app, db_not_secured):

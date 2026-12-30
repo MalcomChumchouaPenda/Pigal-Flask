@@ -124,7 +124,6 @@ class ProjectDB(
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
         "PIGAL_DB_SECURITY_OPTIONS",
-        "PIGAL_DB_ROOT_PASSWORD",
     )
 
     def __init__(self, *args, **kwargs):
@@ -146,10 +145,8 @@ class ProjectDB(
         self.init_security(app)
 
     def init_security(self, app):
-        pwd = app.config["PIGAL_DB_ROOT_PASSWORD"]
         security = self.security
         security.init_app(app)
-        security.create_user("root", pwd)
         admin = self.admin
         admin.add_view(self.security_view)
         admin.init_app(app)

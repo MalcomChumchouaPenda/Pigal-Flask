@@ -36,7 +36,6 @@ def app(db, project_dir):
         PIGAL_PROJECT_NAME="demo",
         PIGAL_DB_URI_TEMPLATE="sqlite:///:memory:",
         PIGAL_DB_SECURITY_OPTIONS={"path": "/databases/.dbstore"},
-        PIGAL_DB_ROOT_PASSWORD="admin",
     )
     db.init_app(app)
     with app.app_context():
