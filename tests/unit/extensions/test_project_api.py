@@ -43,7 +43,7 @@ class FakeService:
 def before_instanciation(monkeypatch):
     # Given
     class_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
-    monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
+    monkeypatch.setattr(class_name + ".init_rbac_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.APINamespace", FakeNamespace)
     monkeypatch.setattr("pigal_flask.extensions.APIService", FakeService)
 
@@ -110,9 +110,9 @@ def test_exposes_current_user_from_api_authentication(api):
     assert user is api.authentication.get_current_user()
 
 
-def test_calls_init_error_handlers(api):
+def test_calls_init_rbac_error_handlers(api):
     # Then
-    api.init_error_handlers.assert_called_once()
+    api.init_rbac_error_handlers.assert_called_once()
 
 
 # ----------------------------------------------------

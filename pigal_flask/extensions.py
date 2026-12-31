@@ -1,5 +1,5 @@
 from blinker import Namespace
-from flask import Blueprint, request, current_app
+from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from .components.ui import UIThemeSolver, UINavigation, UIBlueprint
@@ -12,6 +12,7 @@ from .components.db import (
     DBAuthentication,
 )
 from .mixins import (
+    HTTPErrorHandlerMixin,
     RBACErrorHandlerMixin,
     ConfigCheckerMixin,
     AuthenticationServiceMixin,
@@ -26,7 +27,7 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
         super().__init__()
         self.authentication = None
         self.authorization = None
-        self.init_error_handlers()
+        self.init_rbac_error_handlers()
         self.Service = APIService
         self.Namespace = APINamespace
         self.Resource = Resource
@@ -82,7 +83,12 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
         return self._event_bus.signal(name)
 
 
-class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
+class ProjectUI(
+    HTTPErrorHandlerMixin,
+    RBACErrorHandlerMixin,
+    ConfigCheckerMixin,
+    ProjectLoaderMixin,
+):
 
     required_config = (
         "PIGAL_PROJECT_NAME",
@@ -91,7 +97,8 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
 
     def __init__(self, app=None, default_theme="base"):
         super().__init__()
-        self.init_error_handlers()
+        self.init_http_error_handlers()
+        self.init_rbac_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
         self.theme_solver = UIThemeSolver(default_theme=default_theme)
@@ -108,11 +115,12 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
 
     def init_app(self, app):
         app.extensions["ui"] = self
+        app.jinja_env.globals.update(ui=self)
         self.check_config(app.config)
         self.load_project(app)
         self.navigation.init_app(app)
         self.theme_solver.init_app(app)
-        app.jinja_env.globals.update(ui=self)
+        self.register_http_error_handlers(app)
 
     def load_project(self, app):
         self.init_project_dir(app)

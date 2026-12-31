@@ -44,8 +44,8 @@
   --bs-secondary: #626262;
   --bs-success: #4a4a4a;
   --bs-info: #626262;
-  --bs-warning: #777777;
-  --bs-danger: #292929;
+  --bs-warning: #815252;
+  --bs-danger: #4a1d1d;
   --bs-light: #eeeeee;
   --bs-dark: #202020;
 
@@ -517,10 +517,15 @@
 .pulse-monochrome .alert-primary,
 .pulse-monochrome .alert-secondary,
 .pulse-monochrome .alert-success,
-.pulse-monochrome .alert-info,
+.pulse-monochrome .alert-info {
+  color: var(--mono-800);
+  background-color: var(--mono-50);
+  border-color: var(--mono-200);
+}
+
 .pulse-monochrome .alert-warning,
 .pulse-monochrome .alert-danger {
-  color: var(--mono-800);
+  color: var(--bs-warning);
   background-color: var(--mono-50);
   border-color: var(--mono-200);
 }

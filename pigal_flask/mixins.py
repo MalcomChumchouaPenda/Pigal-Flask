@@ -5,15 +5,34 @@ import importlib
 from pathlib import Path
 from functools import wraps
 from abc import ABC, abstractmethod
-
+from werkzeug.exceptions import HTTPException
 from flask import current_app
 from cookiecutter.main import cookiecutter
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 
 
+class HTTPErrorHandlerMixin:
+
+    def init_http_error_handlers(self):
+        self._http_exception_handler = None
+        self._exception_handler = None
+
+    def http_exception_handler(self, func):
+        self._http_exception_handler = func
+        return func
+
+    def exception_handler(self, func):
+        self._exception_handler = func
+        return func
+
+    def register_http_error_handlers(self, app):
+        app.register_error_handler(HTTPException, self._http_exception_handler)
+        app.register_error_handler(Exception, self._exception_handler)
+
+
 class RBACErrorHandlerMixin:
 
-    def init_error_handlers(self):
+    def init_rbac_error_handlers(self):
         self._unauthenticated_handler = None
         self._access_denied_handler = None
 

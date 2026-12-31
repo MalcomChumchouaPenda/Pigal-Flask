@@ -8,6 +8,14 @@ from pigal_flask.extensions import ProjectUI
 # ----------------------------------------------------
 
 
+def test_extends_http_error_handler_mixin():
+    # Given
+    from pigal_flask.mixins import HTTPErrorHandlerMixin
+
+    # When / Then
+    assert issubclass(ProjectUI, HTTPErrorHandlerMixin)
+
+
 def test_extends_rbac_error_handler_mixin():
     # Given
     from pigal_flask.mixins import RBACErrorHandlerMixin
@@ -63,8 +71,10 @@ class FakeUIThemeSolver:
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
-    class_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
-    monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
+    http_mixin_name = "pigal_flask.extensions.HTTPErrorHandlerMixin"
+    rbac_mixin_name = "pigal_flask.extensions.RBACErrorHandlerMixin"
+    monkeypatch.setattr(http_mixin_name + ".init_http_error_handlers", MagicMock())
+    monkeypatch.setattr(rbac_mixin_name + ".init_rbac_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
     monkeypatch.setattr("pigal_flask.extensions.UIThemeSolver", FakeUIThemeSolver)
@@ -115,9 +125,14 @@ def test_can_set_default_theme_linked_to_theme_solver(ui):
     assert ui.default_theme == ui.theme_solver.default_theme
 
 
-def test_calls_init_error_handlers(ui):
+def test_calls_init_rbac_error_handlers(ui):
     # When / Then
-    ui.init_error_handlers.assert_called_once()
+    ui.init_rbac_error_handlers.assert_called_once()
+
+
+def test_calls_init_http_error_handlers(ui):
+    # When / Then
+    ui.init_http_error_handlers.assert_called_once()
 
 
 # ----------------------------------------------------
@@ -275,6 +290,7 @@ def ui_before_init(ui):
     ui.theme_solver = MagicMock()
     ui.load_project = MagicMock()
     ui.check_config = MagicMock()
+    ui.register_http_error_handlers = MagicMock()
     return ui
 
 
@@ -322,6 +338,17 @@ def test_init_app_calls_navigation_init_app(app, ui_before_init):
 
     # Then
     nav.init_app.assert_called_with(app)
+
+
+def test_init_app_registers_http_error_handlers(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    ui.register_http_error_handlers.assert_called_with(app)
 
 
 def test_init_app_registers_ui_into_jinja_env(app, ui_before_init):

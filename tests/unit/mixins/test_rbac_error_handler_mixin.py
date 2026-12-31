@@ -14,17 +14,17 @@ def mixin():
     return RBACErrorHandlerMixin()
 
 
-def test_init_error_handlers_sets_default_unauthenticated_handler(mixin):
+def test_init_rbac_error_handlers_sets_default_unauthenticated_handler(mixin):
     # When
-    mixin.init_error_handlers()
+    mixin.init_rbac_error_handlers()
 
     # Then
     assert mixin._unauthenticated_handler is None
 
 
-def test_init_error_handlers_sets_default_access_denied_handler(mixin):
+def test_init_rbac_error_handlers_sets_default_access_denied_handler(mixin):
     # When
-    mixin.init_error_handlers()
+    mixin.init_rbac_error_handlers()
 
     # Then
     assert mixin._access_denied_handler is None
