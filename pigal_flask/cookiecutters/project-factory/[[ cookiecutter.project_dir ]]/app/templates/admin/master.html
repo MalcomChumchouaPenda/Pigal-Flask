@@ -1,0 +1,15 @@
+{% extends 'admin/base.html' %}
+
+{% block access_control %} 
+
+    {% if db.security.has_authenticated_user() %}
+        <a class="btn btn-primary w-100" href="{{ url_for('db_security_view.logout') }}">
+            Logout
+        </a>
+    {% else %}
+        <a class="btn btn-primary w-100" href="{{ url_for('db_security_view.login') }}">
+            Login
+        </a>
+    {% endif %}
+    
+{% endblock %}

@@ -13,7 +13,7 @@ theme_manager = ThemeManager()
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
 @click.option("-v", "--version", default="1.0")
-@click.option("-t", "--template", default="project")
+@click.option("-t", "--template", default="instance")
 def create_project(directory, name, version, template):
     """
     Create new project

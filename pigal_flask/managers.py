@@ -8,10 +8,12 @@ from .mixins import NamingMixin, CookiecutterMixin
 
 class ProjectManager(NamingMixin, CookiecutterMixin):
 
-    def create_project(self, root_dir, directory, version, name=None, template=None):
+    def create_project(
+        self, root_dir, directory, version, name=None, template="instance"
+    ):
         domains_dir = os.path.join(root_dir, directory, "domains")
         extra_context = self.create_context(directory, version, name=name)
-        self.makedir(root_dir, template, extra_context)
+        self.makedir(root_dir, f"project-{template}", extra_context)
         self.makedir(domains_dir, "auth", extra_context, replace=True)
         self.makedir(domains_dir, "home", extra_context, replace=True)
 

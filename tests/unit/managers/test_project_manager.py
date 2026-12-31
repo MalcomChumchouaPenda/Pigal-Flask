@@ -90,17 +90,30 @@ def test_create_project_creates_extra_context(manager_before_creation):
     manager.create_context.assert_called_with("any", "1.0", name="Any")
 
 
-def test_create_project_makedir_with_project_template(manager_before_creation):
+def test_create_project_makedir_with_instance_template(manager_before_creation):
     # Given
     manager = manager_before_creation
     manager.create_context.return_value = {"x": 0}
     root_dir = "C:/demos"
 
     # When
-    manager.create_project(root_dir, "any", "1.0", name="Any", template="some")
+    manager.create_project(root_dir, "any", "1.0", name="Any", template="instance")
 
     # Then
-    manager.makedir.assert_any_call(root_dir, "some", {"x": 0})
+    manager.makedir.assert_any_call(root_dir, "project-instance", {"x": 0})
+
+
+def test_create_project_makedir_with_factory_template(manager_before_creation):
+    # Given
+    manager = manager_before_creation
+    manager.create_context.return_value = {"x": 0}
+    root_dir = "C:/demos"
+
+    # When
+    manager.create_project(root_dir, "any", "1.0", name="Any", template="factory")
+
+    # Then
+    manager.makedir.assert_any_call(root_dir, "project-factory", {"x": 0})
 
 
 @pytest.mark.parametrize("domain", ["auth", "home"])
