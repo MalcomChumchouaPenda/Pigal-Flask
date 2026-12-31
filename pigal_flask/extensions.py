@@ -76,7 +76,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
     def __init__(self, app=None, default_theme="base"):
         super().__init__()
         self.default_theme = default_theme
-        self.available_themes = []
+        self.available_themes = {}
         self.init_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
@@ -101,10 +101,14 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
         self.__load_themes(app)
 
     def __load_themes(self, app):
+        available = self.available_themes
         for theme_cls in self.find_subclasses("themes.*/theme", UITheme):
             app.register_blueprint(theme_cls())
             app.logger.info(f"Register ui themes: {theme_cls.name}")
-            self.available_themes.append(theme_cls.name)
+            theme_name = theme_cls.name
+            for layout_name, file_name in theme_cls.layouts.items():
+                key = theme_name, layout_name
+                available[key] = f"{theme_name}/{file_name}"
 
     def __load_domains_components(self, app):
         self.load_domain_modules("domains.*/navigation")
@@ -122,12 +126,21 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
         self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
 
     def layout(self, name, theme=None):
-        if theme in self.available_themes:
-            return f"{theme}/{name}.jinja"
+        available = self.available_themes
+        specific_layout = available.get((theme, name))
+        if specific_layout:
+            return specific_layout
+
         bp = current_app.blueprints.get(request.blueprint)
-        if bp and bp.default_theme in self.available_themes:
-            return f"{bp.default_theme}/{name}.jinja"
-        return f"{self.default_theme}/{name}.jinja"
+        if bp is not None:
+            theme = bp.default_theme
+            domain_layout = available.get((theme, name))
+            if domain_layout:
+                return domain_layout
+
+        theme = self.default_theme
+        project_layout = available.get((theme, name))
+        return project_layout
 
 
 class ProjectDB(ConfigCheckerMixin, ProjectLoaderMixin, SQLAlchemy):

@@ -7,6 +7,7 @@ from ..mixins import RBACProtectionMixin, NamingMixin
 class UITheme(NamingMixin, Blueprint):
 
     name = None
+    layouts = {}
 
     def __init__(self):
         super().__init__(

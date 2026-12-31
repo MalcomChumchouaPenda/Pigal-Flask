@@ -61,3 +61,8 @@ def test_has_generated_static_folder(theme):
 def test_has_generated_url_prefix(theme):
     # Then
     assert theme.url_prefix == "/_themes/my-custom"
+
+
+def test_has_layouts_dict(theme):
+    # Then
+    assert theme.layouts == {}

@@ -90,7 +90,7 @@ def test_can_init_default_theme():
 
 def test_has_available_themes(ui):
     # When / Then
-    assert ui.available_themes == []
+    assert ui.available_themes == {}
 
 
 def test_has_ui_navigation(ui):
@@ -185,6 +185,7 @@ def ui_before_load(ui):
     ui.load_domain_modules = MagicMock(return_value=[])
     ui.find_subclasses = MagicMock(return_value=[])
     ui.find_instances = MagicMock(return_value=[])
+    ui.available_themes = {}
     return ui
 
 
@@ -210,10 +211,18 @@ def test_load_project_finds_ui_themes(ui_before_load, app):
     ui.find_subclasses.assert_called_with("themes.*/theme", FakeUITheme)
 
 
-def test_load_project_registers_ui_themes(ui_before_load, app):
+@pytest.fixture
+def theme_cls():
+    # Given
+    theme_cls = MagicMock()
+    theme_cls.name = "any"
+    theme_cls.layouts = {"auth": "auth.jinja", "public": "public.html"}
+    return theme_cls
+
+
+def test_load_project_registers_ui_themes(ui_before_load, app, theme_cls):
     # Given
     ui = ui_before_load
-    theme_cls = MagicMock()
     ui.find_subclasses.return_value = [theme_cls]
 
     # When
@@ -221,7 +230,21 @@ def test_load_project_registers_ui_themes(ui_before_load, app):
 
     # Then
     app.register_blueprint.assert_any_call(theme_cls.return_value)
-    assert theme_cls.name in ui.available_themes
+
+
+def test_load_project_registers_available_themes(ui_before_load, app, theme_cls):
+    # Given
+    ui = ui_before_load
+    ui.find_subclasses.return_value = [theme_cls]
+
+    # When
+    ui.load_project(app)
+
+    # Then
+    assert ui.available_themes == {
+        ("any", "auth"): "any/auth.jinja",
+        ("any", "public"): "any/public.html",
+    }
 
 
 def test_load_project_finds_ui_blueprints(ui_before_load, app):
@@ -364,65 +387,78 @@ def current_app(monkeypatch):
 
 def test_layout_uses_explicit_theme(ui):
     # Given
-    ui.available_themes = ["base", "minimal"]
+    ui.available_themes = {
+        ("base", "auth"): "base/auth.jinja",
+        ("minimal", "auth"): "minimal/auth.html",
+    }
 
     # When
     result = ui.layout("auth", "minimal")
 
     # Then
-    assert result == "minimal/auth.jinja"
+    assert result == "minimal/auth.html"
 
 
 def test_layout_uses_domain_default_theme(ui, request_, current_app):
     # Given
-    ui.available_themes = ["base", "minimal"]
     bp = MagicMock(default_theme="minimal")
     current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
+    ui.available_themes = {
+        ("base", "auth"): "base/auth.jinja",
+        ("minimal", "auth"): "minimal/auth.html",
+    }
 
     # When
     result = ui.layout("auth")
 
     # Then
-    assert result == "minimal/auth.jinja"
+    assert result == "minimal/auth.html"
 
 
 def test_layout_uses_project_default_theme(ui, request_, current_app):
     # Given
-    ui.default_theme = "minimal"
-    ui.available_themes = ["base", "minimal"]
     bp = MagicMock(default_theme=None)
     current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
+    ui.default_theme = "minimal"
+    ui.available_themes = {
+        ("base", "auth"): "base/auth.jinja",
+        ("minimal", "auth"): "minimal/auth.html",
+    }
 
     # When
     result = ui.layout("auth")
 
     # Then
-    assert result == "minimal/auth.jinja"
+    assert result == "minimal/auth.html"
 
 
 def test_layout_falls_back_when_unavailable_explicit_theme(ui, request_, current_app):
     # Given
-    ui.available_themes = ["base", "minimal"]
     bp = MagicMock(default_theme="minimal")
     current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
+    ui.available_themes = {
+        ("base", "auth"): "base/auth.jinja",
+        ("minimal", "auth"): "minimal/auth.html",
+    }
 
     # When
     result = ui.layout("auth", "other")
 
     # Then
-    assert result == "minimal/auth.jinja"
+    assert result == "minimal/auth.html"
 
 
 def test_layout_falls_back_when_unavailable_domain_theme(ui, request_, current_app):
     # Given
-    ui.default_theme = "base"
     ui.available_themes = ["base"]
-    bp = MagicMock(default_theme="minimal")
+    bp = MagicMock(default_theme="other")
     current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
+    ui.default_theme = "base"
+    ui.available_themes = {("base", "auth"): "base/auth.jinja"}
 
     # When
     result = ui.layout("auth")
