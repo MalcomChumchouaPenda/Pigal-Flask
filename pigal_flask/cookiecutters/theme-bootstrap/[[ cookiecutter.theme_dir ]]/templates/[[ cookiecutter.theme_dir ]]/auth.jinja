@@ -1,5 +1,5 @@
 
-{% from "base/_menus.jinja" import render_menu %}
+{% from "base/_menus.jinja" import render_menus %}
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -47,8 +47,8 @@
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav ms-auto">
-                        {{ render_menu(ui.visible_menus('auth_primary_nav')) }}
-                        {{ render_menu(ui.visible_menus('auth_utility_nav')) }}
+                        {{ render_menus(ui.visible_menus('auth_primary_nav')) }}
+                        {{ render_menus(ui.visible_menus('auth_utility_nav')) }}
                     </ul>
                 </div>
             </div>

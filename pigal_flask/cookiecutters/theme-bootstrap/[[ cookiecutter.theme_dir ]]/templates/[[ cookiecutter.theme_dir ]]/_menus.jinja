@@ -1,20 +1,20 @@
 
-{% macro render_menu(menu, active_id=None) %}
-    {% for item in menu.children %}
+{% macro render_menus(root, active_id=None) %}
+    {% for item in root.children %}
         {% if item.children %}  
-            {{ render_submenu(item, active_id) }}
+            {{ render_menu(item, active_id) }}
         {% else %}
             {{ render_link(item, active_id) }}
         {% endif %}
     {% endfor %}
 {% endmacro %}
 
-{% macro render_submenu(menu, active_id=None) %}
+{% macro render_menu(menu, active_id=None) %}
     <li class="nav-item">
         {{ menu.label }}
     </li>    
     <ul class="navbar-nav">
-        {{ render_menu(menu, active_id) }} 
+        {{ render_menus(menu, active_id) }} 
     </ul>
 {% endmacro %}
 

@@ -1,5 +1,5 @@
 
-{% from "base/_menus.jinja" import render_menu %}
+{% from "base/_menus.jinja" import render_menus %}
 
 
 <!DOCTYPE html>
@@ -65,9 +65,9 @@
 
                     <nav class="nav flex-column">
 
-                        {{ render_menu(ui.visible_menus('dashboard_primary_nav'), active_id) }}
-                        {{ render_menu(ui.visible_menus('dashboard_secondary_nav'), active_id) }}
-                        {{ render_menu(ui.visible_menus('dashboard_utility_nav'), active_id) }}
+                        {{ render_menus(ui.visible_menus('dashboard_primary_nav'), active_id) }}
+                        {{ render_menus(ui.visible_menus('dashboard_secondary_nav'), active_id) }}
+                        {{ render_menus(ui.visible_menus('dashboard_utility_nav'), active_id) }}
 
                     </nav>
 

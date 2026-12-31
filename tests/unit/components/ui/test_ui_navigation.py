@@ -4,6 +4,18 @@ from pigal_flask.components.ui import UINavigation
 
 
 # ----------------------------------------------------
+#  HIERARCHY
+# ----------------------------------------------------
+
+
+def test_extends_project_loader_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectLoaderMixin
+
+    # When / Then
+    assert issubclass(UINavigation, ProjectLoaderMixin)
+
+# ----------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
 

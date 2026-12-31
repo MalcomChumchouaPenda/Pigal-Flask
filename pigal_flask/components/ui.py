@@ -70,7 +70,7 @@ class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
         return "/" + self.to_kebab_case(name)
 
 
-class UINavigation:
+class UINavigation(ProjectLoaderMixin):
 
     def __init__(self):
         super().__init__()
