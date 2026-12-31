@@ -23,6 +23,7 @@ def root_dir(tmp_path_factory, change_dir):
 def test_calls_project_manager_to_create_project(project_manager, root_dir):
     # Given
     runner = CliRunner()
+    method = project_manager.create_project
 
     # When
     result = runner.invoke(create_project, ["my_project"])
@@ -30,17 +31,17 @@ def test_calls_project_manager_to_create_project(project_manager, root_dir):
     # Then
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
-    project_manager.create_project.assert_called_with(
-        str(root_dir),
-        "my_project",
-        "1.0",
-        name=None,
-    )
+    assert method.call_args[0][0] == str(root_dir)
+    assert method.call_args[0][1] == "my_project"
+    assert method.call_args[0][2] == "1.0"
+    assert method.call_args[1]["name"] is None
 
 
-def test_calls_project_manager_with_version(project_manager, root_dir):
+@pytest.mark.usefixtures("root_dir")
+def test_calls_project_manager_with_version(project_manager):
     # Given
     runner = CliRunner()
+    method = project_manager.create_project
 
     # When
     result = runner.invoke(create_project, ["my_project", "--version", "2.0"])
@@ -48,17 +49,14 @@ def test_calls_project_manager_with_version(project_manager, root_dir):
     # Then
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
-    project_manager.create_project.assert_called_with(
-        str(root_dir),
-        "my_project",
-        "2.0",
-        name=None,
-    )
+    assert method.call_args[0][2] == "2.0"
 
 
-def test_calls_project_manager_with_name(project_manager, root_dir):
+@pytest.mark.usefixtures("root_dir")
+def test_calls_project_manager_with_name(project_manager):
     # Given
     runner = CliRunner()
+    method = project_manager.create_project
 
     # When
     result = runner.invoke(create_project, ["my_project", "--name", "MyProject"])
@@ -66,9 +64,19 @@ def test_calls_project_manager_with_name(project_manager, root_dir):
     # Then
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
-    project_manager.create_project.assert_called_with(
-        str(root_dir),
-        "my_project",
-        "1.0",
-        name="MyProject",
-    )
+    assert method.call_args[1]["name"] == "MyProject"
+
+
+@pytest.mark.usefixtures("root_dir")
+def test_calls_project_manager_with_template(project_manager):
+    # Given
+    runner = CliRunner()
+    method = project_manager.create_project
+
+    # When
+    result = runner.invoke(create_project, ["my_project", "--template", "any"])
+
+    # Then
+    print("Output:", result.output)
+    print("Exception:", repr(result.exception))
+    assert method.call_args[1]["template"] == "any"

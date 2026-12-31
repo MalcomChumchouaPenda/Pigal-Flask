@@ -13,12 +13,19 @@ theme_manager = ThemeManager()
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
 @click.option("-v", "--version", default="1.0")
-def create_project(directory, name, version):
+@click.option("-t", "--template", default="project")
+def create_project(directory, name, version, template):
     """
     Create new project
     """
     root_dir = os.getcwd()
-    project_manager.create_project(root_dir, directory, version, name=name)
+    project_manager.create_project(
+        root_dir,
+        directory,
+        version,
+        name=name,
+        template=template,
+    )
 
 
 @click.command("create-domain")

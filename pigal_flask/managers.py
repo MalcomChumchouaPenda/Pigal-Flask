@@ -1,72 +1,43 @@
 import os
-import re
 import shutil
 import zipfile as zpf
 from cookiecutter.main import cookiecutter
 from .exceptions import InvalidCommandContext, InvalidThemeFile
-from .mixins import NamingMixin
+from .mixins import NamingMixin, CookiecutterMixin
 
 
-class ProjectManager(NamingMixin):
+class ProjectManager(NamingMixin, CookiecutterMixin):
 
-    def __init__(self):
-        super().__init__()
-        self.templates_dir = os.path.dirname(__file__)
-
-    def create_project(self, root_dir, directory, version, name=None):
+    def create_project(self, root_dir, directory, version, name=None, template=None):
         domains_dir = os.path.join(root_dir, directory, "domains")
-        extra_context = self._create_extra_context(directory, version, name=name)
-        self._create_project_dir(root_dir, extra_context)
-        self._create_domain_dir(domains_dir, "cookiecutters/auth", extra_context)
-        self._create_domain_dir(domains_dir, "cookiecutters/home", extra_context)
+        extra_context = self.create_context(directory, version, name=name)
+        self.makedir(root_dir, template, extra_context)
+        self.makedir(domains_dir, "auth", extra_context, replace=True)
+        self.makedir(domains_dir, "home", extra_context, replace=True)
 
-    def _create_extra_context(self, directory, version, name=None):
+    def create_context(self, directory, version, name=None):
         return {
             "project_dir": directory,
             "project_name": name or self.to_camel_case(directory),
             "project_version": version,
         }
 
-    def _create_project_dir(self, root_dir, extra_context):
-        template = os.path.join(self.templates_dir, "cookiecutters/project")
-        cookiecutter(
-            template,
-            no_input=True,
-            output_dir=root_dir,
-            extra_context=extra_context,
-        )
 
-    def _create_domain_dir(self, domains_dir, template_name, extra_context):
-        template = os.path.join(self.templates_dir, template_name)
-        cookiecutter(
-            template,
-            no_input=True,
-            overwrite_if_exists=True,
-            skip_if_file_exists=False,
-            output_dir=domains_dir,
-            extra_context=extra_context,
-        )
-
-
-class DomainManager(NamingMixin):
+class DomainManager(NamingMixin, CookiecutterMixin):
 
     templates_map = {
-        "basic": ["cookiecutters/ui"],
-        "standard": ["cookiecutters/db"],
-        "api": ["cookiecutters/api"],
-        "full": ["cookiecutters/ui", "cookiecutters/db", "cookiecutters/api"],
+        "basic": ["ui"],
+        "standard": ["db"],
+        "api": ["api"],
+        "full": ["ui", "db", "api"],
     }
-
-    def __init__(self):
-        super().__init__()
-        self.templates_dir = os.path.dirname(__file__)
 
     def create_domain(self, root_dir, directory, name=None, template="basic"):
         self._check_root_dir(root_dir)
         domains_dir = os.path.join(root_dir, "domains")
-        extra_context = self._create_extra_context(root_dir, directory, name=name)
-        for cookiecutter_name in self.templates_map[template]:
-            self._create_domain_dir(domains_dir, cookiecutter_name, extra_context)
+        extra_context = self._create_context(root_dir, directory, name=name)
+        for template_name in self.templates_map[template]:
+            self.makedir(domains_dir, template_name, extra_context, replace=True)
 
     def _check_root_dir(self, root_dir):
         domains_dir = os.path.join(root_dir, "domains")
@@ -74,23 +45,12 @@ class DomainManager(NamingMixin):
             msg = "create-domain must be executed from project dir"
             raise InvalidCommandContext(msg)
 
-    def _create_extra_context(self, root_dir, directory, name=None):
+    def _create_context(self, root_dir, directory, name=None):
         return {
             "module_dir": directory,
             "module_name": name or self.to_camel_case(directory),
             "project_name": os.path.basename(root_dir),
         }
-
-    def _create_domain_dir(self, domains_dir, template_name, extra_context):
-        template = os.path.join(self.templates_dir, template_name)
-        cookiecutter(
-            template,
-            no_input=True,
-            overwrite_if_exists=True,
-            skip_if_file_exists=False,
-            output_dir=domains_dir,
-            extra_context=extra_context,
-        )
 
 
 class ThemeManager:

@@ -5,7 +5,7 @@ from pigal_flask.managers import ProjectManager
 
 
 # ------------------------------------------------
-#  ARCHITECTURE
+#  HIERARCHY
 # ------------------------------------------------
 
 
@@ -17,47 +17,33 @@ def test_extends_naming_mixin():
     assert issubclass(ProjectManager, NamingMixin)
 
 
+def test_extends_cookiecutter_mixin():
+    # Given
+    from pigal_flask.mixins import CookiecutterMixin
+
+    # When / Then
+    assert issubclass(ProjectManager, CookiecutterMixin)
+
+
 # ------------------------------------------------
-#  PROPERTIES
+#  EXTRA-CONTEXT BUILDING
 # ------------------------------------------------
 
 
 @pytest.fixture
 def manager():
+    # Given
     return ProjectManager()
 
 
-def test_has_default_templates_dir(manager):
-    # Given
-    from pigal_flask import managers
-
-    expected = os.path.dirname(managers.__file__)
-
-    # When / Then
-    assert manager.templates_dir == expected
-
-
-# ------------------------------------------------
-#  BEHAVIORS
-# ------------------------------------------------
-
-
-@pytest.fixture
-def cookiecutter(monkeypatch):
-    # Given
-    mock_cookiecutter = MagicMock()
-    monkeypatch.setattr("pigal_flask.managers.cookiecutter", mock_cookiecutter)
-    return mock_cookiecutter
-
-
-def test_create_extra_context_builds_cookiecutter_context(manager):
+def test_create_context_builds_cookiecutter_context(manager):
     # Given
     directory = "any"
     name = "Some"
     version = "2.0"
 
     # Then
-    extra_context = manager._create_extra_context(directory, version, name=name)
+    extra_context = manager.create_context(directory, version, name=name)
 
     # Then
     assert extra_context == {
@@ -67,63 +53,28 @@ def test_create_extra_context_builds_cookiecutter_context(manager):
     }
 
 
-def test_create_extra_context_generates_default_name(manager):
+def test_create_context_generates_default_name(manager):
     # Given
     directory = "any_project"
     version = "2.0"
 
     # Then
-    extra_context = manager._create_extra_context(directory, version)
+    extra_context = manager.create_context(directory, version)
 
     # Then
     assert extra_context["project_name"] == "AnyProject"
 
 
-def test_create_project_dir_calls_cookiecutter(manager, cookiecutter):
-    # Given
-    root_dir = "C:/demos"
-    extra_context = {"x": 1}
-    template_path = os.path.join(manager.templates_dir, "cookiecutters/project")
-
-    # When
-    manager._create_project_dir(root_dir, extra_context)
-
-    # Then
-    cookiecutter.assert_called_with(
-        template_path,
-        no_input=True,
-        output_dir=root_dir,
-        extra_context=extra_context,
-    )
-
-
-def test_create_domain_dir_calls_cookiecutter(manager, cookiecutter):
-    # Given
-    domains_dir = "C:/demos"
-    template_name = "any"
-    extra_context = {"x": 1}
-    template_path = os.path.join(manager.templates_dir, "any")
-
-    # When
-    manager._create_domain_dir(domains_dir, template_name, extra_context)
-
-    # Then
-    cookiecutter.assert_called_with(
-        template_path,
-        no_input=True,
-        overwrite_if_exists=True,
-        skip_if_file_exists=False,
-        output_dir=domains_dir,
-        extra_context=extra_context,
-    )
+# ------------------------------------------------
+#  PROJECT CREATION
+# ------------------------------------------------
 
 
 @pytest.fixture
 def manager_before_creation(manager):
     # Given
-    manager._create_extra_context = MagicMock()
-    manager._create_domain_dir = MagicMock()
-    manager._create_project_dir = MagicMock()
+    manager.create_context = MagicMock()
+    manager.makedir = MagicMock()
     return manager
 
 
@@ -131,47 +82,37 @@ def test_create_project_creates_extra_context(manager_before_creation):
     # Given
     manager = manager_before_creation
     root_dir = "C:/demos"
-    directory = "any"
-    name = "Some"
-    version = "2.0"
 
     # When
-    manager.create_project(root_dir, directory, version, name=name)
+    manager.create_project(root_dir, "any", "1.0", name="Any", template="some")
 
     # Then
-    manager._create_extra_context.assert_called_with(directory, version, name=name)
+    manager.create_context.assert_called_with("any", "1.0", name="Any")
 
 
-def test_create_project_creates_project_dir(manager_before_creation):
+def test_create_project_makedir_with_project_template(manager_before_creation):
     # Given
     manager = manager_before_creation
-    manager._create_extra_context.return_value = {"x": 0}
+    manager.create_context.return_value = {"x": 0}
     root_dir = "C:/demos"
-    directory = "any"
-    name = "Some"
-    version = "2.0"
 
     # When
-    manager.create_project(root_dir, directory, version, name=name)
+    manager.create_project(root_dir, "any", "1.0", name="Any", template="some")
 
     # Then
-    manager._create_project_dir.assert_called_with(root_dir, {"x": 0})
+    manager.makedir.assert_any_call(root_dir, "some", {"x": 0})
 
 
-@pytest.mark.parametrize("module_name", ["auth", "home"])
-def test_create_project_creates_module_dir(manager_before_creation, module_name):
+@pytest.mark.parametrize("domain", ["auth", "home"])
+def test_create_project_makedir_for_default_domains(manager_before_creation, domain):
     # Given
     manager = manager_before_creation
-    manager._create_extra_context.return_value = {"x": 0}
+    manager.create_context.return_value = {"x": 0}
     root_dir = "C:/demos"
-    directory = "any"
-    name = "Some"
-    version = "2.0"
     domains_dir = os.path.join(root_dir, "any", "domains")
-    template_name = f"cookiecutters/{module_name}"
 
     # When
-    manager.create_project(root_dir, directory, version, name=name)
+    manager.create_project(root_dir, "any", "1.0", name="Any", template="some")
 
     # Then
-    manager._create_domain_dir.assert_any_call(domains_dir, template_name, {"x": 0})
+    manager.makedir.assert_any_call(domains_dir, domain, {"x": 0}, replace=True)

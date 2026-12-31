@@ -5,7 +5,9 @@ import importlib
 from pathlib import Path
 from functools import wraps
 from abc import ABC, abstractmethod
+
 from flask import current_app
+from cookiecutter.main import cookiecutter
 from .exceptions import InvalidAppConfig, InvalidProjectStructure
 
 
@@ -306,3 +308,20 @@ class ProjectLoaderMixin:
         relative = path.relative_to(root)
         parts = relative.parts
         return all(not part.startswith("_") for part in parts if part != "__init__.py")
+
+
+class CookiecutterMixin:
+
+    templates_dir = os.path.dirname(__file__)
+    templates_dir = os.path.join(templates_dir, "cookiecutters")
+
+    def makedir(self, root_dir, template_name, extra_context, replace=False):
+        template_path = os.path.join(self.templates_dir, template_name)
+        cookiecutter(
+            template_path,
+            no_input=True,
+            output_dir=root_dir,
+            extra_context=extra_context,
+            overwrite_if_exists=replace,
+            skip_if_file_exists=not replace,
+        )
