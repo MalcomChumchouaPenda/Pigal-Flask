@@ -4,6 +4,20 @@ from flask import Blueprint, current_app
 from ..mixins import RBACProtectionMixin, NamingMixin
 
 
+class UITheme(NamingMixin, Blueprint):
+
+    name = None
+
+    def __init__(self):
+        super().__init__(
+            self.name,
+            self.__module__,
+            template_folder="templates",
+            static_folder="static",
+            url_prefix="/_themes/" + self.to_kebab_case(self.name),
+        )
+
+
 class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
 
     def __init__(self, name, import_name, **kwargs):

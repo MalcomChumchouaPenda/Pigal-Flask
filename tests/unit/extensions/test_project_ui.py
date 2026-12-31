@@ -53,6 +53,10 @@ class FakeUINavigation:
     pass
 
 
+class FakeUITheme:
+    pass
+
+
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
@@ -60,6 +64,7 @@ def before_instanciation(monkeypatch):
     monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
+    monkeypatch.setattr("pigal_flask.extensions.UITheme", FakeUITheme)
 
 
 @pytest.fixture
@@ -159,6 +164,7 @@ def ui_before_load(ui):
     ui.navigation = MagicMock()
     ui.init_project_dir = MagicMock()
     ui.load_domain_modules = MagicMock(return_value=[])
+    ui.find_subclasses = MagicMock(return_value=[])
     ui.find_instances = MagicMock(return_value=[])
     return ui
 
@@ -172,6 +178,30 @@ def test_load_project_inits_project_dir(ui_before_load, app):
 
     # Then
     ui.init_project_dir.assert_called_with(app)
+
+
+def test_load_project_finds_ui_themes(ui_before_load, app):
+    # Given
+    ui = ui_before_load
+
+    # When
+    ui.load_project(app)
+
+    # Then
+    ui.find_subclasses.assert_called_with("themes.*/theme", FakeUITheme)
+
+
+def test_load_project_registers_ui_themes(ui_before_load, app):
+    # Given
+    ui = ui_before_load
+    theme_cls = MagicMock()
+    ui.find_subclasses.return_value = [theme_cls]
+
+    # When
+    ui.load_project(app)
+
+    # Then
+    app.register_blueprint.assert_any_call(theme_cls.return_value)
 
 
 def test_load_project_finds_ui_blueprints(ui_before_load, app):

@@ -28,13 +28,15 @@ def test_creates_project_structure(basic_project):
     assert os.path.isdir(str(basic_project / "databases"))
     assert os.path.isdir(str(basic_project / "migrations"))
     assert os.path.isdir(str(basic_project / "domains"))
+    assert os.path.isdir(str(basic_project / "themes"))
     assert os.path.isdir(str(basic_project / "tests"))
 
 
 def test_creates_app_structure(basic_project):
     # Then
     app_dir = basic_project / "app"
-    assert os.path.isdir(str(app_dir / "theme"))
+    assert os.path.isdir(str(app_dir / "static"))
+    assert os.path.isdir(str(app_dir / "templates"))
     assert os.path.isfile(str(app_dir / "config.py"))
     assert os.path.isfile(str(app_dir / "extensions.py"))
     assert os.path.isfile(str(app_dir / "__init__.py"))
@@ -55,25 +57,20 @@ def test_creates_app_default_config(basic_project):
     assert f'PIGAL_DB_URI_TEMPLATE = "{uri_template}"' in code
 
 
-def test_creates_app_theme(basic_project):
+def test_creates_default_theme(basic_project):
     # Then
-    theme_dir = basic_project / "app/theme"
+    theme_dir = basic_project / "themes/default"
     assert os.path.isdir(str(theme_dir / "static"))
     assert os.path.isdir(str(theme_dir / "templates"))
+    assert os.path.isfile(str(theme_dir / "theme.py"))
 
 
-def test_creates_app_theme_layouts(basic_project):
+def test_creates_default_theme_layouts(basic_project):
     # Then
-    template_dir = basic_project / "app/theme/templates"
-    assert os.path.isfile(str(template_dir / "layouts/auth.jinja"))
-    assert os.path.isfile(str(template_dir / "layouts/public.jinja"))
-    assert os.path.isfile(str(template_dir / "layouts/dashboard.jinja"))
-
-
-def test_creates_app_theme_components(basic_project):
-    # Then
-    template_dir = basic_project / "app/theme/templates"
-    assert os.path.isdir(str(template_dir / "components"))
+    template_dir = basic_project / "themes/default/templates"
+    assert os.path.isfile(str(template_dir / "default/auth.jinja"))
+    assert os.path.isfile(str(template_dir / "default/public.jinja"))
+    assert os.path.isfile(str(template_dir / "default/dashboard.jinja"))
 
 
 def test_creates_default_domains(basic_project):

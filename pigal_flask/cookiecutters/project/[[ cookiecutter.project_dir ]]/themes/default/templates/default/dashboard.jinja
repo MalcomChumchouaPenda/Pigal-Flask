@@ -1,5 +1,5 @@
 
-{% from "components/menus.jinja" import render_menu %}
+{% from "default/_menus.jinja" import render_menu %}
 
 
 <!DOCTYPE html>
@@ -17,11 +17,11 @@
   
     <!-- Bootstrap 5 -->
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='vendor/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
+          href="{{ url_for('default.static', filename='vendor/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
 
     <!-- Theme styles -->
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+          href="{{ url_for('default.static', filename='css/style.css') }}">
 
     {% block styles %}{% endblock %}    
 
@@ -88,7 +88,7 @@
     </div>
 
     <!-- Bootstrap JavaScript -->
-    <script src="{{ url_for('static', filename='vendor/bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('default.static', filename='vendor/bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js') }}"></script>
 
     {% block scripts %}{% endblock %}
 </body>

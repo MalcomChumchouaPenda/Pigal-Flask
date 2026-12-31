@@ -6,8 +6,8 @@ from .extensions import api, ui, db
 # create Flask app
 app = Flask(
     __name__,
-    template_folder="theme/templates",
-    static_folder="theme/static",
+    template_folder="templates",
+    static_folder="static",
 )
 
 app.config.from_object(Config)

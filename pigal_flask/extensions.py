@@ -2,7 +2,7 @@ from blinker import Namespace
 from flask import Blueprint
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
-from .components.ui import UINavigation, UIBlueprint
+from .components.ui import UITheme, UINavigation, UIBlueprint
 from .components.api import APINamespace, APIService
 from .components.db import DBAdmin, DBModel, DBModelView, DBSecurityView, DBSecurity
 from .mixins import (
@@ -13,10 +13,7 @@ from .mixins import (
 )
 
 
-class ProjectAPI(
-    RBACErrorHandlerMixin,
-    ProjectLoaderMixin,
-):
+class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
 
     def __init__(self, app=None, **kwargs):
         super().__init__()
@@ -69,11 +66,7 @@ class ProjectAPI(
         return self._event_bus.signal(name)
 
 
-class ProjectUI(
-    RBACErrorHandlerMixin,
-    ConfigCheckerMixin,
-    ProjectLoaderMixin,
-):
+class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
 
     required_config = (
         "PIGAL_PROJECT_NAME",
@@ -102,6 +95,15 @@ class ProjectUI(
 
     def load_project(self, app):
         self.init_project_dir(app)
+        self.__load_domains_components(app)
+        self.__load_themes(app)
+
+    def __load_themes(self, app):
+        for theme_cls in self.find_subclasses("themes.*/theme", UITheme):
+            app.register_blueprint(theme_cls())
+            app.logger.info(f"Register ui themes: {theme_cls.name}")
+
+    def __load_domains_components(self, app):
         self.load_domain_modules("domains.*/navigation")
         for bp in self.find_instances("domains.*/pages", UIBlueprint):
             app.register_blueprint(bp)
@@ -117,11 +119,7 @@ class ProjectUI(
         self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
 
 
-class ProjectDB(
-    ConfigCheckerMixin,
-    ProjectLoaderMixin,
-    SQLAlchemy,
-):
+class ProjectDB(ConfigCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
 
     ModelView = DBModelView
     required_config = (
