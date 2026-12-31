@@ -2,7 +2,7 @@ from blinker import Namespace
 from flask import Blueprint, request, current_app
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
-from .components.ui import UITheme, UINavigation, UIBlueprint
+from .components.ui import UIThemeSolver, UINavigation, UIBlueprint
 from .components.api import APINamespace, APIService
 from .components.db import DBAdmin, DBModel, DBModelView, DBSecurityView, DBSecurity
 from .mixins import (
@@ -75,18 +75,27 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
 
     def __init__(self, app=None, default_theme="base"):
         super().__init__()
-        self.default_theme = default_theme
-        self.available_themes = {}
         self.init_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
+        self.theme_solver = UIThemeSolver(default_theme=default_theme)
         if app is not None:
             self.init_app(app)
+
+    @property
+    def default_theme(self):
+        return self.theme_solver.default_theme
+
+    @default_theme.setter
+    def default_theme(self, theme):
+        self.theme_solver.default_theme = theme
+
 
     def init_app(self, app):
         app.extensions["ui"] = self
         self.check_config(app.config)
         self.load_project(app)
+        self.theme_solver.init_app(app)
         self._prepare_navigation(app)
 
     def _prepare_navigation(self, app):
@@ -97,20 +106,6 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
 
     def load_project(self, app):
         self.init_project_dir(app)
-        self.__load_domains_components(app)
-        self.__load_themes(app)
-
-    def __load_themes(self, app):
-        available = self.available_themes
-        for theme_cls in self.find_subclasses("themes.*/theme", UITheme):
-            app.register_blueprint(theme_cls())
-            app.logger.info(f"Register ui themes: {theme_cls.name}")
-            theme_name = theme_cls.name
-            for layout_name, file_name in theme_cls.layouts.items():
-                key = theme_name, layout_name
-                available[key] = f"{theme_name}/{file_name}"
-
-    def __load_domains_components(self, app):
         self.load_domain_modules("domains.*/navigation")
         for bp in self.find_instances("domains.*/pages", UIBlueprint):
             app.register_blueprint(bp)
@@ -126,21 +121,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
         self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
 
     def layout(self, name, theme=None):
-        available = self.available_themes
-        specific_layout = available.get((theme, name))
-        if specific_layout:
-            return specific_layout
-
-        bp = current_app.blueprints.get(request.blueprint)
-        if bp is not None:
-            theme = bp.default_theme
-            domain_layout = available.get((theme, name))
-            if domain_layout:
-                return domain_layout
-
-        theme = self.default_theme
-        project_layout = available.get((theme, name))
-        return project_layout
+        return self.theme_solver.layout(name, theme=theme)
 
 
 class ProjectDB(ConfigCheckerMixin, ProjectLoaderMixin, SQLAlchemy):

@@ -1,7 +1,7 @@
 import os
 import importlib
 from flask import Blueprint, current_app, request
-from ..mixins import RBACProtectionMixin, NamingMixin
+from ..mixins import RBACProtectionMixin, NamingMixin, ProjectLoaderMixin
 
 
 class UITheme(NamingMixin, Blueprint):
@@ -19,11 +19,41 @@ class UITheme(NamingMixin, Blueprint):
         )
 
 
-class UIThemeSolver:
+class UIThemeSolver(ProjectLoaderMixin):
 
-    def __init__(self):
+    def __init__(self, default_theme="base"):
         super().__init__()
-        self.default_theme = None
+        self.default_theme = default_theme
+        self.available_themes = {}
+
+
+    def init_app(self, app):
+        self.init_project_dir(app)
+        available = self.available_themes
+        for theme_cls in self.find_subclasses("themes.*/theme", UITheme):
+            app.register_blueprint(theme_cls())
+            app.logger.info(f"Register ui themes: {theme_cls.name}")
+            theme_name = theme_cls.name
+            for layout_name, file_name in theme_cls.layouts.items():
+                key = theme_name, layout_name
+                available[key] = f"{theme_name}/{file_name}"
+
+    def layout(self, name, theme=None):
+        available = self.available_themes
+        specific_layout = available.get((theme, name))
+        if specific_layout:
+            return specific_layout
+
+        bp = current_app.blueprints.get(request.blueprint)
+        if bp is not None:
+            theme = bp.default_theme
+            domain_layout = available.get((theme, name))
+            if domain_layout:
+                return domain_layout
+
+        theme = self.default_theme
+        project_layout = available.get((theme, name))
+        return project_layout
 
 
 class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
@@ -100,28 +130,6 @@ class UINavigation:
                 parent = menus[parent_id]
                 parent["children"].append(child)
 
-    @classmethod
-    def _find_navigations(cls, app):
-        app.logger.debug("looking for navigations...")
-        project_dir = os.path.dirname(app.instance_path)
-        while "app" in project_dir:
-            project_dir = os.path.dirname(project_dir)
-
-        domains_dir = os.path.join(project_dir, "domains")
-        if os.path.isdir(domains_dir):
-            for module_name in os.listdir(domains_dir):
-                if module_name.startswith("_"):
-                    continue
-                cls.__import_navigation(domains_dir, module_name)
-
-    @classmethod
-    def __import_navigation(cls, domains_dir, module_name):
-        module_dir = os.path.join(domains_dir, module_name)
-        for file_name in ("navigation", "pages"):
-            file_path = os.path.join(module_dir, f"{file_name}.py")
-            if os.path.isfile(file_path):
-                root = f"domains.{module_name}.{file_name}"
-                importlib.import_module(root)
 
     def can_access_url(self, url, user):
         adapter = current_app.url_map.bind("localhost")

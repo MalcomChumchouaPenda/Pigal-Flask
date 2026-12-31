@@ -53,8 +53,11 @@ class FakeUINavigation:
     pass
 
 
-class FakeUITheme:
-    pass
+class FakeUIThemeSolver:
+    def __init__(self, *args, **kwargs):
+        self.args = args
+        self.kwargs = kwargs
+        self.default_theme = kwargs.get("default_theme")
 
 
 @pytest.fixture
@@ -64,7 +67,7 @@ def before_instanciation(monkeypatch):
     monkeypatch.setattr(class_name + ".init_error_handlers", MagicMock())
     monkeypatch.setattr("pigal_flask.extensions.UIBlueprint", FakeUIBlueprint)
     monkeypatch.setattr("pigal_flask.extensions.UINavigation", FakeUINavigation)
-    monkeypatch.setattr("pigal_flask.extensions.UITheme", FakeUITheme)
+    monkeypatch.setattr("pigal_flask.extensions.UIThemeSolver", FakeUIThemeSolver)
 
 
 @pytest.fixture
@@ -72,25 +75,6 @@ def ui(before_instanciation):
     # Given
     before_instanciation
     return ProjectUI()
-
-
-def test_has_default_theme(ui):
-    # When / Then
-    assert ui.default_theme == "base"
-
-
-@pytest.mark.usefixtures("before_instanciation")
-def test_can_init_default_theme():
-    # Given
-    ui = ProjectUI(default_theme="some")
-
-    # When / Then
-    assert ui.default_theme == "some"
-
-
-def test_has_available_themes(ui):
-    # When / Then
-    assert ui.available_themes == {}
 
 
 def test_has_ui_navigation(ui):
@@ -101,6 +85,34 @@ def test_has_ui_navigation(ui):
 def test_has_ui_blueprint_class(ui):
     # When / Then
     assert ui.Blueprint is FakeUIBlueprint
+
+
+def test_has_ui_theme_solver(ui):
+    # When / Then
+    assert isinstance(ui.theme_solver, FakeUIThemeSolver)
+
+
+@pytest.mark.usefixtures("before_instanciation")
+def test_has_default_theme_linked_to_theme_solver(ui):
+    # Given
+    ui = ProjectUI(default_theme="some")
+
+    # When / Then
+    assert ui.default_theme == "some"
+    assert ui.default_theme == ui.theme_solver.default_theme
+
+
+@pytest.mark.usefixtures("before_instanciation")
+def test_can_set_default_theme_linked_to_theme_solver(ui):
+    # Given
+    ui = ProjectUI(default_theme="some")
+
+    # When
+    ui.default_theme = "any"
+
+    # Then
+    assert ui.default_theme == "any"
+    assert ui.default_theme == ui.theme_solver.default_theme
 
 
 def test_calls_init_error_handlers(ui):
@@ -160,6 +172,35 @@ def test_add_link_uses_ui_navigation(ui):
 
 
 # ----------------------------------------------------
+#  LAYOUT SOLVING
+# ----------------------------------------------------
+
+
+def test_layout_calls_ui_theme_solver_method(ui):
+    # Given
+    solver = MagicMock()
+    ui.theme_solver = solver
+
+    # When
+    ui.layout("auth", theme="minimal")
+
+    # Then
+    solver.layout.assert_called_with("auth", theme="minimal")
+
+
+def test_layout_returns_ui_theme_solver_methode(ui):
+    # Given
+    solver = MagicMock()
+    ui.theme_solver = solver
+
+    # When
+    result = ui.layout("auth", theme="minimal")
+
+    # Then
+    assert result == solver.layout.return_value
+
+
+# ----------------------------------------------------
 #  PROJECT LOADING
 # ----------------------------------------------------
 
@@ -180,12 +221,10 @@ def app():
 @pytest.fixture
 def ui_before_load(ui):
     # Given
-    ui.navigation = MagicMock()
     ui.init_project_dir = MagicMock()
     ui.load_domain_modules = MagicMock(return_value=[])
     ui.find_subclasses = MagicMock(return_value=[])
     ui.find_instances = MagicMock(return_value=[])
-    ui.available_themes = {}
     return ui
 
 
@@ -198,53 +237,6 @@ def test_load_project_inits_project_dir(ui_before_load, app):
 
     # Then
     ui.init_project_dir.assert_called_with(app)
-
-
-def test_load_project_finds_ui_themes(ui_before_load, app):
-    # Given
-    ui = ui_before_load
-
-    # When
-    ui.load_project(app)
-
-    # Then
-    ui.find_subclasses.assert_called_with("themes.*/theme", FakeUITheme)
-
-
-@pytest.fixture
-def theme_cls():
-    # Given
-    theme_cls = MagicMock()
-    theme_cls.name = "any"
-    theme_cls.layouts = {"auth": "auth.jinja", "public": "public.html"}
-    return theme_cls
-
-
-def test_load_project_registers_ui_themes(ui_before_load, app, theme_cls):
-    # Given
-    ui = ui_before_load
-    ui.find_subclasses.return_value = [theme_cls]
-
-    # When
-    ui.load_project(app)
-
-    # Then
-    app.register_blueprint.assert_any_call(theme_cls.return_value)
-
-
-def test_load_project_registers_available_themes(ui_before_load, app, theme_cls):
-    # Given
-    ui = ui_before_load
-    ui.find_subclasses.return_value = [theme_cls]
-
-    # When
-    ui.load_project(app)
-
-    # Then
-    assert ui.available_themes == {
-        ("any", "auth"): "any/auth.jinja",
-        ("any", "public"): "any/public.html",
-    }
 
 
 def test_load_project_finds_ui_blueprints(ui_before_load, app):
@@ -291,6 +283,7 @@ def test_load_project_loads_navigation_files(ui_before_load, app):
 def ui_before_init(ui):
     # Given
     ui.navigation = MagicMock()
+    ui.theme_solver = MagicMock()
     ui.load_project = MagicMock()
     ui.check_config = MagicMock()
     return ui
@@ -330,6 +323,18 @@ def test_init_app_builds_ui_navigation(app, ui_before_init):
     nav.build_navigation.assert_called_once()
 
 
+def test_init_app_calls_theme_solver_init_app(app, ui_before_init):
+    # Given
+    ui = ui_before_init
+    solver = ui.theme_solver
+
+    # When
+    ui.init_app(app)
+
+    # Then
+    solver.init_app.assert_called_with(app)
+
+
 def test_init_app_builds_ui_navigation_menus(app, ui_before_init):
     # Given
     ui = ui_before_init
@@ -362,106 +367,3 @@ def test_init_app_registers_ui_as_extension(app, ui_before_init):
 
     # Then
     assert app.extensions["ui"] == ui
-
-
-# ----------------------------------------------------
-#  LAYOUT SOLVING
-# ----------------------------------------------------
-
-
-@pytest.fixture
-def request_(monkeypatch):
-    # Given
-    mock_request = MagicMock()
-    monkeypatch.setattr("pigal_flask.extensions.request", mock_request)
-    return mock_request
-
-
-@pytest.fixture
-def current_app(monkeypatch):
-    # Given
-    mock_app = MagicMock()
-    monkeypatch.setattr("pigal_flask.extensions.current_app", mock_app)
-    return mock_app
-
-
-def test_layout_uses_explicit_theme(ui):
-    # Given
-    ui.available_themes = {
-        ("base", "auth"): "base/auth.jinja",
-        ("minimal", "auth"): "minimal/auth.html",
-    }
-
-    # When
-    result = ui.layout("auth", "minimal")
-
-    # Then
-    assert result == "minimal/auth.html"
-
-
-def test_layout_uses_domain_default_theme(ui, request_, current_app):
-    # Given
-    bp = MagicMock(default_theme="minimal")
-    current_app.blueprints = {"demo": bp}
-    request_.blueprint = "demo"
-    ui.available_themes = {
-        ("base", "auth"): "base/auth.jinja",
-        ("minimal", "auth"): "minimal/auth.html",
-    }
-
-    # When
-    result = ui.layout("auth")
-
-    # Then
-    assert result == "minimal/auth.html"
-
-
-def test_layout_uses_project_default_theme(ui, request_, current_app):
-    # Given
-    bp = MagicMock(default_theme=None)
-    current_app.blueprints = {"demo": bp}
-    request_.blueprint = "demo"
-    ui.default_theme = "minimal"
-    ui.available_themes = {
-        ("base", "auth"): "base/auth.jinja",
-        ("minimal", "auth"): "minimal/auth.html",
-    }
-
-    # When
-    result = ui.layout("auth")
-
-    # Then
-    assert result == "minimal/auth.html"
-
-
-def test_layout_falls_back_when_unavailable_explicit_theme(ui, request_, current_app):
-    # Given
-    bp = MagicMock(default_theme="minimal")
-    current_app.blueprints = {"demo": bp}
-    request_.blueprint = "demo"
-    ui.available_themes = {
-        ("base", "auth"): "base/auth.jinja",
-        ("minimal", "auth"): "minimal/auth.html",
-    }
-
-    # When
-    result = ui.layout("auth", "other")
-
-    # Then
-    assert result == "minimal/auth.html"
-
-
-def test_layout_falls_back_when_unavailable_domain_theme(ui, request_, current_app):
-    # Given
-    ui.available_themes = ["base"]
-    bp = MagicMock(default_theme="other")
-    current_app.blueprints = {"demo": bp}
-    request_.blueprint = "demo"
-    ui.default_theme = "base"
-    ui.available_themes = {("base", "auth"): "base/auth.jinja"}
-
-    # When
-    result = ui.layout("auth")
-
-    # Then
-    assert result == "base/auth.jinja"
