@@ -14,7 +14,8 @@ from .components.db import (
 from .mixins import (
     RBACErrorHandlerMixin,
     ConfigCheckerMixin,
-    AppSecurityMixin,
+    AuthenticationServiceMixin,
+    AuthorizationServiceMixin,
     ProjectLoaderMixin,
 )
 
@@ -23,7 +24,8 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
 
     def __init__(self, app=None, **kwargs):
         super().__init__()
-        self.security = None
+        self.authentication = None
+        self.authorization = None
         self.init_error_handlers()
         self.Service = APIService
         self.Namespace = APINamespace
@@ -37,7 +39,7 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
 
     @property
     def current_user(self):
-        return self.security.get_current_user()
+        return self.authentication.get_current_user()
 
     def init_app(self, app):
         self.load_project(app)
@@ -50,20 +52,28 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
 
     def load_project(self, app):
         self.init_project_dir(app)
-        self._load_namespaces(app)
-        self._load_security()
+        self.load_namespaces(app)
+        self.load_authentication(app)
+        self.load_authorization(app)
 
-    def _load_namespaces(self, app):
+    def load_namespaces(self, app):
         for ns in self.find_instances("domains.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
 
-    def _load_security(self):
-        security_path = "domains/auth/services"
-        security_classes = self.find_subclasses(security_path, AppSecurityMixin)
-        if len(security_classes) > 0:
-            security_cls = security_classes[0]
-            self.security = security_cls()
+    def load_authentication(self, app):
+        service_path = "domains/auth/services"
+        service_classes = self.find_subclasses(service_path, AuthenticationServiceMixin)
+        if len(service_classes) > 0:
+            service_cls = service_classes[0]
+            self.authentication = service_cls()
+
+    def load_authorization(self, app):
+        service_path = "domains/auth/services"
+        service_classes = self.find_subclasses(service_path, AuthorizationServiceMixin)
+        if len(service_classes) > 0:
+            service_cls = service_classes[0]
+            self.authorization = service_cls()
 
     def add_namespace(self, ns):
         self._rest_api.add_namespace(ns, path=ns.path)

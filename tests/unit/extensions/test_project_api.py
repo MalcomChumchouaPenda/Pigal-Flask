@@ -89,20 +89,25 @@ def test_has_private_preconfigured_rest_api(api):
     assert api._rest_api.app is api.blueprint
 
 
-def test_has_api_security(api):
+def test_has_api_authentication(api):
     # Then
-    assert api.security is None
+    assert api.authentication is None
 
 
-def test_exposes_current_user_from_api_security(api):
+def test_has_api_authorization(api):
+    # Then
+    assert api.authorization is None
+
+
+def test_exposes_current_user_from_api_authentication(api):
     # Given
-    api.security = MagicMock()
+    api.authentication = MagicMock()
 
     # When
     user = api.current_user
 
     # Then
-    assert user is api.security.get_current_user()
+    assert user is api.authentication.get_current_user()
 
 
 def test_calls_init_error_handlers(api):
@@ -149,80 +154,106 @@ def test_signal_returns_different_instances_for_different_names(api):
 # ----------------------------------------------------
 
 
-class FakeSecurityMixin:
+class FakeAuthenticationMixin:
+    pass
+
+
+class FakeAuthorizationMixin:
     pass
 
 
 @pytest.fixture
 def api_before_load(api, monkeypatch):
     # Given
-    monkeypatch.setattr("pigal_flask.extensions.AppSecurityMixin", FakeSecurityMixin)
+    monkeypatch.setattr(
+        "pigal_flask.extensions.AuthenticationServiceMixin", FakeAuthenticationMixin
+    )
+    monkeypatch.setattr(
+        "pigal_flask.extensions.AuthorizationServiceMixin", FakeAuthorizationMixin
+    )
     api.add_namespace = MagicMock()
-    api.init_project_dir = MagicMock()
     api.load_domain_modules = MagicMock(return_value=[])
     api.find_instances = MagicMock(return_value=[])
     api.find_subclasses = MagicMock(return_value=[])
     return api
 
 
-def test_load_project_inits_project_dir(api_before_load, app):
+def test_load_namespaces_finds_api_namespaces(api_before_load, app):
     # Given
     api = api_before_load
 
     # When
-    api.load_project(app)
-
-    # Then
-    api.init_project_dir.assert_called_with(app)
-
-
-def test_load_project_finds_api_namespaces(api_before_load, app):
-    # Given
-    api = api_before_load
-
-    # When
-    api.load_project(app)
+    api.load_namespaces(app)
 
     # Then
     api.find_instances.assert_called_with("domains.*/resources", FakeNamespace)
 
 
-def test_load_project_adds_api_namespaces(api_before_load, app):
+def test_load_namespaces_adds_api_namespaces(api_before_load, app):
     # Given
     api = api_before_load
     ns = MagicMock()
     api.find_instances.return_value = [ns]
 
     # When
-    api.load_project(app)
+    api.load_namespaces(app)
 
     # Then
     api.add_namespace.assert_any_call(ns)
 
 
-def test_load_project_finds_project_app_security(api_before_load, app):
+def test_load_authentication_finds_project_app_authentication(api_before_load, app):
     # Given
     api = api_before_load
     pattern = "domains/auth/services"
 
     # When
-    api.load_project(app)
+    api.load_authentication(app)
 
     # Then
-    api.find_subclasses.assert_called_with(pattern, FakeSecurityMixin)
+    api.find_subclasses.assert_called_with(pattern, FakeAuthenticationMixin)
 
 
-def test_load_project_creates_security_with_found_classes(api_before_load, app):
+def test_load_authentication_creates_authentication_with_found_classes(
+    api_before_load, app
+):
     # Given
     api = api_before_load
-    app_security_cls = MagicMock()
-    api.find_subclasses.return_value = [app_security_cls]
+    authentication_cls = MagicMock()
+    api.find_subclasses.return_value = [authentication_cls]
 
     # When
-    api.load_project(app)
+    api.load_authentication(app)
 
     # Then
-    assert api.security is app_security_cls.return_value
+    assert api.authentication is authentication_cls.return_value
+
+
+def test_load_authorization_finds_project_app_authorization(api_before_load, app):
+    # Given
+    api = api_before_load
+    pattern = "domains/auth/services"
+
+    # When
+    api.load_authorization(app)
+
+    # Then
+    api.find_subclasses.assert_called_with(pattern, FakeAuthorizationMixin)
+
+
+def test_load_authorization_creates_authorization_with_found_classes(
+    api_before_load, app
+):
+    # Given
+    api = api_before_load
+    authorization_cls = MagicMock()
+    api.find_subclasses.return_value = [authorization_cls]
+
+    # When
+    api.load_authorization(app)
+
+    # Then
+    assert api.authorization is authorization_cls.return_value
 
 
 # ----------------------------------------------------
@@ -272,11 +303,24 @@ def app():
 @pytest.fixture
 def api_before_init(api):
     # Given
-    api.load_project = MagicMock()
-    api.add_namespace = MagicMock()
+    api.init_project_dir = MagicMock()
+    api.load_namespaces = MagicMock()
+    api.load_authentication = MagicMock()
+    api.load_authorization = MagicMock()
     api._rest_api = MagicMock()
     api.blueprint = MagicMock()
     return api
+
+
+def test_init_app_inits_project_dir(app, api_before_init):
+    # Given
+    api = api_before_init
+
+    # When
+    api.init_app(app)
+
+    # Then
+    api.init_project_dir.assert_called_with(app)
 
 
 def test_init_app_updates_rest_api_title_and_version(app, api_before_init):
@@ -291,7 +335,7 @@ def test_init_app_updates_rest_api_title_and_version(app, api_before_init):
     assert api._rest_api.version == "0.1"
 
 
-def test_init_app_loads_project(app, api_before_init):
+def test_init_app_loads_namespaces(app, api_before_init):
     # Given
     api = api_before_init
 
@@ -299,7 +343,29 @@ def test_init_app_loads_project(app, api_before_init):
     api.init_app(app)
 
     # Then
-    api.load_project.assert_called_once_with(app)
+    api.load_namespaces.assert_called_once_with(app)
+
+
+def test_init_app_loads_authentication(app, api_before_init):
+    # Given
+    api = api_before_init
+
+    # When
+    api.init_app(app)
+
+    # Then
+    api.load_authentication.assert_called_once_with(app)
+
+
+def test_init_app_loads_authorization(app, api_before_init):
+    # Given
+    api = api_before_init
+
+    # When
+    api.init_app(app)
+
+    # Then
+    api.load_authorization.assert_called_once_with(app)
 
 
 def test_init_app_registers_preconfigured_blueprint(app, api_before_init):

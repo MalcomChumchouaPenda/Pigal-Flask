@@ -1,15 +1,15 @@
 from flask import session
 from werkzeug.security import check_password_hash, generate_password_hash
-from pigal_flask.mixins import AppSecurityMixin
+from pigal_flask.mixins import AuthenticationServiceMixin, AuthorizationServiceMixin
 from app.extensions import db
 from .models import User, Role, Permission
 
 
-class AppSecurity(AppSecurityMixin):
+class AppAuthentication(AuthenticationServiceMixin):
 
     SESSION_KEY = "user_id"
 
-    # Default user / roles / permissions
+    # Default user
 
     def create_default_user(self, user_id, password, **kwargs):
         user = db.session.get(User, user_id)
@@ -19,34 +19,6 @@ class AppSecurity(AppSecurityMixin):
             db.session.add(user)
             db.session.commit()
         return user
-
-    def create_default_role(self, role_id, **kwargs):
-        role = db.session.get(Role, role_id)
-        if role is None:
-            role = Role(name=role_id)
-            db.session.add(role)
-            db.session.commit()
-        return role
-
-    def create_default_permission(self, permission_id, **kwargs):
-        permission = db.session.get(Permission, permission_id)
-        if permission is None:
-            permission = Permission(name=permission_id)
-            db.session.add(permission)
-            db.session.commit()
-        return permission
-
-    def assign_default_role(self, user, role):
-        if role not in user.roles:
-            user.roles.append(role)
-            db.session.commit()
-        return True
-
-    def assign_default_permission(self, user, permission):
-        if permission not in user.permissions:
-            user.permissions.append(permission)
-            db.session.commit()
-        return True
 
     #
     #  Authentication
@@ -82,6 +54,39 @@ class AppSecurity(AppSecurityMixin):
         if user is None:
             return False
         return session.get(self.SESSION_KEY) == user.name
+
+
+class AppAuthorization(AuthorizationServiceMixin):
+
+    # Default roles / permissions
+
+    def create_default_role(self, role_id, **kwargs):
+        role = db.session.get(Role, role_id)
+        if role is None:
+            role = Role(name=role_id)
+            db.session.add(role)
+            db.session.commit()
+        return role
+
+    def create_default_permission(self, permission_id, **kwargs):
+        permission = db.session.get(Permission, permission_id)
+        if permission is None:
+            permission = Permission(name=permission_id)
+            db.session.add(permission)
+            db.session.commit()
+        return permission
+
+    def assign_default_role(self, user, role):
+        if role not in user.roles:
+            user.roles.append(role)
+            db.session.commit()
+        return True
+
+    def assign_default_permission(self, user, permission):
+        if permission not in user.permissions:
+            user.permissions.append(permission)
+            db.session.commit()
+        return True
 
     #
     # Authorization

@@ -1,10 +1,10 @@
 import pytest
 from flask import Flask
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.mixins import AppSecurityMixin
+from pigal_flask.mixins import AuthenticationServiceMixin, AuthorizationServiceMixin
 
 
-class FakeAppSecurity(AppSecurityMixin):
+class FakeAuthentication(AuthenticationServiceMixin):
 
     def __init__(self):
         super().__init__()
@@ -14,23 +14,6 @@ class FakeAppSecurity(AppSecurityMixin):
     def create_default_user(self, user_id, password, **kwargs):
         user = dict(id=user_id, pwd=password, roles=[], permissions=[])
         self._store[user_id] = user
-        return user
-
-    def create_default_role(self, role_id, **kwargs):
-        return super().create_default_role(role_id, **kwargs)
-
-    def create_default_permission(self, permission_id, **kwargs):
-        return super().create_default_permission(permission_id, **kwargs)
-
-    def get_user(self, user_id):
-        return self._store[user_id]
-
-    def assign_default_role(self, user, role_name):
-        user["roles"].append(role_name)
-        return user
-
-    def assign_default_permission(self, user, permission):
-        user["permissions"].append(permission)
         return user
 
     def login(self, credentials):
@@ -46,6 +29,23 @@ class FakeAppSecurity(AppSecurityMixin):
     def is_authenticated(self, user):
         return user is not None
 
+
+class FakeAuthorization(AuthorizationServiceMixin):
+
+    def create_default_role(self, role_id, **kwargs):
+        return super().create_default_role(role_id, **kwargs)
+
+    def create_default_permission(self, permission_id, **kwargs):
+        return super().create_default_permission(permission_id, **kwargs)
+
+    def assign_default_role(self, user, role):
+        user["roles"].append(role)
+        return user
+
+    def assign_default_permission(self, user, permission):
+        user["permissions"].append(permission)
+        return user
+
     def has_role(self, user, role):
         return role in user["roles"]
 
@@ -57,7 +57,8 @@ class FakeAppSecurity(AppSecurityMixin):
 def api():
     # Given
     api = ProjectAPI()
-    api.security = FakeAppSecurity()
+    api.authentication = FakeAuthentication()
+    api.authorization = FakeAuthorization()
     return api
 
 
@@ -115,10 +116,9 @@ def secured_ns(api):
 @pytest.fixture
 def user(api):
     # Given
-    security = api.security
-    user = security.create_default_user("user_1", "0000")
-    user = security.assign_default_role(user, "role_a")
-    user = security.assign_default_role(user, "role_b")
+    user = api.authentication.create_default_user("user_1", "0000")
+    user = api.authorization.assign_default_role(user, "role_a")
+    user = api.authorization.assign_default_role(user, "role_b")
     return user
 
 
@@ -134,7 +134,7 @@ def test_get_success_if_authenticated_user(app, api, secured_ns, client, user):
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
     credentials = dict(user_id=user["id"])
-    api.security.login(credentials)
+    api.authentication.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -172,7 +172,7 @@ def test_get_success_response_if_access(app, api, secured_ns, client, user):
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
     credentials = dict(user_id=user["id"])
-    api.security.login(credentials)
+    api.authentication.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -192,7 +192,7 @@ def test_get_error_reponse_if_access_denied(app, api, secured_ns, client, user):
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
     credentials = dict(user_id=user["id"])
-    api.security.login(credentials)
+    api.authentication.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then

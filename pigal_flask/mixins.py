@@ -41,9 +41,9 @@ class RBACProtectionMixin:
         @wraps(func)
         def wrapper(*args, **kwargs):
             extensions = current_app.extensions
-            security = extensions["api"].security
-            user = security.get_current_user()
-            if not security.is_authenticated(user):
+            authentication = extensions["api"].authentication
+            user = authentication.get_current_user()
+            if not authentication.is_authenticated(user):
                 error_handler = extensions[self.rbac_error_handler_id]
                 return error_handler.handle_unauthenticated()
             return func(*args, **kwargs)
@@ -56,12 +56,13 @@ class RBACProtectionMixin:
             @wraps(func)
             def wrapper(*args, **kwargs):
                 extensions = current_app.extensions
-                security = extensions["api"].security
-                user = security.get_current_user()
-                if not security.is_authenticated(user):
+                authentication = extensions["api"].authentication
+                user = authentication.get_current_user()
+                if not authentication.is_authenticated(user):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
-                if not security.has_roles(user, *roles):
+                authorization = extensions["api"].authorization
+                if not authorization.has_roles(user, *roles):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
@@ -76,12 +77,13 @@ class RBACProtectionMixin:
             @wraps(func)
             def wrapper(*args, **kwargs):
                 extensions = current_app.extensions
-                security = extensions["api"].security
-                user = security.get_current_user()
-                if not security.is_authenticated(user):
+                authentication = extensions["api"].authentication
+                user = authentication.get_current_user()
+                if not authentication.is_authenticated(user):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
-                if not security.has_permissions(user, *permissions):
+                authorization = extensions["api"].authorization
+                if not authorization.has_permissions(user, *permissions):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
@@ -204,10 +206,6 @@ class AuthorizationServiceMixin(ABC):
             if method(user, permission):
                 return True
         return False
-
-
-class AppSecurityMixin(AuthenticationServiceMixin, AuthorizationServiceMixin):
-    pass
 
 
 class ProjectLoaderMixin:
