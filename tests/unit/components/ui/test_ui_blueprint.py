@@ -12,7 +12,7 @@ def test_extends_blueprint():
     # Given
     from flask import Blueprint
 
-    # Then
+    # When / Then
     assert issubclass(UIBlueprint, Blueprint)
 
 
@@ -20,7 +20,7 @@ def test_extends_naming_mixin():
     # Given
     from pigal_flask.mixins import NamingMixin
 
-    # Then
+    # When / Then
     assert issubclass(UIBlueprint, NamingMixin)
 
 
@@ -28,7 +28,7 @@ def test_extends_rbac_protection_mixin():
     # Given
     from pigal_flask.mixins import RBACProtectionMixin
 
-    # Then
+    # When / Then
     assert issubclass(UIBlueprint, RBACProtectionMixin)
 
 
@@ -38,43 +38,62 @@ def test_extends_rbac_protection_mixin():
 
 
 @pytest.fixture
-def bp(monkeypatch):
+def before_instanciation(monkeypatch):
     # Given
     init_method_name = "pigal_flask.components.ui.RBACProtectionMixin.init_protection"
     monkeypatch.setattr(init_method_name, MagicMock())
+
+
+@pytest.fixture
+def bp(before_instanciation):
+    # Given
+    before_instanciation
     return UIBlueprint("my_demo", __name__)
 
 
 def test_has_name(bp):
-    # Then
+    # When / Then
     assert bp.name == "my_demo"
 
 
 def test_has_import_name(bp):
-    # Then
+    # When / Then
     assert bp.import_name == __name__
 
 
 def test_has_generated_template_folder(bp):
-    # Then
+    # When / Then
     assert bp.template_folder == "./templates"
 
 
 def test_has_generated_url_prefix(bp):
-    # Then
+    # When / Then
     assert bp.url_prefix == "/my-demo"
 
 
-def test_has_no_prefix_for_home(monkeypatch):
+@pytest.mark.usefixtures("before_instanciation")
+def test_has_no_prefix_for_home():
     # Given
-    init_method_name = "pigal_flask.components.ui.RBACProtectionMixin.init_protection"
-    monkeypatch.setattr(init_method_name, MagicMock())
     bp = UIBlueprint("home", __name__)
 
-    # Then
+    # When / Then
     assert bp.url_prefix == "/"
 
 
+def test_has_default_theme(bp):
+    # When / Then
+    assert bp.default_theme is None
+
+
+@pytest.mark.usefixtures("before_instanciation")
+def test_can_init_default_theme():
+    # Given
+    bp = UIBlueprint("home", __name__, default_theme="some")
+
+    # When / Then
+    assert bp.default_theme == "some"
+
+
 def test_calls_init_protection_with_ui(bp):
-    # Then
+    # When / Then
     bp.init_protection.assert_called_once_with("ui")

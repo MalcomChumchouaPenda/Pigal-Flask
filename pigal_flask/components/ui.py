@@ -1,6 +1,6 @@
 import os
 import importlib
-from flask import Blueprint, current_app
+from flask import Blueprint, current_app, request
 from ..mixins import RBACProtectionMixin, NamingMixin
 
 
@@ -18,12 +18,20 @@ class UITheme(NamingMixin, Blueprint):
         )
 
 
+class UIThemeSolver:
+
+    def __init__(self):
+        super().__init__()
+        self.default_theme = None
+
+
 class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
 
-    def __init__(self, name, import_name, **kwargs):
+    def __init__(self, name, import_name, default_theme=None, **kwargs):
         kwargs.setdefault("template_folder", "./templates")
         kwargs.setdefault("url_prefix", self.__generate_prefix(name))
         super().__init__(name, import_name, **kwargs)
+        self.default_theme = default_theme
         self.init_protection("ui")
 
     def __generate_prefix(self, name):

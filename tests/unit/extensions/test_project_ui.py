@@ -12,7 +12,7 @@ def test_extends_rbac_error_handler_mixin():
     # Given
     from pigal_flask.mixins import RBACErrorHandlerMixin
 
-    # Then
+    # When / Then
     assert issubclass(ProjectUI, RBACErrorHandlerMixin)
 
 
@@ -20,7 +20,7 @@ def test_extends_config_checker_mixin():
     # Given
     from pigal_flask.mixins import ConfigCheckerMixin
 
-    # Then
+    # When / Then
     assert issubclass(ProjectUI, ConfigCheckerMixin)
 
 
@@ -28,7 +28,7 @@ def test_extends_project_loader_mixin():
     # Given
     from pigal_flask.mixins import ProjectLoaderMixin
 
-    # Then
+    # When / Then
     assert issubclass(ProjectUI, ProjectLoaderMixin)
 
 
@@ -74,18 +74,37 @@ def ui(before_instanciation):
     return ProjectUI()
 
 
+def test_has_default_theme(ui):
+    # When / Then
+    assert ui.default_theme == "default"
+
+
+@pytest.mark.usefixtures("before_instanciation")
+def test_can_init_default_theme():
+    # Given
+    ui = ProjectUI(default_theme="some")
+
+    # When / Then
+    assert ui.default_theme == "some"
+
+
+def test_has_available_themes(ui):
+    # When / Then
+    assert ui.available_themes == []
+
+
 def test_has_ui_navigation(ui):
-    # Then
+    # When / Then
     assert isinstance(ui.navigation, FakeUINavigation)
 
 
 def test_has_ui_blueprint_class(ui):
-    # Then
+    # When / Then
     assert ui.Blueprint is FakeUIBlueprint
 
 
 def test_calls_init_error_handlers(ui):
-    # Then
+    # When / Then
     ui.init_error_handlers.assert_called_once()
 
 
@@ -202,6 +221,7 @@ def test_load_project_registers_ui_themes(ui_before_load, app):
 
     # Then
     app.register_blueprint.assert_any_call(theme_cls.return_value)
+    assert theme_cls.name in ui.available_themes
 
 
 def test_load_project_finds_ui_blueprints(ui_before_load, app):
@@ -319,3 +339,93 @@ def test_init_app_registers_ui_as_extension(app, ui_before_init):
 
     # Then
     assert app.extensions["ui"] == ui
+
+
+# ----------------------------------------------------
+#  LAYOUT SOLVING
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def request_(monkeypatch):
+    # Given
+    mock_request = MagicMock()
+    monkeypatch.setattr("pigal_flask.extensions.request", mock_request)
+    return mock_request
+
+
+@pytest.fixture
+def current_app(monkeypatch):
+    # Given
+    mock_app = MagicMock()
+    monkeypatch.setattr("pigal_flask.extensions.current_app", mock_app)
+    return mock_app
+
+
+def test_layout_uses_explicit_theme(ui):
+    # Given
+    ui.available_themes = ["base", "minimal"]
+
+    # When
+    result = ui.layout("auth", "minimal")
+
+    # Then
+    assert result == "minimal/auth.jinja"
+
+
+def test_layout_uses_domain_default_theme(ui, request_, current_app):
+    # Given
+    ui.available_themes = ["base", "minimal"]
+    bp = MagicMock(default_theme="minimal")
+    current_app.blueprints = {"demo": bp}
+    request_.blueprint = "demo"
+
+    # When
+    result = ui.layout("auth")
+
+    # Then
+    assert result == "minimal/auth.jinja"
+
+
+def test_layout_uses_project_default_theme(ui, request_, current_app):
+    # Given
+    ui.default_theme = "minimal"
+    ui.available_themes = ["base", "minimal"]
+    bp = MagicMock(default_theme=None)
+    current_app.blueprints = {"demo": bp}
+    request_.blueprint = "demo"
+
+    # When
+    result = ui.layout("auth")
+
+    # Then
+    assert result == "minimal/auth.jinja"
+
+
+def test_layout_falls_back_when_unavailable_explicit_theme(ui, request_, current_app):
+    # Given
+    ui.available_themes = ["base", "minimal"]
+    bp = MagicMock(default_theme="minimal")
+    current_app.blueprints = {"demo": bp}
+    request_.blueprint = "demo"
+
+    # When
+    result = ui.layout("auth", "other")
+
+    # Then
+    assert result == "minimal/auth.jinja"
+
+
+def test_layout_falls_back_when_unavailable_domain_theme(ui, request_, current_app):
+    # Given
+    ui.default_theme = "base"
+    ui.available_themes = ["base"]
+    bp = MagicMock(default_theme="minimal")
+    current_app.blueprints = {"demo": bp}
+    request_.blueprint = "demo"
+
+    # When
+    result = ui.layout("auth")
+
+    # Then
+    assert result == "base/auth.jinja"

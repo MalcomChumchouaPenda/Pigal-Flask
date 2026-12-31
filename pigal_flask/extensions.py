@@ -1,5 +1,5 @@
 from blinker import Namespace
-from flask import Blueprint
+from flask import Blueprint, request, current_app
 from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from .components.ui import UITheme, UINavigation, UIBlueprint
@@ -73,8 +73,10 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
         "PIGAL_PROJECT_VERSION",
     )
 
-    def __init__(self, app=None):
+    def __init__(self, app=None, default_theme="default"):
         super().__init__()
+        self.default_theme = default_theme
+        self.available_themes = []
         self.init_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
@@ -102,6 +104,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
         for theme_cls in self.find_subclasses("themes.*/theme", UITheme):
             app.register_blueprint(theme_cls())
             app.logger.info(f"Register ui themes: {theme_cls.name}")
+            self.available_themes.append(theme_cls.name)
 
     def __load_domains_components(self, app):
         self.load_domain_modules("domains.*/navigation")
@@ -117,6 +120,14 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
 
     def add_link(self, id, label=None, to=None, endpoint=None, url=None):
         self.navigation.add_link(id, label=label, to=to, endpoint=endpoint, url=url)
+
+    def layout(self, name, theme=None):
+        if theme in self.available_themes:
+            return f"{theme}/{name}.jinja"
+        bp = current_app.blueprints.get(request.blueprint)
+        if bp and bp.default_theme in self.available_themes:
+            return f"{bp.default_theme}/{name}.jinja"
+        return f"{self.default_theme}/{name}.jinja"
 
 
 class ProjectDB(ConfigCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
