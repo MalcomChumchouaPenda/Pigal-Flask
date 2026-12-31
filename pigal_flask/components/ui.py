@@ -26,7 +26,6 @@ class UIThemeSolver(ProjectLoaderMixin):
         self.default_theme = default_theme
         self.available_themes = {}
 
-
     def init_app(self, app):
         self.init_project_dir(app)
         available = self.available_themes
@@ -87,6 +86,13 @@ class UINavigation:
     def add_link(self, id, to, label=None, endpoint=None, url=None):
         link = dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
         self._entries.append(link)
+        
+
+    def init_app(self, app):
+        self.init_project_dir(app)
+        self.load_domain_modules("domains.*/navigation")
+        self.build_navigation()
+        self.build_menus()
 
     def build_navigation(self):
         self.add_nav("public_primary_nav")
@@ -129,7 +135,6 @@ class UINavigation:
                     child = menus[child_id]
                 parent = menus[parent_id]
                 parent["children"].append(child)
-
 
     def can_access_url(self, url, user):
         adapter = current_app.url_map.bind("localhost")

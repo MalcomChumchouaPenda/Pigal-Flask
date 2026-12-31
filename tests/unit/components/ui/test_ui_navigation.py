@@ -478,3 +478,67 @@ def test_visible_menus_ignores_unaccessible_links_with_urls(
 
     # Then
     assert len(menu["children"]) == 0
+
+
+# ----------------------------------------------------
+#  APP INITIATORS
+# ----------------------------------------------------
+
+@pytest.fixture
+def app():
+    # Given
+    app = MagicMock()
+    return app
+
+@pytest.fixture
+def nav_before_init(nav):
+    # Given
+    nav.init_project_dir = MagicMock()
+    nav.load_domain_modules = MagicMock()
+    nav.build_navigation = MagicMock()
+    nav.build_menus = MagicMock()
+    return nav
+
+
+def test_load_project_inits_project_dir(nav_before_init, app):
+    # Given
+    nav = nav_before_init
+
+    # When
+    nav.init_app(app)
+
+    # Then
+    nav.init_project_dir.assert_called_with(app)
+
+
+def test_load_project_loads_navigation_files(nav_before_init, app):
+    # Given
+    nav = nav_before_init
+
+    # When
+    nav.init_app(app)
+
+    # Then
+    nav.load_domain_modules.assert_called_with("domains.*/navigation")
+
+
+def test_init_app_builds_ui_navigation(app, nav_before_init):
+    # Given
+    nav = nav_before_init
+
+    # When
+    nav.init_app(app)
+
+    # Then
+    nav.build_navigation.assert_called_once()
+
+
+def test_init_app_builds_ui_navigation_menus(app, nav_before_init):
+    # Given
+    nav = nav_before_init
+
+    # When
+    nav.init_app(app)
+
+    # Then
+    nav.build_menus.assert_called_once()

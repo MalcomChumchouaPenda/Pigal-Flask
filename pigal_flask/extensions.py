@@ -90,23 +90,16 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
     def default_theme(self, theme):
         self.theme_solver.default_theme = theme
 
-
     def init_app(self, app):
         app.extensions["ui"] = self
         self.check_config(app.config)
         self.load_project(app)
+        self.navigation.init_app(app)
         self.theme_solver.init_app(app)
-        self._prepare_navigation(app)
-
-    def _prepare_navigation(self, app):
-        nav = self.navigation
-        nav.build_navigation()
-        nav.build_menus()
         app.jinja_env.globals.update(ui=self)
 
     def load_project(self, app):
         self.init_project_dir(app)
-        self.load_domain_modules("domains.*/navigation")
         for bp in self.find_instances("domains.*/pages", UIBlueprint):
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")

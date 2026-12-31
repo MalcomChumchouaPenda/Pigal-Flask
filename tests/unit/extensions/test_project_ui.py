@@ -263,17 +263,6 @@ def test_load_project_registers_ui_blueprints(ui_before_load, app):
     app.register_blueprint.assert_any_call(bp)
 
 
-def test_load_project_loads_navigation_files(ui_before_load, app):
-    # Given
-    ui = ui_before_load
-
-    # When
-    ui.load_project(app)
-
-    # Then
-    ui.load_domain_modules.assert_called_with("domains.*/navigation")
-
-
 # ----------------------------------------------------
 #  APP INITIATORS
 # ----------------------------------------------------
@@ -311,18 +300,6 @@ def test_init_app_loads_project(app, ui_before_init):
     ui.load_project.assert_called_once_with(app)
 
 
-def test_init_app_builds_ui_navigation(app, ui_before_init):
-    # Given
-    ui = ui_before_init
-    nav = ui.navigation
-
-    # When
-    ui.init_app(app)
-
-    # Then
-    nav.build_navigation.assert_called_once()
-
-
 def test_init_app_calls_theme_solver_init_app(app, ui_before_init):
     # Given
     ui = ui_before_init
@@ -335,7 +312,7 @@ def test_init_app_calls_theme_solver_init_app(app, ui_before_init):
     solver.init_app.assert_called_with(app)
 
 
-def test_init_app_builds_ui_navigation_menus(app, ui_before_init):
+def test_init_app_calls_navigation_init_app(app, ui_before_init):
     # Given
     ui = ui_before_init
     nav = ui.navigation
@@ -344,7 +321,7 @@ def test_init_app_builds_ui_navigation_menus(app, ui_before_init):
     ui.init_app(app)
 
     # Then
-    nav.build_menus.assert_called_once()
+    nav.init_app.assert_called_with(app)
 
 
 def test_init_app_registers_ui_into_jinja_env(app, ui_before_init):
