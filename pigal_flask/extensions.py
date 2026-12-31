@@ -73,7 +73,7 @@ class ProjectUI(RBACErrorHandlerMixin, ConfigCheckerMixin, ProjectLoaderMixin):
         "PIGAL_PROJECT_VERSION",
     )
 
-    def __init__(self, app=None, default_theme="default"):
+    def __init__(self, app=None, default_theme="base"):
         super().__init__()
         self.default_theme = default_theme
         self.available_themes = []

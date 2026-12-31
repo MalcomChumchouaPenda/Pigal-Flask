@@ -57,20 +57,20 @@ def test_creates_app_default_config(basic_project):
     assert f'PIGAL_DB_URI_TEMPLATE = "{uri_template}"' in code
 
 
-def test_creates_default_theme(basic_project):
+def test_creates_base_theme(basic_project):
     # Then
-    theme_dir = basic_project / "themes/default"
+    theme_dir = basic_project / "themes/base"
     assert os.path.isdir(str(theme_dir / "static"))
     assert os.path.isdir(str(theme_dir / "templates"))
     assert os.path.isfile(str(theme_dir / "theme.py"))
 
 
-def test_creates_default_theme_layouts(basic_project):
+def test_creates_base_theme_layouts(basic_project):
     # Then
-    template_dir = basic_project / "themes/default/templates"
-    assert os.path.isfile(str(template_dir / "default/auth.jinja"))
-    assert os.path.isfile(str(template_dir / "default/public.jinja"))
-    assert os.path.isfile(str(template_dir / "default/dashboard.jinja"))
+    template_dir = basic_project / "themes/base/templates"
+    assert os.path.isfile(str(template_dir / "base/auth.jinja"))
+    assert os.path.isfile(str(template_dir / "base/public.jinja"))
+    assert os.path.isfile(str(template_dir / "base/dashboard.jinja"))
 
 
 def test_creates_default_domains(basic_project):

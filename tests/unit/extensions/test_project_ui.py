@@ -76,7 +76,7 @@ def ui(before_instanciation):
 
 def test_has_default_theme(ui):
     # When / Then
-    assert ui.default_theme == "default"
+    assert ui.default_theme == "base"
 
 
 @pytest.mark.usefixtures("before_instanciation")
