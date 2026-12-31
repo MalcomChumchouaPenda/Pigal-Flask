@@ -15,6 +15,7 @@ def test_extends_project_loader_mixin():
     # When / Then
     assert issubclass(UINavigation, ProjectLoaderMixin)
 
+
 # ----------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------

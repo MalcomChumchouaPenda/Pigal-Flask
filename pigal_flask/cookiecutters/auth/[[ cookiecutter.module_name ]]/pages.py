@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for, flash
 from app.extensions import ui, api
 
 
@@ -21,9 +21,11 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
         credentials = {"name": username, "password": password}
-        if api.authentication.login(credentials):
-            next_url = request.args.get("next")
-            return redirect(next_url or url_for("home.dashboard"))
+        if not api.authentication.login(credentials):
+            flash("invalid username or password", "danger")
+            return render_template("auth/login.jinja")
+        next_url = request.args.get("next")
+        return redirect(next_url or url_for("home.dashboard"))
     return render_template("auth/login.jinja")
 
 

@@ -1,5 +1,5 @@
 
-{% from "base/_menus.jinja" import render_menus %}
+{% from "base/_macros.jinja" import render_menus, render_messages %}
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -55,11 +55,8 @@
         </nav>
 
         <main class="container py-3">
-
-            {% include "partials/flashes.jinja" ignore missing %}
-
+            {{ render_messages() }}
             {% block content %}{% endblock %}
-
         </main>
 
         <footer class="border-top bg-white py-4 mt-auto">
