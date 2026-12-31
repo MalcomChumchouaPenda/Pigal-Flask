@@ -9,13 +9,21 @@ from .mixins import NamingMixin, CookiecutterMixin
 class ProjectManager(NamingMixin, CookiecutterMixin):
 
     def create_project(
-        self, root_dir, directory, version, name=None, template="instance"
+        self,
+        root_dir,
+        directory,
+        version,
+        name=None,
+        template="instance",
     ):
         domains_dir = os.path.join(root_dir, directory, "domains")
+        themes_dir = os.path.join(root_dir, directory, "themes")
+        theme_context = {"theme_dir": "base"}
         extra_context = self.create_context(directory, version, name=name)
         self.makedir(root_dir, f"project-{template}", extra_context)
         self.makedir(domains_dir, "auth", extra_context, replace=True)
         self.makedir(domains_dir, "home", extra_context, replace=True)
+        self.makedir(themes_dir, "theme-bootstrap", theme_context, replace=True)
 
     def create_context(self, directory, version, name=None):
         return {

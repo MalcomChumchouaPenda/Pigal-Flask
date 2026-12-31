@@ -129,3 +129,19 @@ def test_create_project_makedir_for_default_domains(manager_before_creation, dom
 
     # Then
     manager.makedir.assert_any_call(domains_dir, domain, {"x": 0}, replace=True)
+
+
+def test_create_project_makedir_for_base_theme(manager_before_creation):
+    # Given
+    manager = manager_before_creation
+    manager.create_context.return_value = {"x": 0}
+    root_dir = os.path.abspath("C:/demos")
+    themes_dir = os.path.join(root_dir, "any", "themes")
+
+    # When
+    manager.create_project(root_dir, "any", "1.0", name="Any", template="some")
+
+    # Then
+    manager.makedir.assert_any_call(
+        themes_dir, "theme-bootstrap", {"theme_dir": "base"}, replace=True
+    )

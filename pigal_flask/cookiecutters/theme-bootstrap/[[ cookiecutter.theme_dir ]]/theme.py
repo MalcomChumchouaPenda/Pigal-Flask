@@ -1,8 +1,8 @@
 from pigal_flask.components.ui import UITheme
 
 
-class BaseTheme(UITheme):
-    name = "base"
+class CustomTheme(UITheme):
+    name = "[[ cookiecutter.theme_dir ]]"
     layouts = {
         "auth": "auth.jinja",
         "public": "public.jinja",
