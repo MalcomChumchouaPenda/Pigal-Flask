@@ -59,12 +59,12 @@ class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
 
     def __init__(self, name, import_name, default_theme=None, **kwargs):
         kwargs.setdefault("template_folder", "./templates")
-        kwargs.setdefault("url_prefix", self.__generate_prefix(name))
+        kwargs.setdefault("url_prefix", self._generate_prefix(name))
         super().__init__(name, import_name, **kwargs)
         self.default_theme = default_theme
         self.init_protection("ui")
 
-    def __generate_prefix(self, name):
+    def _generate_prefix(self, name):
         if name == "home":
             return "/"
         return "/" + self.to_kebab_case(name)
@@ -86,7 +86,6 @@ class UINavigation:
     def add_link(self, id, to, label=None, endpoint=None, url=None):
         link = dict(id=id, label=label, parent=to, endpoint=endpoint, url=url)
         self._entries.append(link)
-        
 
     def init_app(self, app):
         self.init_project_dir(app)
@@ -109,10 +108,10 @@ class UINavigation:
         self.add_nav("dashboard_account_nav")
 
     def build_menus(self):
-        self.__create_all_menus()
-        self.__build_menu_tree()
+        self._create_all_menus()
+        self._build_menu_tree()
 
-    def __create_all_menus(self):
+    def _create_all_menus(self):
         menus = self.menus
         for entry in self._entries:
             if "url" in entry or "endpoint" in entry:
@@ -123,7 +122,7 @@ class UINavigation:
                 "children": [],
             }
 
-    def __build_menu_tree(self):
+    def _build_menu_tree(self):
         menus = self.menus
         for entry in self._entries:
             child_id = entry["id"]
@@ -158,13 +157,13 @@ class UINavigation:
     def visible_menus(self, nav):
         api = current_app.extensions["api"]
         user = api.security.get_current_user()
-        return self.__check_menu(self.menus[nav], user)
+        return self._check_menu(self.menus[nav], user)
 
-    def __check_menu(self, menu, user):
+    def _check_menu(self, menu, user):
         selected = []
         for child in menu["children"]:
             if "children" in child:
-                submenu = self.__check_menu(child, user)
+                submenu = self._check_menu(child, user)
                 if len(submenu["children"]) > 0:
                     selected.append(submenu)
             elif child["endpoint"] is not None:

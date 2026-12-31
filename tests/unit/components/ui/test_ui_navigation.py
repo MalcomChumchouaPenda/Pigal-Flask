@@ -484,11 +484,13 @@ def test_visible_menus_ignores_unaccessible_links_with_urls(
 #  APP INITIATORS
 # ----------------------------------------------------
 
+
 @pytest.fixture
 def app():
     # Given
     app = MagicMock()
     return app
+
 
 @pytest.fixture
 def nav_before_init(nav):
