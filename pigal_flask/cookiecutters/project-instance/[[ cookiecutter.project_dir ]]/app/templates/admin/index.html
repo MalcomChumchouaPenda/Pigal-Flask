@@ -6,16 +6,16 @@
     <h2>Data Administration</h2>
     <p>
       Welcome 
-      {% if db.security.has_authenticated_user() %} 
+      {% if db.authentication.has_authenticated_user() %} 
         <b>{{ db.current_user }}</b>
       {% endif %}
       to your application data administration panel
     </p>
     <i>From here, you can manage your application data.</i>
-    {% if not db.security.has_authenticated_user() %} 
+    {% if not db.authentication.has_authenticated_user() %} 
       <p style="margin-top: 20px;">
         <a class="btn btn-primary w-100 mt-5" 
-            href="{{ url_for('db_security_view.login') }}">
+            href="{{ url_for('db_authentication_view.login') }}">
             Start here ...
         </a>
       </p>

@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components.db import DBSecurity
+from pigal_flask.components.db import DBAuthentication
 
 
 # ---------------------------------------------------
@@ -8,12 +8,12 @@ from pigal_flask.components.db import DBSecurity
 # ----------------------------------------------------
 
 
-def test_extends_db_security_mixin():
+def test_extends_authentication_service_mixin():
     # Given
-    from pigal_flask.mixins import DBSecurityMixin
+    from pigal_flask.mixins import AuthenticationServiceMixin
 
     # When / Then
-    assert issubclass(DBSecurity, DBSecurityMixin)
+    assert issubclass(DBAuthentication, AuthenticationServiceMixin)
 
 
 def test_extends_project_loader_mixin():
@@ -21,7 +21,7 @@ def test_extends_project_loader_mixin():
     from pigal_flask.mixins import ProjectLoaderMixin
 
     # Then
-    assert issubclass(DBSecurity, ProjectLoaderMixin)
+    assert issubclass(DBAuthentication, ProjectLoaderMixin)
 
 
 # ---------------------------------------------------
@@ -32,7 +32,7 @@ def test_extends_project_loader_mixin():
 @pytest.fixture
 def security():
     # Given
-    return DBSecurity()
+    return DBAuthentication()
 
 
 def test_has_default_private_current_user(security):
@@ -62,7 +62,7 @@ def project_dir(tmp_path):
 def app():
     # Given
     app = MagicMock()
-    app.config = {"PIGAL_DB_SECURITY_OPTIONS": {"path": "/databases/any.store"}}
+    app.config = {"PIGAL_DB_AUTHENTICATION_OPTIONS": {"path": "/databases/any.store"}}
     return app
 
 

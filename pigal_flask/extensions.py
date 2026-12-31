@@ -4,7 +4,13 @@ from flask_restx import Api, Resource, fields
 from flask_sqlalchemy import SQLAlchemy
 from .components.ui import UIThemeSolver, UINavigation, UIBlueprint
 from .components.api import APINamespace, APIService
-from .components.db import DBAdmin, DBModel, DBModelView, DBSecurityView, DBSecurity
+from .components.db import (
+    DBAdmin,
+    DBModel,
+    DBModelView,
+    DBAuthenticationView,
+    DBAuthentication,
+)
 from .mixins import (
     RBACErrorHandlerMixin,
     ConfigCheckerMixin,
@@ -123,19 +129,19 @@ class ProjectDB(ConfigCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
     required_config = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
-        "PIGAL_DB_SECURITY_OPTIONS",
+        "PIGAL_DB_AUTHENTICATION_OPTIONS",
     )
 
     def __init__(self, *args, **kwargs):
         self.admin = DBAdmin()
-        self.security = DBSecurity()
-        self.security_view = DBSecurityView()
+        self.authentication = DBAuthentication()
+        self.authentication_view = DBAuthenticationView()
         kwargs.setdefault("model_class", DBModel)
         super().__init__(*args, **kwargs)
 
     @property
     def current_user(self):
-        return self.security.get_current_user()
+        return self.authentication.get_current_user()
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
@@ -146,14 +152,12 @@ class ProjectDB(ConfigCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
         self.prepare_db_uri(app)
         super().init_app(app)
         self.load_project(app)
-        self.init_security(app)
+        self.init_authentication(app)
 
-    def init_security(self, app):
-        security = self.security
-        security.init_app(app)
-        admin = self.admin
-        admin.add_view(self.security_view)
-        admin.init_app(app)
+    def init_authentication(self, app):
+        self.authentication.init_app(app)
+        self.admin.add_view(self.authentication_view)
+        self.admin.init_app(app)
 
     def prepare_db_uri(self, app):
         project_dir = self.project_dir

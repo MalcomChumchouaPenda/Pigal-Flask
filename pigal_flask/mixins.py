@@ -206,10 +206,6 @@ class AuthorizationServiceMixin(ABC):
         return False
 
 
-class DBSecurityMixin(AuthenticationServiceMixin):
-    pass
-
-
 class AppSecurityMixin(AuthenticationServiceMixin, AuthorizationServiceMixin):
     pass
 
