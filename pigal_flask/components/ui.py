@@ -1,5 +1,3 @@
-import os
-import importlib
 from flask import Blueprint, current_app, request
 from ..mixins import RBACProtectionMixin, NamingMixin, ProjectLoaderMixin
 
@@ -21,37 +19,36 @@ class UITheme(NamingMixin, Blueprint):
 
 class UIThemeSolver(ProjectLoaderMixin):
 
-    def __init__(self, default_theme="base"):
+    def __init__(self):
         super().__init__()
-        self.default_theme = default_theme
-        self.available_themes = {}
+        self.default_themes = {}
+        self.available_layouts = {}
 
     def init_app(self, app):
         self.init_project_dir(app)
-        available = self.available_themes
+        available = self.available_layouts
         for theme_cls in self.find_subclasses("themes.*/theme", UITheme):
             app.register_blueprint(theme_cls())
             app.logger.info(f"Register ui themes: {theme_cls.name}")
             theme_name = theme_cls.name
             for layout_name, file_name in theme_cls.layouts.items():
-                key = theme_name, layout_name
+                key = f"{theme_name}.{layout_name}"
                 available[key] = f"{theme_name}/{file_name}"
 
     def layout(self, name, theme=None):
-        available = self.available_themes
-        specific_layout = available.get((theme, name))
+        available = self.available_layouts
+        specific_layout = available.get(f"{theme}.{name}")
         if specific_layout:
             return specific_layout
 
-        bp = current_app.blueprints.get(request.blueprint)
-        if bp is not None:
-            theme = bp.default_theme
-            domain_layout = available.get((theme, name))
+        theme = self.default_themes.get(request.blueprint)
+        if theme is not None:
+            domain_layout = available.get(f"{theme}.{name}")
             if domain_layout:
                 return domain_layout
 
-        theme = self.default_theme
-        project_layout = available.get((theme, name))
+        theme = self.default_themes["ui"]
+        project_layout = available.get(f"{theme}.{name}")
         return project_layout
 
 

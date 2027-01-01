@@ -57,7 +57,7 @@ class FakeUIThemeSolver:
     def __init__(self, *args, **kwargs):
         self.args = args
         self.kwargs = kwargs
-        self.default_theme = kwargs.get("default_theme")
+        self.default_themes = {}
 
 
 @pytest.fixture
@@ -101,7 +101,7 @@ def test_has_default_theme_linked_to_theme_solver(ui):
 
     # When / Then
     assert ui.default_theme == "some"
-    assert ui.default_theme == ui.theme_solver.default_theme
+    assert ui.default_theme == ui.theme_solver.default_themes["ui"]
 
 
 @pytest.mark.usefixtures("before_instanciation")
@@ -114,7 +114,7 @@ def test_can_set_default_theme_linked_to_theme_solver(ui):
 
     # Then
     assert ui.default_theme == "any"
-    assert ui.default_theme == ui.theme_solver.default_theme
+    assert ui.default_theme == ui.theme_solver.default_themes["ui"]
 
 
 def test_calls_init_rbac_error_handlers(ui):
@@ -228,6 +228,7 @@ def app():
 @pytest.fixture
 def ui_before_load(ui):
     # Given
+    ui.theme_solver = MagicMock(default_themes={})
     ui.init_project_dir = MagicMock()
     ui.load_domain_modules = MagicMock(return_value=[])
     ui.find_subclasses = MagicMock(return_value=[])
@@ -268,6 +269,20 @@ def test_load_project_registers_ui_blueprints(ui_before_load, app):
 
     # Then
     app.register_blueprint.assert_any_call(bp)
+
+
+def test_load_project_registers_ui_blueprints_theme(ui_before_load, app):
+    # Given
+    ui = ui_before_load
+    bp = MagicMock()
+    ui.find_instances.return_value = [bp]
+    solver = ui.theme_solver
+
+    # When
+    ui.load_project(app)
+
+    # Then
+    solver.default_themes[bp.name] == bp.default_theme
 
 
 # ----------------------------------------------------

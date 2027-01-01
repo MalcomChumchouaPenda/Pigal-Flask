@@ -101,17 +101,18 @@ class ProjectUI(
         self.init_rbac_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
-        self.theme_solver = UIThemeSolver(default_theme=default_theme)
+        self.theme_solver = UIThemeSolver()
+        self.theme_solver.default_themes["ui"] = default_theme
         if app is not None:
             self.init_app(app)
 
     @property
     def default_theme(self):
-        return self.theme_solver.default_theme
+        return self.theme_solver.default_themes["ui"]
 
     @default_theme.setter
     def default_theme(self, theme):
-        self.theme_solver.default_theme = theme
+        self.theme_solver.default_themes["ui"] = theme
 
     def init_app(self, app):
         app.extensions["ui"] = self
@@ -123,8 +124,11 @@ class ProjectUI(
         self.register_http_error_handlers(app)
 
     def load_project(self, app):
+        solver = self.theme_solver
         self.init_project_dir(app)
         for bp in self.find_instances("domains.*/pages", UIBlueprint):
+            if hasattr(bp, "default_theme"):
+                solver.default_themes[bp.name] = bp.default_theme
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")
 

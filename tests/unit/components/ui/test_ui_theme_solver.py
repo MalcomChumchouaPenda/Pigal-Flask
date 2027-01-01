@@ -38,23 +38,14 @@ def solver(before_instanciation):
     return UIThemeSolver()
 
 
-def test_has_default_theme(solver):
+def test_has_default_themes_dict(solver):
     # When / Then
-    assert solver.default_theme == "base"
+    assert solver.default_themes == {}
 
 
-@pytest.mark.usefixtures("before_instanciation")
-def test_can_init_default_theme():
-    # Given
-    solver = UIThemeSolver(default_theme="some")
-
+def test_has_default_available_layouts_dict(solver):
     # When / Then
-    assert solver.default_theme == "some"
-
-
-def test_has_available_themes(solver):
-    # When / Then
-    assert solver.available_themes == {}
+    assert solver.available_layouts == {}
 
 
 # ----------------------------------------------------
@@ -76,7 +67,8 @@ def solver_before_load(solver):
     solver.load_domain_modules = MagicMock(return_value=[])
     solver.find_subclasses = MagicMock(return_value=[])
     solver.find_instances = MagicMock(return_value=[])
-    solver.available_themes = {}
+    solver.available_layouts = {}
+    solver.default_themes = {}
     return solver
 
 
@@ -123,7 +115,7 @@ def test_init_app_registers_solver_themes(solver_before_load, app, theme_cls):
     app.register_blueprint.assert_any_call(theme_cls.return_value)
 
 
-def test_init_app_registers_available_themes(solver_before_load, app, theme_cls):
+def test_init_app_registers_available_layouts(solver_before_load, app, theme_cls):
     # Given
     solver = solver_before_load
     solver.find_subclasses.return_value = [theme_cls]
@@ -132,9 +124,9 @@ def test_init_app_registers_available_themes(solver_before_load, app, theme_cls)
     solver.init_app(app)
 
     # Then
-    assert solver.available_themes == {
-        ("any", "auth"): "any/auth.jinja",
-        ("any", "public"): "any/public.html",
+    assert solver.available_layouts == {
+        "any.auth": "any/auth.jinja",
+        "any.public": "any/public.html",
     }
 
 
@@ -162,9 +154,9 @@ def current_app(monkeypatch):
 @pytest.fixture
 def before_solving(solver):
     # Given
-    solver.available_themes = {
-        ("base", "auth"): "base/auth.jinja",
-        ("minimal", "auth"): "minimal/auth.html",
+    solver.available_layouts = {
+        "base.auth": "base/auth.jinja",
+        "minimal.auth": "minimal/auth.html",
     }
 
 
@@ -178,11 +170,10 @@ def test_layout_uses_explicit_theme(solver):
 
 
 @pytest.mark.usefixtures("before_solving")
-def test_layout_uses_domain_default_theme(solver, request_, current_app):
+def test_layout_uses_domain_default_theme(solver, request_):
     # Given
-    bp = MagicMock(default_theme="minimal")
-    current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
+    solver.default_themes = {"demo": "minimal"}
 
     # When
     result = solver.layout("auth")
@@ -192,12 +183,10 @@ def test_layout_uses_domain_default_theme(solver, request_, current_app):
 
 
 @pytest.mark.usefixtures("before_solving")
-def test_layout_uses_project_default_theme(solver, request_, current_app):
+def test_layout_uses_project_default_theme(solver, request_):
     # Given
-    bp = MagicMock(default_theme=None)
-    current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
-    solver.default_theme = "minimal"
+    solver.default_themes = {"ui": "minimal"}
 
     # When
     result = solver.layout("auth")
@@ -207,15 +196,10 @@ def test_layout_uses_project_default_theme(solver, request_, current_app):
 
 
 @pytest.mark.usefixtures("before_solving")
-def test_layout_falls_back_when_unavailable_explicit_theme(
-    solver,
-    request_,
-    current_app,
-):
+def test_layout_falls_back_when_unavailable_explicit_theme(solver, request_):
     # Given
-    bp = MagicMock(default_theme="minimal")
-    current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
+    solver.default_themes = {"demo": "minimal"}
 
     # When
     result = solver.layout("auth", "other")
@@ -225,16 +209,10 @@ def test_layout_falls_back_when_unavailable_explicit_theme(
 
 
 @pytest.mark.usefixtures("before_solving")
-def test_layout_falls_back_when_unavailable_domain_theme(
-    solver,
-    request_,
-    current_app,
-):
+def test_layout_falls_back_when_unavailable_domain_theme(solver, request_):
     # Given
-    bp = MagicMock(default_theme="other")
-    current_app.blueprints = {"demo": bp}
     request_.blueprint = "demo"
-    solver.default_theme = "base"
+    solver.default_themes = {"demo": "other", "ui": "base"}
 
     # When
     result = solver.layout("auth")

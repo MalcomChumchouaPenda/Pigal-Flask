@@ -4,22 +4,15 @@ from pigal_flask.commands import create_domain
 
 
 @pytest.fixture(scope="module")
-def project_dir(tmp_path_factory):
-    # Given
-    project_dir = tmp_path_factory.mktemp("test")
-    (project_dir / "app").mkdir(parents=True)
-    (project_dir / "domains").mkdir()
-    return project_dir
-
-
-@pytest.fixture(scope="module")
 def module_factory(tmp_path_factory, change_dir):
     runner = CliRunner()
 
     def create(directory, *args):
         project_dir = tmp_path_factory.mktemp("test")
         (project_dir / "app").mkdir(parents=True)
-        (project_dir / "domains").mkdir()
+        (project_dir / "domains/auth").mkdir(parents=True)
+        (project_dir / "domains/home").mkdir()
+        (project_dir / "themes").mkdir()
         with change_dir(project_dir):
             result = runner.invoke(create_domain, [directory] + list(args))
             traceback = f"Output: {result.output}\nException: {result.exception!r}"
