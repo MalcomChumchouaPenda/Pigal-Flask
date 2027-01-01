@@ -7,6 +7,19 @@ from pigal_flask.exceptions import InvalidCommandContext, InvalidThemeFile
 
 
 # ------------------------------------------------
+#  HIERARCHY
+# ------------------------------------------------
+
+
+def test_extends_project_checker_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectCheckerMixin
+
+    # When / Then
+    assert issubclass(ThemeManager, ProjectCheckerMixin)
+
+
+# ------------------------------------------------
 #  PROPERTIES
 # ------------------------------------------------
 
@@ -17,29 +30,8 @@ def manager():
 
 
 # ------------------------------------------------
-#  BEHAVIORS
+#  THEME EXTRACTION
 # ------------------------------------------------
-
-
-def test_check_root_dir_doesnt_raise_error_if_domains_exists(manager, tmp_path):
-    # Given
-    root_dir = tmp_path / "demo"
-    domains_dir = root_dir / "app/theme"
-    domains_dir.mkdir(parents=True)
-
-    # When / Then
-    manager._check_root_dir(root_dir)
-
-
-def test_check_root_dir_raise_error_if_theme_not_exists(manager, tmp_path):
-    # Given
-    root_dir = tmp_path / "demo"
-    root_dir.mkdir(parents=True)
-
-    # When / Then
-    match_ = "import-theme must be executed from project dir"
-    with pytest.raises(InvalidCommandContext, match=match_):
-        manager._check_root_dir(root_dir)
 
 
 @pytest.fixture
@@ -146,28 +138,33 @@ def test_extract_theme_fails_if_theme_zip_has_no_layouts(manager, project_dir):
         manager._extract_theme(str(project_dir), str(zip_path))
 
 
+# ------------------------------------------------
+#  THEME IMPORT
+# ------------------------------------------------
+
+
 @pytest.fixture
 def manager_before_creation(manager):
     # Given
-    manager._check_root_dir = MagicMock()
+    manager.check_project_dir = MagicMock()
     manager._extract_theme = MagicMock()
     return manager
 
 
-def test_create_project_checks_root_dir(manager_before_creation):
+def test_import_theme_checks_root_dir_is_project_dir(manager_before_creation):
     # Given
     manager = manager_before_creation
-    root_dir = "C:/demos"
+    manager.check_project_dir.return_value = False
     theme_file = "C:/demos/any.zip"
+    root_dir = "C:/demos"
 
-    # When
-    manager.import_theme(root_dir, theme_file)
+    # When / Then
+    match_ = "import-theme must be executed from project dir"
+    with pytest.raises(InvalidCommandContext, match=match_):
+        manager.import_theme(root_dir, theme_file)
 
-    # Then
-    manager._check_root_dir.assert_called_with(root_dir)
 
-
-def test_create_project_extracts_theme(manager_before_creation):
+def test_import_theme_extracts_theme(manager_before_creation):
     # Given
     manager = manager_before_creation
     root_dir = "C:/demos"

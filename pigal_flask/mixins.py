@@ -115,14 +115,57 @@ class RBACProtectionMixin:
 
 class ProjectCheckerMixin:
 
+    REQUIRED_PROJECT_FILES = ()
+    REQUIRED_PROJECT_DIRS = (
+        "app",
+        "domains/auth",
+        "domains/home",
+        "themes",
+    )
+
     def assert_config_exists(self, app, required):
         missing = []
         config = app.config
         for name in required:
             if name not in config:
-                missing.append(f"'{name}' is missing in app.config")
+                missing.append(f"'{name}' is missing")
         if len(missing) > 0:
-            raise InvalidAppConfig("\n".join(missing))
+            msg = f"Within app.config:\n"
+            msg += "\n\t".join(missing)
+            raise InvalidAppConfig(msg)
+
+    def assert_directory_exists(self, root_dir, required):
+        missing = []
+        for name in required:
+            dir_path = os.path.join(root_dir, name)
+            if not os.path.isdir(dir_path):
+                missing.append((f"'{name}' is missing"))
+        if len(missing) > 0:
+            msg = f"Within {root_dir}:\n"
+            msg += "\n\t".join(missing)
+            raise InvalidProjectStructure(msg)
+
+    def assert_file_exists(self, root_dir, required):
+        missing = []
+        for name in required:
+            file_path = os.path.join(root_dir, name)
+            if not os.path.isfile(file_path):
+                missing.append((f"'{name}' is missing"))
+        if len(missing) > 0:
+            msg = f"Within {root_dir}:\n"
+            msg += "\n\t".join(missing)
+            raise InvalidProjectStructure(msg)
+
+    def check_project_dir(self, root_dir):
+        for name in self.REQUIRED_PROJECT_DIRS:
+            dir_path = os.path.join(root_dir, name)
+            if not os.path.isdir(dir_path):
+                return False
+        for name in self.REQUIRED_PROJECT_FILES:
+            file_path = os.path.join(root_dir, name)
+            if not os.path.isfile(file_path):
+                return False
+        return True
 
 
 class NamingMixin:

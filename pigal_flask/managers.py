@@ -3,7 +3,7 @@ import shutil
 import zipfile as zpf
 from cookiecutter.main import cookiecutter
 from .exceptions import InvalidCommandContext, InvalidThemeFile
-from .mixins import NamingMixin, CookiecutterMixin
+from .mixins import NamingMixin, CookiecutterMixin, ProjectCheckerMixin
 
 
 class ProjectManager(NamingMixin, CookiecutterMixin):
@@ -33,7 +33,7 @@ class ProjectManager(NamingMixin, CookiecutterMixin):
         }
 
 
-class DomainManager(NamingMixin, CookiecutterMixin):
+class DomainManager(NamingMixin, CookiecutterMixin, ProjectCheckerMixin):
 
     templates_map = {
         "basic": ["ui"],
@@ -43,17 +43,13 @@ class DomainManager(NamingMixin, CookiecutterMixin):
     }
 
     def create_domain(self, root_dir, directory, name=None, template="basic"):
-        self._check_root_dir(root_dir)
+        if not self.check_project_dir(root_dir):
+            msg = "create-domain must be executed from project dir"
+            raise InvalidCommandContext(msg)
         domains_dir = os.path.join(root_dir, "domains")
         extra_context = self._create_context(root_dir, directory, name=name)
         for template_name in self.templates_map[template]:
             self.makedir(domains_dir, template_name, extra_context, replace=True)
-
-    def _check_root_dir(self, root_dir):
-        domains_dir = os.path.join(root_dir, "domains")
-        if not os.path.isdir(domains_dir):
-            msg = "create-domain must be executed from project dir"
-            raise InvalidCommandContext(msg)
 
     def _create_context(self, root_dir, directory, name=None):
         return {
@@ -63,17 +59,13 @@ class DomainManager(NamingMixin, CookiecutterMixin):
         }
 
 
-class ThemeManager:
+class ThemeManager(ProjectCheckerMixin):
 
     def import_theme(self, root_dir, theme_file):
-        self._check_root_dir(root_dir)
-        self._extract_theme(root_dir, theme_file)
-
-    def _check_root_dir(self, root_dir):
-        theme_dir = os.path.join(root_dir, "app", "theme")
-        if not os.path.isdir(theme_dir):
+        if not self.check_project_dir(root_dir):
             msg = "import-theme must be executed from project dir"
             raise InvalidCommandContext(msg)
+        self._extract_theme(root_dir, theme_file)
 
     def _extract_theme(self, root_dir, theme_file):
         with zpf.ZipFile(theme_file, "r") as archive:

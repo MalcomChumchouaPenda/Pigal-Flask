@@ -26,40 +26,22 @@ def test_extends_cookiecutter_mixin():
     assert issubclass(DomainManager, CookiecutterMixin)
 
 
+def test_extends_project_checker_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectCheckerMixin
+
+    # When / Then
+    assert issubclass(DomainManager, ProjectCheckerMixin)
+
+
 # ------------------------------------------------
-#  CURRENT DIR CHECKING
+#  EXTRA-CONTEXT BUILDING
 # ------------------------------------------------
 
 
 @pytest.fixture
 def manager():
     return DomainManager()
-
-
-def test_check_root_dir_doesnt_raise_error_if_domains_exists(manager, tmp_path):
-    # Given
-    root_dir = tmp_path / "demo"
-    domains_dir = root_dir / "domains"
-    domains_dir.mkdir(parents=True)
-
-    # When / Then
-    manager._check_root_dir(root_dir)
-
-
-def test_check_root_dir_raise_error_if_domains_not_exists(manager, tmp_path):
-    # Given
-    root_dir = tmp_path / "demo"
-    root_dir.mkdir(parents=True)
-
-    # When / Then
-    match_ = "create-domain must be executed from project dir"
-    with pytest.raises(InvalidCommandContext, match=match_):
-        manager._check_root_dir(root_dir)
-
-
-# ------------------------------------------------
-#  EXTRA-CONTEXT BUILDING
-# ------------------------------------------------
 
 
 def test_create_context_builds_cookiecutter_context(manager):
@@ -99,22 +81,22 @@ def test_create_context_generates_default_name(manager):
 @pytest.fixture
 def manager_before_creation(manager):
     # Given
-    manager._check_root_dir = MagicMock()
+    manager.check_project_dir = MagicMock()
     manager._create_context = MagicMock()
     manager.makedir = MagicMock()
     return manager
 
 
-def test_create_domain_checks_root_dir(manager_before_creation):
+def test_create_domain_checks_root_dir_is_project_dir(manager_before_creation):
     # Given
     manager = manager_before_creation
+    manager.check_project_dir.return_value = False
     root_dir = "C:/demos"
 
-    # When
-    manager.create_domain(root_dir, "any", name="Some")
-
-    # Then
-    manager._check_root_dir.assert_called_with(root_dir)
+    # When / Then
+    match_ = "create-domain must be executed from project dir"
+    with pytest.raises(InvalidCommandContext, match=match_):
+        manager.create_domain(root_dir, "any", name="Some")
 
 
 def test_create_domain_creates_extra_context(manager_before_creation):
