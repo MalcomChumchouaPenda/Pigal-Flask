@@ -1,6 +1,6 @@
 import pytest
 from pigal_flask.exceptions import InvalidAppConfig
-from pigal_flask.mixins import ConfigCheckerMixin
+from pigal_flask.mixins import ProjectCheckerMixin
 
 
 # ----------------------------------------------------
@@ -10,7 +10,7 @@ from pigal_flask.mixins import ConfigCheckerMixin
 
 def test_has_empty_required_config():
     # Given / When / Then
-    assert ConfigCheckerMixin.required_config == []
+    assert ProjectCheckerMixin.required_config == []
 
 
 # ----------------------------------------------------
@@ -21,7 +21,7 @@ def test_has_empty_required_config():
 @pytest.fixture
 def mixin():
     # Given
-    return ConfigCheckerMixin()
+    return ProjectCheckerMixin()
 
 
 def test_check_config_raises_error_when_config_missing(mixin):

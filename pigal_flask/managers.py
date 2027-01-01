@@ -92,6 +92,5 @@ class ThemeManager:
     @classmethod
     def _zip_contains(cls, archive, prefix):
         for name in archive.namelist():
-            print(name)
             if name.startswith(prefix):
                 return True

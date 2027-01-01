@@ -26,10 +26,10 @@ def test_extends_rbac_error_handler_mixin():
 
 def test_extends_config_checker_mixin():
     # Given
-    from pigal_flask.mixins import ConfigCheckerMixin
+    from pigal_flask.mixins import ProjectCheckerMixin
 
     # When / Then
-    assert issubclass(ProjectUI, ConfigCheckerMixin)
+    assert issubclass(ProjectUI, ProjectCheckerMixin)
 
 
 def test_extends_project_loader_mixin():

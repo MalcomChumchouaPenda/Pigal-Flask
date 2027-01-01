@@ -14,7 +14,7 @@ from .components.db import (
 from .mixins import (
     HTTPErrorHandlerMixin,
     RBACErrorHandlerMixin,
-    ConfigCheckerMixin,
+    ProjectCheckerMixin,
     AuthenticationServiceMixin,
     AuthorizationServiceMixin,
     ProjectLoaderMixin,
@@ -86,7 +86,7 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
 class ProjectUI(
     HTTPErrorHandlerMixin,
     RBACErrorHandlerMixin,
-    ConfigCheckerMixin,
+    ProjectCheckerMixin,
     ProjectLoaderMixin,
 ):
 
@@ -141,7 +141,7 @@ class ProjectUI(
         return self.theme_solver.layout(name, theme=theme)
 
 
-class ProjectDB(ConfigCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
+class ProjectDB(ProjectCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
 
     ModelView = DBModelView
     required_config = (

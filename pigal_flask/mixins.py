@@ -113,7 +113,7 @@ class RBACProtectionMixin:
         return decorator
 
 
-class ConfigCheckerMixin:
+class ProjectCheckerMixin:
 
     required_config = []
 
