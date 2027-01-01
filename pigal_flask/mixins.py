@@ -365,7 +365,7 @@ class ProjectLoaderMixin:
         return all(not part.startswith("_") for part in parts if part != "__init__.py")
 
 
-class CookiecutterMixin:
+class ProjectBuilderMixin:
 
     templates_dir = os.path.dirname(__file__)
     templates_dir = os.path.join(templates_dir, "cookiecutters")

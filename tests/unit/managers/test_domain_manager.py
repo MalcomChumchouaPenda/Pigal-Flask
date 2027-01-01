@@ -18,12 +18,12 @@ def test_extends_naming_mixin():
     assert issubclass(DomainManager, NamingMixin)
 
 
-def test_extends_cookiecutter_mixin():
+def test_extends_project_builder_mixin():
     # Given
-    from pigal_flask.mixins import CookiecutterMixin
+    from pigal_flask.mixins import ProjectBuilderMixin
 
     # When / Then
-    assert issubclass(DomainManager, CookiecutterMixin)
+    assert issubclass(DomainManager, ProjectBuilderMixin)
 
 
 def test_extends_project_checker_mixin():

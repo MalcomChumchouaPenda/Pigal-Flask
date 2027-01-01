@@ -4,10 +4,10 @@ import shutil
 import zipfile as zpf
 from cookiecutter.main import cookiecutter
 from .exceptions import InvalidCommandContext, InvalidThemeFile
-from .mixins import NamingMixin, CookiecutterMixin, ProjectCheckerMixin
+from .mixins import NamingMixin, ProjectBuilderMixin, ProjectCheckerMixin
 
 
-class ProjectManager(NamingMixin, CookiecutterMixin):
+class ProjectManager(NamingMixin, ProjectBuilderMixin):
 
     def create_project(
         self,
@@ -34,7 +34,7 @@ class ProjectManager(NamingMixin, CookiecutterMixin):
         }
 
 
-class DomainManager(NamingMixin, CookiecutterMixin, ProjectCheckerMixin):
+class DomainManager(NamingMixin, ProjectBuilderMixin, ProjectCheckerMixin):
 
     templates_map = {
         "basic": ["ui"],
