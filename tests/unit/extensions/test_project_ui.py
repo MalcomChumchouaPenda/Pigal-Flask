@@ -94,14 +94,10 @@ def test_has_ui_theme_solver(ui):
     assert isinstance(ui.theme_solver, FakeUIThemeSolver)
 
 
-@pytest.mark.usefixtures("before_instanciation")
-def test_has_default_theme_linked_to_theme_solver(ui):
-    # Given
-    ui = ProjectUI(default_theme="some")
-
+def test_has_default_theme_not_linked_to_theme_solver(ui):
     # When / Then
-    assert ui.default_theme == "some"
-    assert ui.default_theme == ui.theme_solver.default_themes["ui"]
+    assert ui.default_theme == None
+    assert "ui" not in ui.theme_solver.default_themes
 
 
 @pytest.mark.usefixtures("before_instanciation")
@@ -109,11 +105,8 @@ def test_can_set_default_theme_linked_to_theme_solver(ui):
     # Given
     ui = ProjectUI(default_theme="some")
 
-    # When
-    ui.default_theme = "any"
-
-    # Then
-    assert ui.default_theme == "any"
+    # When / Then
+    assert ui.default_theme == "some"
     assert ui.default_theme == ui.theme_solver.default_themes["ui"]
 
 
@@ -271,10 +264,11 @@ def test_load_project_registers_ui_blueprints(ui_before_load, app):
     app.register_blueprint.assert_any_call(bp)
 
 
-def test_load_project_registers_ui_blueprints_theme(ui_before_load, app):
+def test_load_project_registers_ui_blueprints_default_theme(ui_before_load, app):
     # Given
     ui = ui_before_load
     bp = MagicMock()
+    bp.default_theme = "any"
     ui.find_instances.return_value = [bp]
     solver = ui.theme_solver
 
@@ -282,7 +276,22 @@ def test_load_project_registers_ui_blueprints_theme(ui_before_load, app):
     ui.load_project(app)
 
     # Then
-    solver.default_themes[bp.name] == bp.default_theme
+    assert solver.default_themes[bp.name] == "any"
+
+
+def test_load_project_ignores_ui_blueprints_empty_default_theme(ui_before_load, app):
+    # Given
+    ui = ui_before_load
+    bp = MagicMock()
+    bp.default_theme = None
+    ui.find_instances.return_value = [bp]
+    solver = ui.theme_solver
+
+    # When
+    ui.load_project(app)
+
+    # Then
+    assert not bp.name in solver.default_themes
 
 
 # ----------------------------------------------------

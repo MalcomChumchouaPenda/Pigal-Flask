@@ -95,20 +95,21 @@ class ProjectUI(
         "PIGAL_PROJECT_VERSION",
     )
 
-    def __init__(self, app=None, default_theme="base"):
+    def __init__(self, app=None, default_theme=None):
         super().__init__()
         self.init_http_error_handlers()
         self.init_rbac_error_handlers()
         self.Blueprint = UIBlueprint
         self.navigation = UINavigation()
         self.theme_solver = UIThemeSolver()
-        self.theme_solver.default_themes["ui"] = default_theme
+        if default_theme is not None:
+            self.default_theme = default_theme
         if app is not None:
             self.init_app(app)
 
     @property
     def default_theme(self):
-        return self.theme_solver.default_themes["ui"]
+        return self.theme_solver.default_themes.get("ui")
 
     @default_theme.setter
     def default_theme(self, theme):
@@ -127,7 +128,7 @@ class ProjectUI(
         solver = self.theme_solver
         self.init_project_dir(app)
         for bp in self.find_instances("domains.*/pages", UIBlueprint):
-            if hasattr(bp, "default_theme"):
+            if hasattr(bp, "default_theme") and bp.default_theme is not None:
                 solver.default_themes[bp.name] = bp.default_theme
             app.register_blueprint(bp)
             app.logger.info(f"Register ui pages: {bp.name}")

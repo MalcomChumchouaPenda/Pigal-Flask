@@ -26,7 +26,6 @@ class UIThemeSolver(ProjectLoaderMixin):
         self.default_themes = {}
         self.available_layouts = {}
 
-
     def load_default_themes(self):
         filepath = os.path.join(self.project_dir, "themes", ".defaults")
         with open(filepath, "r") as f:
@@ -34,7 +33,6 @@ class UIThemeSolver(ProjectLoaderMixin):
             print(data)
         data.update(self.default_themes)
         self.default_themes = data
-
 
     def init_app(self, app):
         self.init_project_dir(app)

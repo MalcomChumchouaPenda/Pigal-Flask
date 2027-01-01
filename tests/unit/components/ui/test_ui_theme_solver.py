@@ -48,7 +48,6 @@ def test_has_default_available_layouts_dict(solver):
     assert solver.available_layouts == {}
 
 
-
 # ----------------------------------------------------
 #  DEFAULT THEMES LOADING
 # ----------------------------------------------------
@@ -70,8 +69,9 @@ def solver_before_load(solver, project_dir):
     return solver
 
 
-
-def test_load_default_themes_stores_defaults_json_content(solver_before_load, project_dir):
+def test_load_default_themes_stores_defaults_json_content(
+    solver_before_load, project_dir
+):
     # Given
     solver = solver_before_load
     (project_dir / "themes/.defaults").write_text('{"ui":"black", "demo":"light"}')
@@ -80,7 +80,7 @@ def test_load_default_themes_stores_defaults_json_content(solver_before_load, pr
     solver.load_default_themes()
 
     # Then
-    assert solver.default_themes == {"ui":"black", "demo":"light"}
+    assert solver.default_themes == {"ui": "black", "demo": "light"}
 
 
 def test_load_default_themes_preserves_previous_themes(solver_before_load, project_dir):
@@ -93,8 +93,7 @@ def test_load_default_themes_preserves_previous_themes(solver_before_load, proje
     solver.load_default_themes()
 
     # Then
-    assert solver.default_themes == {"ui":"blue", "demo":"light"}
-
+    assert solver.default_themes == {"ui": "blue", "demo": "light"}
 
 
 # ----------------------------------------------------
@@ -179,6 +178,7 @@ def test_init_app_registers_available_layouts(solver_before_init, app, theme_cls
         "any.public": "any/public.html",
     }
 
+
 def test_init_app_loads_default_themes(solver_before_init, app):
     # Given
     solver = solver_before_init
@@ -188,7 +188,6 @@ def test_init_app_loads_default_themes(solver_before_init, app):
 
     # Then
     solver.load_default_themes.assert_called_once_with()
-    
 
 
 # ----------------------------------------------------
