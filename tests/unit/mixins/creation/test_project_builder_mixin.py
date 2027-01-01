@@ -1,7 +1,7 @@
 import os
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.mixins import ProjectBuilderMixin
+from pigal_flask.mixins.creation import ProjectBuilderMixin
 
 
 # ------------------------------------------------
@@ -11,9 +11,10 @@ from pigal_flask.mixins import ProjectBuilderMixin
 
 def test_has_default_templates_dir():
     # Given
-    from pigal_flask.mixins import __file__
+    from pigal_flask.mixins.creation import __file__
 
     mixin_dir = os.path.dirname(__file__)
+    mixin_dir = os.path.dirname(mixin_dir)
     expected = os.path.join(mixin_dir, "cookiecutters")
 
     # When / Then
@@ -29,7 +30,7 @@ def test_has_default_templates_dir():
 def cookiecutter(monkeypatch):
     # Given
     mock_cookiecutter = MagicMock()
-    monkeypatch.setattr("pigal_flask.mixins.cookiecutter", mock_cookiecutter)
+    monkeypatch.setattr("pigal_flask.mixins.creation.cookiecutter", mock_cookiecutter)
     return mock_cookiecutter
 
 

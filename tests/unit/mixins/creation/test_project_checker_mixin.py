@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.mixins import ProjectCheckerMixin
+from pigal_flask.mixins.creation import ProjectCheckerMixin
 from pigal_flask.exceptions import InvalidAppConfig, InvalidProjectStructure
 
 

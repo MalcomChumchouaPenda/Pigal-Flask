@@ -1,7 +1,7 @@
 import sys
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.mixins import ProjectLoaderMixin
+from pigal_flask.mixins.creation import ProjectLoaderMixin
 from pigal_flask.exceptions import InvalidProjectStructure
 
 

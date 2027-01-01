@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.mixins import RBACAccessControllerMixin
+from pigal_flask.mixins.security import RBACAccessControllerMixin
 
 
 # ----------------------------------------------------
@@ -34,7 +34,7 @@ def current_app(monkeypatch):
     api = MagicMock()
     mock_app = MagicMock()
     mock_app.extensions = dict(api=api, err_handler=err_handler)
-    monkeypatch.setattr("pigal_flask.mixins.current_app", mock_app)
+    monkeypatch.setattr("pigal_flask.mixins.security.current_app", mock_app)
     return mock_app
 
 

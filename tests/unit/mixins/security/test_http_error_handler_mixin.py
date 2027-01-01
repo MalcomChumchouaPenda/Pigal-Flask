@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock
 from werkzeug.exceptions import HTTPException
-from pigal_flask.mixins import HTTPErrorHandlerMixin
+from pigal_flask.mixins.security import HTTPErrorHandlerMixin
 
 
 # ----------------------------------------------------

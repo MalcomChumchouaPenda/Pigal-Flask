@@ -1,5 +1,5 @@
 import pytest
-from pigal_flask.mixins import NameProviderMixin
+from pigal_flask.mixins.creation import NameProviderMixin
 
 
 @pytest.mark.parametrize(

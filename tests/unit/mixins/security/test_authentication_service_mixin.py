@@ -1,7 +1,7 @@
 import inspect
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.mixins import AuthenticationServiceMixin
+from pigal_flask.mixins.security import AuthenticationServiceMixin
 
 
 # ---------------------------------------------------
