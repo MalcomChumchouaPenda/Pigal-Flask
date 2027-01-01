@@ -81,6 +81,23 @@ class NameProviderMixin:
         return name.lower()
 
 
+class _PathFinder:
+
+    @classmethod
+    def find_templates_dir(cls):
+        root_dir = os.path.dirname(__file__)
+        while "mixins" in root_dir:
+            root_dir = os.path.dirname(root_dir)
+        return os.path.join(root_dir, "cookiecutters")
+
+    @classmethod
+    def find_project_dir(cls, filename):
+        project_dir = os.path.dirname(filename)
+        while "app" in project_dir:
+            project_dir = os.path.dirname(project_dir)
+        return project_dir
+
+
 class ProjectLoaderMixin:
 
     REQUIRED_DIRS = (
@@ -95,10 +112,7 @@ class ProjectLoaderMixin:
         self._check_dir(self.project_dir)
 
     def _find_project_dir(self, filename):
-        project_dir = os.path.dirname(filename)
-        while "app" in project_dir:
-            project_dir = os.path.dirname(project_dir)
-        return project_dir
+        return _PathFinder.find_project_dir(filename)
 
     def _check_dir(self, project_dir):
         missing = []
@@ -179,10 +193,7 @@ class ProjectLoaderMixin:
 
 class ProjectBuilderMixin:
 
-    _root_dir = os.path.dirname(__file__)
-    _root_dir = os.path.dirname(_root_dir)
-    templates_dir = os.path.join(_root_dir, "cookiecutters")
-    print(templates_dir, _root_dir)
+    templates_dir = _PathFinder.find_templates_dir()
 
     def makedir(self, root_dir, template_name, extra_context, replace=False):
         template_path = os.path.join(self.templates_dir, template_name)
