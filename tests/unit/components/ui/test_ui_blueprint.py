@@ -26,10 +26,10 @@ def test_extends_name_provider_mixin():
 
 def test_extends_rbac_protection_mixin():
     # Given
-    from pigal_flask.mixins import RBACProtectionMixin
+    from pigal_flask.mixins import RBACAccessControllerMixin
 
     # When / Then
-    assert issubclass(UIBlueprint, RBACProtectionMixin)
+    assert issubclass(UIBlueprint, RBACAccessControllerMixin)
 
 
 # ----------------------------------------------------
@@ -40,7 +40,8 @@ def test_extends_rbac_protection_mixin():
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
-    init_method_name = "pigal_flask.components.ui.RBACProtectionMixin.init_protection"
+    class_name = "pigal_flask.components.ui.RBACAccessControllerMixin"
+    init_method_name = class_name + ".init_protection"
     monkeypatch.setattr(init_method_name, MagicMock())
 
 

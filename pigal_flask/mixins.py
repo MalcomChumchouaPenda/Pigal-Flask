@@ -51,7 +51,7 @@ class RBACErrorHandlerMixin:
         return self._access_denied_handler()
 
 
-class RBACProtectionMixin:
+class RBACAccessControllerMixin:
 
     def init_protection(self, error_handler_id):
         self.rbac_error_handler_id = error_handler_id

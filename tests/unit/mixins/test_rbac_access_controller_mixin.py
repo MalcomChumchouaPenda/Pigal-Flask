@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.mixins import RBACProtectionMixin
+from pigal_flask.mixins import RBACAccessControllerMixin
 
 
 # ----------------------------------------------------
@@ -11,7 +11,7 @@ from pigal_flask.mixins import RBACProtectionMixin
 @pytest.fixture
 def mixin():
     # Given
-    return RBACProtectionMixin()
+    return RBACAccessControllerMixin()
 
 
 def test_init_protection_sets_default_rbac_error_handler_id(mixin):

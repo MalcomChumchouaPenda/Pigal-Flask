@@ -26,10 +26,10 @@ def test_extends_name_provider_mixin():
 
 def test_extends_rbac_protection_mixin():
     # Given
-    from pigal_flask.mixins import RBACProtectionMixin
+    from pigal_flask.mixins import RBACAccessControllerMixin
 
     # Then
-    assert issubclass(APINamespace, RBACProtectionMixin)
+    assert issubclass(APINamespace, RBACAccessControllerMixin)
 
 
 # ----------------------------------------------------
@@ -41,7 +41,7 @@ def test_extends_rbac_protection_mixin():
 def ns(monkeypatch):
     # Given
     init_method_name = "init_protection"
-    mixin_name = "pigal_flask.components.api.RBACProtectionMixin"
+    mixin_name = "pigal_flask.components.api.RBACAccessControllerMixin"
     monkeypatch.setattr(f"{mixin_name}.{init_method_name}", MagicMock())
     return APINamespace("my_demo")
 
