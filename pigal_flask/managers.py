@@ -69,20 +69,26 @@ class ThemeManager(ProjectCheckerMixin):
 
     def _extract_theme(self, root_dir, theme_file):
         with zpf.ZipFile(theme_file, "r") as archive:
-            for prefix in ("static", "templates/layouts"):
-                if not self._zip_contains(archive, prefix):
-                    filename = os.path.basename(theme_file)
-                    msg = f"{filename} has no {prefix} folder"
-                    raise InvalidThemeFile(msg)
-
-            theme_dir = os.path.join(root_dir, "app", "theme")
-            for name in ("static", "templates"):
-                to_clean = os.path.join(theme_dir, name)
-                shutil.rmtree(to_clean, ignore_errors=True)
-            archive.extractall(theme_dir)
+            self._assert_zip_contains_file(archive, "theme.py")
+            for required in ("static", "templates"):
+                self._assert_zip_contains_folder(archive, required)
+            themes_dir = os.path.join(root_dir, "themes")
+            archive.extractall(themes_dir)
 
     @classmethod
-    def _zip_contains(cls, archive, prefix):
+    def _assert_zip_contains_file(cls, archive, required):
         for name in archive.namelist():
-            if name.startswith(prefix):
-                return True
+            if required in name:
+                return
+        basename = os.path.basename(archive.filename)
+        msg = f"{basename} has no {required} file"
+        raise InvalidThemeFile(msg)
+
+    @classmethod
+    def _assert_zip_contains_folder(cls, archive, required):
+        for name in archive.namelist():
+            if required in name:
+                return
+        basename = os.path.basename(archive.filename)
+        msg = f"{basename} has no {required} folder"
+        raise InvalidThemeFile(msg)

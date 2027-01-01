@@ -38,86 +38,54 @@ def manager():
 def project_dir(tmp_path, monkeypatch):
     # Given
     project_dir = tmp_path / "fakeproject"
-    (project_dir / "app/theme/static").mkdir(parents=True)
-    (project_dir / "app/theme/templates/layouts").mkdir(parents=True)
+    (project_dir / "themes/base").mkdir(parents=True)
     monkeypatch.chdir(project_dir)
     return project_dir
 
 
 @pytest.fixture
-def theme_dir(project_dir):
+def theme_zip(tmp_path):
     # Given
-    theme_dir = project_dir / "app/theme"
-    templates_dir = theme_dir / "templates"
-    (theme_dir / "static/style.css").write_text("body {}")
-    (templates_dir / "layouts/auth.jinja").write_text("<html>old</html>")
-    (templates_dir / "macros.jinja").write_text("{% macro test1() %}{% endmacro %}")
-    return theme_dir
-
-
-@pytest.fixture
-def new_theme_zip(tmp_path):
-    # Given
-    zip_path = tmp_path / "new_theme.zip"
+    zip_path = tmp_path / "new_theme_v1.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
-        archive.writestr("static/style2.css", "body {}")
-        archive.writestr("templates/layouts/auth.jinja", "<html>new</html>")
-        archive.writestr("templates/macros.jinja", "{% macro test2() %}{% endmacro %}")
+        archive.writestr("new/theme.py", "#")
+        archive.writestr("new/static/any.css", "body {}")
+        archive.writestr("new/templates/any.html", "<html>new</html>")
     return zip_path
 
 
-def test_extract_theme_replaces_theme_static(
-    manager,
-    project_dir,
-    theme_dir,
-    new_theme_zip,
-):
+def test_extract_theme_into_themes_dir(manager, project_dir, theme_zip):
+    # Given
+    expected_dir = project_dir / "themes/new"
+
     # When
-    manager._extract_theme(str(project_dir), str(new_theme_zip))
+    manager._extract_theme(str(project_dir), str(theme_zip))
 
     # Then
-    assert os.path.isfile(theme_dir / "static/style2.css")
-    assert not os.path.isfile(theme_dir / "static/style.css")
+    assert os.path.isfile(expected_dir / "theme.py")
+    assert os.path.isfile(expected_dir / "static/any.css")
+    assert os.path.isfile(expected_dir / "templates/any.html")
 
 
-def test_extract_theme_replaces_theme_auth_layout(
-    manager,
-    project_dir,
-    theme_dir,
-    new_theme_zip,
-):
-    # When
-    file_name = theme_dir / "templates/layouts/auth.jinja"
-    manager._extract_theme(str(project_dir), str(new_theme_zip))
-    with open(file_name, "rt") as file:
-        code = file.read()
-
-    # Then
-    assert "<html>new</html>" in code
-
-
-def test_extract_theme_replaces_theme_macros(
-    manager,
-    project_dir,
-    theme_dir,
-    new_theme_zip,
-):
-    # When
-    file_name = theme_dir / "templates/macros.jinja"
-    manager._extract_theme(str(project_dir), str(new_theme_zip))
-    with open(file_name, "rt") as file:
-        code = file.read()
-
-    # Then
-    assert "{% macro test2() %}{% endmacro %}" in code
-
-
-def test_extract_theme_fails_if_theme_zip_has_no_static(manager, project_dir):
+def test_extract_theme_fails_if_theme_zip_has_no_theme_file(manager, project_dir):
     # Given
     zip_path = project_dir / "bad_theme.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
-        archive.writestr("templates/layouts/auth.jinja", "<html>new</html>")
-        archive.writestr("templates/macros.jinja", "{% macro test2() %}{% endmacro %}")
+        archive.writestr("new/static/any.css", "body {}")
+        archive.writestr("new/templates/any.html", "<html>new</html>")
+
+    # When / Then
+    match_ = "bad_theme.zip has no theme.py file"
+    with pytest.raises(InvalidThemeFile, match=match_):
+        manager._extract_theme(str(project_dir), str(zip_path))
+
+
+def test_extract_theme_fails_if_theme_zip_has_no_static_dir(manager, project_dir):
+    # Given
+    zip_path = project_dir / "bad_theme.zip"
+    with zipfile.ZipFile(zip_path, "w") as archive:
+        archive.writestr("new/theme.py", "#")
+        archive.writestr("new/templates/any.html", "<html>new</html>")
 
     # When / Then
     match_ = "bad_theme.zip has no static folder"
@@ -125,15 +93,15 @@ def test_extract_theme_fails_if_theme_zip_has_no_static(manager, project_dir):
         manager._extract_theme(str(project_dir), str(zip_path))
 
 
-def test_extract_theme_fails_if_theme_zip_has_no_layouts(manager, project_dir):
+def test_extract_theme_fails_if_theme_zip_has_no_templates_dir(manager, project_dir):
     # Given
     zip_path = project_dir / "bad_theme.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
-        archive.writestr("static/style.css", "body {}")
-        archive.writestr("templates/macros.jinja", "{% macro test2() %}{% endmacro %}")
+        archive.writestr("new/theme.py", "#")
+        archive.writestr("new/static/any.css", "body {}")
 
     # When / Then
-    match_ = "bad_theme.zip has no templates/layouts folder"
+    match_ = "bad_theme.zip has no templates folder"
     with pytest.raises(InvalidThemeFile, match=match_):
         manager._extract_theme(str(project_dir), str(zip_path))
 
