@@ -48,6 +48,55 @@ def test_has_default_available_layouts_dict(solver):
     assert solver.available_layouts == {}
 
 
+
+# ----------------------------------------------------
+#  DEFAULT THEMES LOADING
+# ----------------------------------------------------
+
+
+@pytest.fixture
+def project_dir(tmp_path):
+    # Given
+    project_dir = tmp_path / "fakeproject"
+    (project_dir / "themes").mkdir(parents=True)
+    return project_dir
+
+
+@pytest.fixture
+def solver_before_load(solver, project_dir):
+    # Given
+    solver.project_dir = project_dir
+    solver.default_themes = {}
+    return solver
+
+
+
+def test_load_default_themes_stores_defaults_json_content(solver_before_load, project_dir):
+    # Given
+    solver = solver_before_load
+    (project_dir / "themes/.defaults").write_text('{"ui":"black", "demo":"light"}')
+
+    # When
+    solver.load_default_themes()
+
+    # Then
+    assert solver.default_themes == {"ui":"black", "demo":"light"}
+
+
+def test_load_default_themes_preserves_previous_themes(solver_before_load, project_dir):
+    # Given
+    solver = solver_before_load
+    solver.default_themes["ui"] = "blue"
+    (project_dir / "themes/.defaults").write_text('{"ui":"black", "demo":"light"}')
+
+    # When
+    solver.load_default_themes()
+
+    # Then
+    assert solver.default_themes == {"ui":"blue", "demo":"light"}
+
+
+
 # ----------------------------------------------------
 # APP INITIATOR
 # ----------------------------------------------------
@@ -61,9 +110,10 @@ def app():
 
 
 @pytest.fixture
-def solver_before_load(solver):
+def solver_before_init(solver):
     # Given
     solver.init_project_dir = MagicMock()
+    solver.load_default_themes = MagicMock()
     solver.load_domain_modules = MagicMock(return_value=[])
     solver.find_subclasses = MagicMock(return_value=[])
     solver.find_instances = MagicMock(return_value=[])
@@ -72,9 +122,9 @@ def solver_before_load(solver):
     return solver
 
 
-def test_init_app_inits_project_dir(solver_before_load, app):
+def test_init_app_inits_project_dir(solver_before_init, app):
     # Given
-    solver = solver_before_load
+    solver = solver_before_init
 
     # When
     solver.init_app(app)
@@ -83,9 +133,9 @@ def test_init_app_inits_project_dir(solver_before_load, app):
     solver.init_project_dir.assert_called_with(app)
 
 
-def test_init_app_finds_solver_themes(solver_before_load, app):
+def test_init_app_finds_solver_themes(solver_before_init, app):
     # Given
-    solver = solver_before_load
+    solver = solver_before_init
 
     # When
     solver.init_app(app)
@@ -103,9 +153,9 @@ def theme_cls():
     return theme_cls
 
 
-def test_init_app_registers_solver_themes(solver_before_load, app, theme_cls):
+def test_init_app_registers_solver_themes(solver_before_init, app, theme_cls):
     # Given
-    solver = solver_before_load
+    solver = solver_before_init
     solver.find_subclasses.return_value = [theme_cls]
 
     # When
@@ -115,9 +165,9 @@ def test_init_app_registers_solver_themes(solver_before_load, app, theme_cls):
     app.register_blueprint.assert_any_call(theme_cls.return_value)
 
 
-def test_init_app_registers_available_layouts(solver_before_load, app, theme_cls):
+def test_init_app_registers_available_layouts(solver_before_init, app, theme_cls):
     # Given
-    solver = solver_before_load
+    solver = solver_before_init
     solver.find_subclasses.return_value = [theme_cls]
 
     # When
@@ -128,6 +178,17 @@ def test_init_app_registers_available_layouts(solver_before_load, app, theme_cls
         "any.auth": "any/auth.jinja",
         "any.public": "any/public.html",
     }
+
+def test_init_app_loads_default_themes(solver_before_init, app):
+    # Given
+    solver = solver_before_init
+
+    # When
+    solver.init_app(app)
+
+    # Then
+    solver.load_default_themes.assert_called_once_with()
+    
 
 
 # ----------------------------------------------------

@@ -1,3 +1,5 @@
+import os
+import json
 from flask import Blueprint, current_app, request
 from ..mixins import RBACProtectionMixin, NamingMixin, ProjectLoaderMixin
 
@@ -24,8 +26,19 @@ class UIThemeSolver(ProjectLoaderMixin):
         self.default_themes = {}
         self.available_layouts = {}
 
+
+    def load_default_themes(self):
+        filepath = os.path.join(self.project_dir, "themes", ".defaults")
+        with open(filepath, "r") as f:
+            data = json.load(f)
+            print(data)
+        data.update(self.default_themes)
+        self.default_themes = data
+
+
     def init_app(self, app):
         self.init_project_dir(app)
+        self.load_default_themes()
         available = self.available_layouts
         for theme_cls in self.find_subclasses("themes.*/theme", UITheme):
             app.register_blueprint(theme_cls())
