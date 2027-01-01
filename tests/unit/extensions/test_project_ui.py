@@ -45,14 +45,6 @@ def test_extends_project_loader_mixin():
 # ----------------------------------------------------
 
 
-def test_has_required_config():
-    # Given / When / Then
-    assert ProjectUI.required_config == (
-        "PIGAL_PROJECT_NAME",
-        "PIGAL_PROJECT_VERSION",
-    )
-
-
 class FakeUIBlueprint:
     pass
 
@@ -289,7 +281,7 @@ def ui_before_init(ui):
     ui.navigation = MagicMock()
     ui.theme_solver = MagicMock()
     ui.load_project = MagicMock()
-    ui.check_config = MagicMock()
+    ui.assert_config_exists = MagicMock()
     ui.register_http_error_handlers = MagicMock()
     return ui
 
@@ -297,12 +289,16 @@ def ui_before_init(ui):
 def test_init_app_checks_app_config(app, ui_before_init):
     # Given
     ui = ui_before_init
+    required = (
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_PROJECT_VERSION",
+    )
 
     # When
     ui.init_app(app)
 
     # Then
-    ui.check_config.assert_called_once_with(app.config)
+    ui.assert_config_exists.assert_called_once_with(app, required)
 
 
 def test_init_app_loads_project(app, ui_before_init):

@@ -116,7 +116,7 @@ class ProjectUI(
     def init_app(self, app):
         app.extensions["ui"] = self
         app.jinja_env.globals.update(ui=self)
-        self.check_config(app.config)
+        self.assert_config_exists(app, self.required_config)
         self.load_project(app)
         self.navigation.init_app(app)
         self.theme_solver.init_app(app)
@@ -165,7 +165,7 @@ class ProjectDB(ProjectCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
         app.logger.debug("looking for databases...")
         app.extensions["db"] = self
         app.jinja_env.globals.update(db=self)
-        self.check_config(app.config)
+        self.assert_config_exists(app, self.required_config)
         self.init_project_dir(app)
         self.prepare_db_uri(app)
         super().init_app(app)

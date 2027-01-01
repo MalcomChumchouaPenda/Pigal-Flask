@@ -58,15 +58,6 @@ def before_instanciation(monkeypatch):
     )
 
 
-def test_has_required_config():
-    # Given / When / Then
-    assert ProjectDB.required_config == (
-        "PIGAL_PROJECT_NAME",
-        "PIGAL_DB_URI_TEMPLATE",
-        "PIGAL_DB_AUTHENTICATION_OPTIONS",
-    )
-
-
 @pytest.fixture
 def db(before_instanciation):
     # Given
@@ -334,7 +325,7 @@ def db_before_init(db, app):
     db.admin = MagicMock()
     db.authentication = MagicMock()
     db.authentication_view = MagicMock()
-    db.check_config = MagicMock()
+    db.assert_config_exists = MagicMock()
     db.init_project_dir = MagicMock()
     db.prepare_db_uri = MagicMock()
     db.load_project = MagicMock()
@@ -346,12 +337,17 @@ def db_before_init(db, app):
 def test_init_app_checks_app_config(app, db_before_init):
     # Given
     db = db_before_init
+    required = (
+        "PIGAL_PROJECT_NAME",
+        "PIGAL_DB_URI_TEMPLATE",
+        "PIGAL_DB_AUTHENTICATION_OPTIONS",
+    )
 
     # When
     db.init_app(app)
 
     # Then
-    db.check_config.assert_called_with(app.config)
+    db.assert_config_exists.assert_called_with(app, required)
 
 
 def test_init_app_inits_project_dir(app, db_before_init):

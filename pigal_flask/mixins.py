@@ -115,11 +115,10 @@ class RBACProtectionMixin:
 
 class ProjectCheckerMixin:
 
-    required_config = []
-
-    def check_config(self, config):
+    def assert_config_exists(self, app, required):
         missing = []
-        for name in self.required_config:
+        config = app.config
+        for name in required:
             if name not in config:
                 missing.append(f"'{name}' is missing in app.config")
         if len(missing) > 0:
