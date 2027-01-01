@@ -1,10 +1,10 @@
 import os
 import json
 from flask import Blueprint, current_app, request
-from ..mixins import RBACProtectionMixin, NamingMixin, ProjectLoaderMixin
+from ..mixins import RBACProtectionMixin, NameProviderMixin, ProjectLoaderMixin
 
 
-class UITheme(NamingMixin, Blueprint):
+class UITheme(NameProviderMixin, Blueprint):
 
     name = None
     layouts = {}
@@ -63,7 +63,7 @@ class UIThemeSolver(ProjectLoaderMixin):
         return project_layout
 
 
-class UIBlueprint(RBACProtectionMixin, NamingMixin, Blueprint):
+class UIBlueprint(RBACProtectionMixin, NameProviderMixin, Blueprint):
 
     def __init__(self, name, import_name, default_theme=None, **kwargs):
         kwargs.setdefault("template_folder", "./templates")

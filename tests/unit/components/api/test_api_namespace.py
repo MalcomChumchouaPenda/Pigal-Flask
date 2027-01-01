@@ -16,12 +16,12 @@ def test_extends_namespace():
     assert issubclass(APINamespace, Namespace)
 
 
-def test_extends_naming_mixin():
+def test_extends_name_provider_mixin():
     # Given
-    from pigal_flask.mixins import NamingMixin
+    from pigal_flask.mixins import NameProviderMixin
 
     # Then
-    assert issubclass(APINamespace, NamingMixin)
+    assert issubclass(APINamespace, NameProviderMixin)
 
 
 def test_extends_rbac_protection_mixin():

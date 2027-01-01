@@ -4,7 +4,7 @@ from flask import current_app, request, flash, url_for, redirect
 from flask_admin import Admin, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
-from ..mixins import AuthenticationServiceMixin, ProjectLoaderMixin, NamingMixin
+from ..mixins import AuthenticationServiceMixin, ProjectLoaderMixin, NameProviderMixin
 
 
 class DBAdmin(Admin):
@@ -15,7 +15,7 @@ class DBAdmin(Admin):
         self.name = f"{project_name} Admin"
 
 
-class DBModel(NamingMixin, DeclarativeBase):
+class DBModel(NameProviderMixin, DeclarativeBase):
 
     @classmethod
     def _find_domain_name(cls, import_name):

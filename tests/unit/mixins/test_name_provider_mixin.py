@@ -1,5 +1,5 @@
 import pytest
-from pigal_flask.mixins import NamingMixin
+from pigal_flask.mixins import NameProviderMixin
 
 
 @pytest.mark.parametrize(
@@ -11,7 +11,7 @@ from pigal_flask.mixins import NamingMixin
     ],
 )
 def test_to_camel_case(name, expected):
-    assert NamingMixin.to_camel_case(name) == expected
+    assert NameProviderMixin.to_camel_case(name) == expected
 
 
 @pytest.mark.parametrize(
@@ -23,7 +23,7 @@ def test_to_camel_case(name, expected):
     ],
 )
 def test_to_kebab_case(name, expected):
-    assert NamingMixin.to_kebab_case(name) == expected
+    assert NameProviderMixin.to_kebab_case(name) == expected
 
 
 @pytest.mark.parametrize(
@@ -35,4 +35,4 @@ def test_to_kebab_case(name, expected):
     ],
 )
 def test_to_snake_case(name, expected):
-    assert NamingMixin.to_snake_case(name) == expected
+    assert NameProviderMixin.to_snake_case(name) == expected

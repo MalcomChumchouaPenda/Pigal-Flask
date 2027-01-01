@@ -17,10 +17,10 @@ def test_extends_declarative_base():
 
 def test_extends_declarative_base():
     # Given
-    from pigal_flask.mixins import NamingMixin
+    from pigal_flask.mixins import NameProviderMixin
 
     # When / Then
-    assert issubclass(DBModel, NamingMixin)
+    assert issubclass(DBModel, NameProviderMixin)
 
 
 # ---------------------------------------------------

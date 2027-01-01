@@ -10,12 +10,12 @@ from pigal_flask.exceptions import InvalidCommandContext
 # ------------------------------------------------
 
 
-def test_extends_naming_mixin():
+def test_extends_name_provider_mixin():
     # Given
-    from pigal_flask.mixins import NamingMixin
+    from pigal_flask.mixins import NameProviderMixin
 
     # When / Then
-    assert issubclass(DomainManager, NamingMixin)
+    assert issubclass(DomainManager, NameProviderMixin)
 
 
 def test_extends_project_builder_mixin():

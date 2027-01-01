@@ -1,9 +1,9 @@
 from blinker import ANY
 from flask_restx import Namespace
-from ..mixins import RBACProtectionMixin, NamingMixin
+from ..mixins import RBACProtectionMixin, NameProviderMixin
 
 
-class APINamespace(RBACProtectionMixin, NamingMixin, Namespace):
+class APINamespace(RBACProtectionMixin, NameProviderMixin, Namespace):
 
     def __init__(self, name, *args, **kwargs):
         kwargs.setdefault("path", "/" + self.to_kebab_case(name))

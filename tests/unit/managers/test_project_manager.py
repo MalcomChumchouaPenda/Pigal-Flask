@@ -9,12 +9,12 @@ from pigal_flask.managers import ProjectManager
 # ------------------------------------------------
 
 
-def test_extends_naming_mixin():
+def test_extends_name_provider_mixin():
     # Given
-    from pigal_flask.mixins import NamingMixin
+    from pigal_flask.mixins import NameProviderMixin
 
     # When / Then
-    assert issubclass(ProjectManager, NamingMixin)
+    assert issubclass(ProjectManager, NameProviderMixin)
 
 
 def test_extends_project_builder_mixin():

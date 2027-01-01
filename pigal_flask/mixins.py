@@ -168,7 +168,7 @@ class ProjectCheckerMixin:
         return True
 
 
-class NamingMixin:
+class NameProviderMixin:
 
     @staticmethod
     def to_camel_case(name):

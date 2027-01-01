@@ -16,12 +16,12 @@ def test_extends_blueprint():
     assert issubclass(UITheme, Blueprint)
 
 
-def test_extends_naming_mixin():
+def test_extends_name_provider_mixin():
     # Given
-    from pigal_flask.mixins import NamingMixin
+    from pigal_flask.mixins import NameProviderMixin
 
     # Then
-    assert issubclass(UITheme, NamingMixin)
+    assert issubclass(UITheme, NameProviderMixin)
 
 
 # ----------------------------------------------------
