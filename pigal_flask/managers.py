@@ -1,4 +1,5 @@
 import os
+import json
 import shutil
 import zipfile as zpf
 from cookiecutter.main import cookiecutter
@@ -60,6 +61,26 @@ class DomainManager(NamingMixin, CookiecutterMixin, ProjectCheckerMixin):
 
 
 class ThemeManager(ProjectCheckerMixin):
+
+    def use_theme(self, root_dir, theme_name, domain_name=None):
+        if not self.check_project_dir(root_dir):
+            msg = "use-theme must be executed from project dir"
+            raise InvalidCommandContext(msg)
+        key = "ui" if domain_name is None else domain_name
+        data = self._load_defaults(root_dir)
+        data[key] = theme_name
+        self._save_defaults(root_dir, data)
+
+    def _load_defaults(self, root_dir):
+        filepath = os.path.join(root_dir, "themes", ".defaults")
+        with open(filepath, "rt") as f:
+            data = json.load(f)
+        return data
+
+    def _save_defaults(self, root_dir, data):
+        filepath = os.path.join(root_dir, "themes", ".defaults")
+        with open(filepath, "wt") as f:
+            json.dump(data, f)
 
     def import_theme(self, root_dir, theme_file):
         if not self.check_project_dir(root_dir):

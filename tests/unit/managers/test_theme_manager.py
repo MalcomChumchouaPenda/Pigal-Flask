@@ -112,16 +112,16 @@ def test_extract_theme_fails_if_theme_zip_has_no_templates_dir(manager, project_
 
 
 @pytest.fixture
-def manager_before_creation(manager):
+def manager_before_import(manager):
     # Given
     manager.check_project_dir = MagicMock()
     manager._extract_theme = MagicMock()
     return manager
 
 
-def test_import_theme_checks_root_dir_is_project_dir(manager_before_creation):
+def test_import_theme_checks_root_dir_is_project_dir(manager_before_import):
     # Given
-    manager = manager_before_creation
+    manager = manager_before_import
     manager.check_project_dir.return_value = False
     theme_file = "C:/demos/any.zip"
     root_dir = "C:/demos"
@@ -132,9 +132,9 @@ def test_import_theme_checks_root_dir_is_project_dir(manager_before_creation):
         manager.import_theme(root_dir, theme_file)
 
 
-def test_import_theme_extracts_theme(manager_before_creation):
+def test_import_theme_extracts_theme(manager_before_import):
     # Given
-    manager = manager_before_creation
+    manager = manager_before_import
     root_dir = "C:/demos"
     theme_file = "C:/demos/any.zip"
 
@@ -143,3 +143,69 @@ def test_import_theme_extracts_theme(manager_before_creation):
 
     # Then
     manager._extract_theme.assert_called_with(root_dir, theme_file)
+
+
+# ------------------------------------------------
+#  THEME SETTERS
+# ------------------------------------------------
+
+
+@pytest.fixture
+def manager_before_use(manager, project_dir):
+    # Given
+    (project_dir / "themes/.defaults").write_text("{}")
+    manager.check_project_dir = MagicMock()
+    return manager
+
+
+def test_use_theme_checks_root_dir_is_project_dir(manager_before_use):
+    # Given
+    manager = manager_before_use
+    manager.check_project_dir.return_value = False
+    root_dir = "C:/demos"
+
+    # When / Then
+    match_ = "use-theme must be executed from project dir"
+    with pytest.raises(InvalidCommandContext, match=match_):
+        manager.use_theme(root_dir, "any")
+
+
+def test_use_theme_save_new_defaults(manager_before_use, project_dir):
+    # Given
+    manager = manager_before_use
+    root_dir = str(project_dir)
+    defaults = project_dir / "themes/.defaults"
+
+    # When
+    manager.use_theme(root_dir, "any")
+
+    # Then
+    assert '"ui": "any"' in defaults.read_text()
+
+
+def test_use_theme_save_update_defaults(manager_before_use, project_dir):
+    # Given
+    manager = manager_before_use
+    root_dir = str(project_dir)
+    defaults = project_dir / "themes/.defaults"
+    defaults.write_text('{ "ui": "base" }')
+
+    # When
+    manager.use_theme(root_dir, "any")
+
+    # Then
+    assert '"ui": "any"' in defaults.read_text()
+
+
+def test_use_theme_stores_with_domain_name(manager_before_use, project_dir):
+    # Given
+    manager = manager_before_use
+    root_dir = str(project_dir)
+    defaults = project_dir / "themes/.defaults"
+    defaults.write_text('{ "ui": "base" }')
+
+    # When
+    manager.use_theme(root_dir, "any", domain_name="demo")
+
+    # Then
+    assert '"demo": "any"' in defaults.read_text()

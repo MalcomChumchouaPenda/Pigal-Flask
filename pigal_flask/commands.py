@@ -44,3 +44,15 @@ def import_theme(path):
     """Import new theme"""
     root_dir = os.getcwd()
     theme_manager.import_theme(root_dir, path)
+
+
+@click.command("use-theme")
+@click.argument("theme")
+@click.option("--domain", default=None)
+def use_theme(theme, domain):
+    """Use new default theme"""
+    root_dir = os.getcwd()
+    if domain is None:
+        theme_manager.use_theme(root_dir, theme)
+        return
+    theme_manager.use_theme(root_dir, theme, domain_name=domain)

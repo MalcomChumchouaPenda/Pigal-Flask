@@ -69,9 +69,7 @@ def solver_before_load(solver, project_dir):
     return solver
 
 
-def test_load_default_themes_stores_defaults_json_content(
-    solver_before_load, project_dir
-):
+def test_load_default_themes_stores_defaults_content(solver_before_load, project_dir):
     # Given
     solver = solver_before_load
     (project_dir / "themes/.defaults").write_text('{"ui":"black", "demo":"light"}')

@@ -17,6 +17,7 @@ REM 3. Changement du theme
 REM ============================================
 cd my_project
 pigal import-theme ../darkly_demo.zip
+pigal use-theme darkly
 
 
 REM ============================================
