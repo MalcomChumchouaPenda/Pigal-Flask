@@ -87,9 +87,7 @@ class DBSecurity(DBSecurityMixin, ProjectLoaderMixin):
         self.project_dir = None
         self.store_path = None
 
-    def init_app(self, app):
-        self.init_project_dir(app)
-        options = app.config["PIGAL_DB_SECURITY_OPTIONS"]
+    def init_security_options(self, options):
         if options["path"].startswith("/"):
             self.store_path = Path(self.project_dir) / options["path"][1:]
         else:

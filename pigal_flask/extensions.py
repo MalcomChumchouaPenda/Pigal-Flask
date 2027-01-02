@@ -1,4 +1,5 @@
 from blinker import Namespace
+from werkzeug.utils import import_string
 from flask import Blueprint
 from flask_admin import Admin
 from flask_sqlalchemy import SQLAlchemy
@@ -59,13 +60,21 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectCheckerMixin, ProjectLoaderMixin)
     def load_project(self, app):
         self.init_project_dir(app)
         self.load_namespaces(app)
-        self.load_security(app)
-        self.load_authorization(app)
+        self.init_security(app)
 
     def load_namespaces(self, app):
         for ns in self.find_instances("domains.*/resources", APINamespace):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
+
+    def init_security(self, app):
+        classname = app.config["PIGAL_APP_SECURITY_CLASS"]
+        options = app.config["PIGAL_APP_SECURITY_OPTIONS"]
+        security_cls = import_string(classname)
+        security = security_cls()
+        security.init_project_dir(app)
+        security.init_security_options(options)
+        self.security = security
 
     def load_security(self, app):
         service_path = "domains/auth/services"
@@ -152,12 +161,13 @@ class ProjectDB(ProjectCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
         "PIGAL_DB_URI_TEMPLATE",
         "PIGAL_DB_SECURITY_CLASS",
         "PIGAL_DB_SECURITY_OPTIONS",
+        "PIGAL_DB_SECURITY_VIEW_CLASS",
     )
 
     def __init__(self, *args, **kwargs):
         self.admin = Admin()
-        self.security = DBSecurity()
-        self.security_view = DBSecurityView()
+        self.security = None
+        self.security_view = None
         kwargs.setdefault("model_class", DBModel)
         super().__init__(*args, **kwargs)
 
@@ -175,13 +185,26 @@ class ProjectDB(ProjectCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
         super().init_app(app)
         self.load_project(app)
         self.init_security(app)
+        self.init_security_view(app)
 
     def init_security(self, app):
+        classname = app.config["PIGAL_DB_SECURITY_CLASS"]
+        options = app.config["PIGAL_DB_SECURITY_OPTIONS"]
+        security_cls = import_string(classname)
+        security = security_cls()
+        security.init_project_dir(app)
+        security.init_security_options(options)
+        self.security = security
+
+    def init_security_view(self, app):
+        classname = app.config["PIGAL_DB_SECURITY_VIEW_CLASS"]
+        view_cls = import_string(classname)
+        view = view_cls()
         project_name = app.config["PIGAL_PROJECT_NAME"]
         self.admin.name = f"{project_name} Admin"
-        self.admin.add_view(self.security_view)
+        self.admin.add_view(view)
         self.admin.init_app(app)
-        self.security.init_app(app)
+        self.security_view = view
 
     def prepare_db_uri(self, app):
         project_dir = self.project_dir

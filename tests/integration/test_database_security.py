@@ -37,6 +37,7 @@ def app(db, project_dir):
         PIGAL_DB_URI_TEMPLATE="sqlite:///:memory:",
         PIGAL_DB_SECURITY_CLASS="pigal_flask.components.db.DBSecurity",
         PIGAL_DB_SECURITY_OPTIONS={"path": "/databases/.dbstore"},
+        PIGAL_DB_SECURITY_VIEW_CLASS="pigal_flask.components.db.DBSecurityView",
     )
     db.init_app(app)
     with app.app_context():

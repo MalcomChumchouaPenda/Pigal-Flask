@@ -16,6 +16,27 @@ def test_cannot_be_instantiated():
 
 
 # ---------------------------------------------------
+#  CONFIGURATION
+# ----------------------------------------------------
+
+
+def test_init_security_options_as_abstract_method():
+    # Given
+    method = DBSecurityMixin.init_security_options
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_init_security_options_requires_options():
+    # Given
+    signature = inspect.signature(DBSecurityMixin.init_security_options)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "options"]
+
+
+# ---------------------------------------------------
 #  DEFAULT USER METHODS
 # ----------------------------------------------------
 
@@ -107,7 +128,8 @@ def test_is_authenticated_requires_user_id():
 
 def test_has_authenticated_user_check_current_user_status():
     # Given
-    class FakeService(DBSecurityMixin):
+    class FakeSecurity(DBSecurityMixin):
+        init_security_options = MagicMock()
         create_default_user = MagicMock()
         login = MagicMock()
         logout = MagicMock()
@@ -115,7 +137,7 @@ def test_has_authenticated_user_check_current_user_status():
         is_authenticated = MagicMock()
 
     # When
-    security = FakeService()
+    security = FakeSecurity()
     result = security.has_authenticated_user()
 
     # Then

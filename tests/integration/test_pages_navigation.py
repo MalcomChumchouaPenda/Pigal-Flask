@@ -11,6 +11,9 @@ class FakeSecurity(AppSecurityMixin):
         self._identity = None
         self._store = {}
 
+    def init_security_options(self, options):
+        return super().init_security_options(options)
+
     def create_default_user(self, user_id, password, **kwargs):
         user = dict(id=user_id, pwd=password, roles=[], permissions=[])
         self._store[user_id] = user

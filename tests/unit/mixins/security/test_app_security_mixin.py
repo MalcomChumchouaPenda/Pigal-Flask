@@ -16,6 +16,27 @@ def test_cannot_be_instantiated():
 
 
 # ---------------------------------------------------
+#  CONFIGURATION
+# ----------------------------------------------------
+
+
+def test_init_security_options_as_abstract_method():
+    # Given
+    method = AppSecurityMixin.init_security_options
+
+    # When / Then
+    assert method.__isabstractmethod__ is True
+
+
+def test_init_security_options_requires_options():
+    # Given
+    signature = inspect.signature(AppSecurityMixin.init_security_options)
+
+    # When / Then
+    assert list(signature.parameters) == ["self", "options"]
+
+
+# ---------------------------------------------------
 #  DEFAULT USER METHODS
 # ----------------------------------------------------
 
@@ -109,6 +130,7 @@ def test_is_authenticated_requires_user_id():
 def security():
     # Given
     class FakeSecurity(AppSecurityMixin):
+        init_security_options = MagicMock()
         create_default_user = MagicMock()
         create_default_role = MagicMock()
         create_default_permission = MagicMock()

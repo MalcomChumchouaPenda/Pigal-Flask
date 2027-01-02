@@ -36,14 +36,6 @@ def test_extends_project_loader_mixin():
 # ----------------------------------------------------
 
 
-class FakeDBSecurity:
-    pass
-
-
-class FakeDBSecurityView:
-    pass
-
-
 class FakeAdmin:
     pass
 
@@ -53,8 +45,6 @@ def before_instanciation(monkeypatch):
     # Given
     root = "pigal_flask.extensions"
     monkeypatch.setattr(root + ".Admin", FakeAdmin)
-    monkeypatch.setattr(root + ".DBSecurity", FakeDBSecurity)
-    monkeypatch.setattr(root + ".DBSecurityView", FakeDBSecurityView)
 
 
 @pytest.fixture
@@ -71,12 +61,12 @@ def test_has_db_admin(db):
 
 def test_has_db_security(db):
     # When / Then
-    assert isinstance(db.security, FakeDBSecurity)
+    assert db.security is None
 
 
 def test_has_db_security_view(db):
     # When / Then
-    assert isinstance(db.security_view, FakeDBSecurityView)
+    assert db.security_view is None
 
 
 def test_exposes_current_user_from_db_security(db):
@@ -162,7 +152,9 @@ def app():
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_DB_URI_TEMPLATE": "sqlite:///{project_dir}/{module_id}.db",
+        "PIGAL_DB_SECURITY_CLASS": "foo.bar.Security",
         "PIGAL_DB_SECURITY_OPTIONS": {"foo": "bar"},
+        "PIGAL_DB_SECURITY_VIEW_CLASS": "foo.bar.View",
     }
     return app
 
@@ -268,51 +260,143 @@ def test_load_project_adds_db_model_views_to_db_admin(app, db_before_load):
 
 
 @pytest.fixture
+def import_string(monkeypatch):
+    # Given
+    mock_method = MagicMock()
+    monkeypatch.setattr("pigal_flask.extensions.import_string", mock_method)
+    return mock_method
+
+
+@pytest.fixture
 def db_not_secured(db):
     # Given
     db.admin = MagicMock()
-    db.security = MagicMock()
-    db.security_view = MagicMock()
+    db.security = None
+    db.security_view = None
     return db
 
 
-def test_init_security_binds_security_view_to_admin(app, db_not_secured):
+def test_init_security_import_configured_security_class(
+    app, db_not_secured, import_string
+):
     # Given
     db = db_not_secured
-    admin = db.admin
-    security_view = db.security_view
 
     # When
     db.init_security(app)
 
     # Then
-    admin.add_view.assert_any_call(security_view)
+    import_string.assert_called_with(app.config["PIGAL_DB_SECURITY_CLASS"])
 
 
-def test_init_security_calls_security_init_app(app, db_not_secured):
+def test_init_security_inits_project_dir_of_security(
+    app, db_not_secured, import_string
+):
     # Given
     db = db_not_secured
-    security = db.security
+    security = MagicMock()
+    security_cls = MagicMock(return_value=security)
+    import_string.return_value = security_cls
 
     # When
     db.init_security(app)
 
     # Then
-    security.init_app.assert_called_with(app)
+    security.init_project_dir.assert_called_with(app)
 
 
-def test_init_security_calls_admin_init_app(app, db_not_secured):
+def test_init_security_inits_options_of_security_class(
+    app, db_not_secured, import_string
+):
+    # Given
+    db = db_not_secured
+    security = MagicMock()
+    security_cls = MagicMock(return_value=security)
+    import_string.return_value = security_cls
+
+    # When
+    db.init_security(app)
+
+    # Then
+    security.init_security_options.assert_called_with(
+        app.config["PIGAL_DB_SECURITY_OPTIONS"]
+    )
+
+
+def test_init_security_registers_configured_security(
+    app, db_not_secured, import_string
+):
+    # Given
+    db = db_not_secured
+    security = MagicMock()
+    security_cls = MagicMock(return_value=security)
+    import_string.return_value = security_cls
+
+    # When
+    db.init_security(app)
+
+    # Then
+    assert db.security is security
+
+
+def test_init_security_view_import_configured_view_class(
+    app, db_not_secured, import_string
+):
+    # Given
+    db = db_not_secured
+
+    # When
+    db.init_security_view(app)
+
+    # Then
+    import_string.assert_called_with(app.config["PIGAL_DB_SECURITY_VIEW_CLASS"])
+
+
+def test_init_security_view_registers_configured_view(
+    app, db_not_secured, import_string
+):
+    # Given
+    db = db_not_secured
+    view = MagicMock()
+    view_cls = MagicMock(return_value=view)
+    import_string.return_value = view_cls
+
+    # When
+    db.init_security_view(app)
+
+    # Then
+    assert db.security_view is view
+
+
+def test_init_security_view_binds_view_to_admin(app, db_not_secured, import_string):
+    # Given
+    db = db_not_secured
+    admin = db.admin
+    view = MagicMock()
+    view_cls = MagicMock(return_value=view)
+    import_string.return_value = view_cls
+
+    # When
+    db.init_security_view(app)
+
+    # Then
+    admin.add_view.assert_any_call(view)
+
+
+@pytest.mark.usefixtures("import_string")
+def test_init_security_view_calls_admin_init_app(app, db_not_secured):
     # Given
     db = db_not_secured
     admin = db.admin
 
     # When
-    db.init_security(app)
+    db.init_security_view(app)
 
     # Then
     admin.init_app.assert_called_once_with(app)
 
 
+@pytest.mark.usefixtures("import_string")
 def test_init_security_sets_admin_name(app, db_not_secured):
     # Given
     app.config["PIGAL_PROJECT_NAME"] = "MyDomain"
@@ -320,7 +404,7 @@ def test_init_security_sets_admin_name(app, db_not_secured):
     admin = db.admin
 
     # When
-    db.init_security(app)
+    db.init_security_view(app)
 
     # Then
     assert admin.name == "MyDomain Admin"
@@ -339,6 +423,7 @@ def db_before_init(db, app):
     db.prepare_db_uri = MagicMock()
     db.load_project = MagicMock()
     db.init_security = MagicMock()
+    db.init_security_view = MagicMock()
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
     return db
 
@@ -351,6 +436,7 @@ def test_init_app_checks_app_config(app, db_before_init):
         "PIGAL_DB_URI_TEMPLATE",
         "PIGAL_DB_SECURITY_CLASS",
         "PIGAL_DB_SECURITY_OPTIONS",
+        "PIGAL_DB_SECURITY_VIEW_CLASS",
     )
 
     # When
@@ -402,6 +488,17 @@ def test_init_app_inits_security(app, db_before_init):
 
     # Then
     db.init_security.assert_called_with(app)
+
+
+def test_init_app_inits_security_view(app, db_before_init):
+    # Given
+    db = db_before_init
+
+    # When
+    db.init_app(app)
+
+    # Then
+    db.init_security_view.assert_called_with(app)
 
 
 def test_init_app_registers_db_as_extension(app, db_before_init):

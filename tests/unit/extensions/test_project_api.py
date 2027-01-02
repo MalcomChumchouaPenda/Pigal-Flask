@@ -102,11 +102,6 @@ def test_has_api_security(api):
     assert api.security is None
 
 
-def test_has_api_authorization(api):
-    # Then
-    assert api.security is None
-
-
 def test_exposes_current_user_from_api_security(api):
     # Given
     api.security = MagicMock()
@@ -201,31 +196,6 @@ def test_load_namespaces_adds_api_namespaces(api_before_load, app):
     api.add_namespace.assert_any_call(ns)
 
 
-def test_load_security_finds_project_app_security(api_before_load, app):
-    # Given
-    api = api_before_load
-    pattern = "domains/auth/services"
-
-    # When
-    api.load_security(app)
-
-    # Then
-    api.find_subclasses.assert_called_with(pattern, FakeSecurityMixin)
-
-
-def test_load_security_creates_security_with_found_classes(api_before_load, app):
-    # Given
-    api = api_before_load
-    security_cls = MagicMock()
-    api.find_subclasses.return_value = [security_cls]
-
-    # When
-    api.load_security(app)
-
-    # Then
-    assert api.security is security_cls.return_value
-
-
 # ----------------------------------------------------
 #  NAMESPACE MANAGEMENT
 # ----------------------------------------------------
@@ -253,7 +223,7 @@ def test_add_namespaces_uses_private_rest_api(api_without_namespaces):
 
 
 # ----------------------------------------------------
-#  APP INITIATOR
+#  SECURITY INITIATOR
 # ----------------------------------------------------
 
 
@@ -266,8 +236,93 @@ def app():
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_PROJECT_VERSION": "0.1",
+        "PIGAL_APP_SECURITY_CLASS": "foo.bar.Security",
+        "PIGAL_APP_SECURITY_OPTIONS": {"foo": "bar"},
     }
     return app
+
+
+@pytest.fixture
+def import_string(monkeypatch):
+    # Given
+    mock_method = MagicMock()
+    monkeypatch.setattr("pigal_flask.extensions.import_string", mock_method)
+    return mock_method
+
+
+@pytest.fixture
+def api_not_secured(api):
+    # Given
+    api.security = None
+    return api
+
+
+def test_init_security_import_configured_security_class(
+    app, api_not_secured, import_string
+):
+    # Given
+    api = api_not_secured
+
+    # When
+    api.init_security(app)
+
+    # Then
+    import_string.assert_called_with(app.config["PIGAL_APP_SECURITY_CLASS"])
+
+
+def test_init_security_inits_project_dir_of_security(
+    app, api_not_secured, import_string
+):
+    # Given
+    api = api_not_secured
+    security = MagicMock()
+    security_cls = MagicMock(return_value=security)
+    import_string.return_value = security_cls
+
+    # When
+    api.init_security(app)
+
+    # Then
+    security.init_project_dir.assert_called_with(app)
+
+
+def test_init_security_inits_options_of_security_class(
+    app, api_not_secured, import_string
+):
+    # Given
+    api = api_not_secured
+    security = MagicMock()
+    security_cls = MagicMock(return_value=security)
+    import_string.return_value = security_cls
+
+    # When
+    api.init_security(app)
+
+    # Then
+    security.init_security_options.assert_called_with(
+        app.config["PIGAL_APP_SECURITY_OPTIONS"]
+    )
+
+
+def test_init_security_registers_configured_security(
+    app, api_not_secured, import_string
+):
+    # Given
+    api = api_not_secured
+    security = MagicMock()
+    security_cls = MagicMock(return_value=security)
+    import_string.return_value = security_cls
+
+    # When
+    api.init_security(app)
+
+    # Then
+    assert api.security is security
+
+
+# ----------------------------------------------------
+#  APP INITIATOR
+# ----------------------------------------------------
 
 
 @pytest.fixture
@@ -276,8 +331,7 @@ def api_before_init(api):
     api.assert_config_exists = MagicMock()
     api.init_project_dir = MagicMock()
     api.load_namespaces = MagicMock()
-    api.load_security = MagicMock()
-    api.load_authorization = MagicMock()
+    api.init_security = MagicMock()
     api._rest_api = MagicMock()
     api.blueprint = MagicMock()
     return api
@@ -332,7 +386,7 @@ def test_init_app_loads_namespaces(app, api_before_init):
     api.load_namespaces.assert_called_once_with(app)
 
 
-def test_init_app_loads_security(app, api_before_init):
+def test_init_app_init_security(app, api_before_init):
     # Given
     api = api_before_init
 
@@ -340,18 +394,7 @@ def test_init_app_loads_security(app, api_before_init):
     api.init_app(app)
 
     # Then
-    api.load_security.assert_called_once_with(app)
-
-
-def test_init_app_loads_authorization(app, api_before_init):
-    # Given
-    api = api_before_init
-
-    # When
-    api.init_app(app)
-
-    # Then
-    api.load_authorization.assert_called_once_with(app)
+    api.init_security.assert_called_once_with(app)
 
 
 def test_init_app_registers_preconfigured_blueprint(app, api_before_init):

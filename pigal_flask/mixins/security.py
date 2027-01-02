@@ -107,6 +107,13 @@ class RBACAccessControllerMixin:
 class DBSecurityMixin(ABC):
 
     #
+    # Configuration
+    #
+    @abstractmethod
+    def init_security_options(self, options):
+        pass
+
+    #
     # Default users
     #
     @abstractmethod
@@ -138,6 +145,13 @@ class DBSecurityMixin(ABC):
 
 
 class AppSecurityMixin(ABC):
+
+    #
+    # Configuration
+    #
+    @abstractmethod
+    def init_security_options(self, options):
+        pass
 
     #
     # Default users
