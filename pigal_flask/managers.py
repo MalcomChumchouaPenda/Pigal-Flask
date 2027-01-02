@@ -195,3 +195,11 @@ class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
             output.unlink(missing_ok=True)
             raise
         return output
+
+    def list_themes(self, root_dir):
+        themes_dir = Path(root_dir) / "themes"
+        return sorted(
+            path.name
+            for path in themes_dir.iterdir()
+            if path.is_dir() and not path.is_symlink()
+        )

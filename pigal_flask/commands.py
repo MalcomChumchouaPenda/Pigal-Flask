@@ -83,3 +83,16 @@ def delete_theme(directory, backup):
     """Create new theme"""
     root_dir = os.getcwd()
     theme_manager.delete_theme(root_dir, directory, backup)
+
+
+@click.command("list-themes")
+def list_themes():
+    """Create new theme"""
+    root_dir = os.getcwd()
+    themes = theme_manager.list_themes(root_dir)
+    if not themes:
+        click.echo("No theme available.")
+        return
+    click.echo("Available themes:\n")
+    for theme in themes:
+        click.echo(f"\t{theme}")

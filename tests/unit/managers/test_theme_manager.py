@@ -353,3 +353,30 @@ def test_export_theme_stops_process_is_ouput_already_exist(manager, root_dir):
     # When / Then
     with pytest.raises(FileExistsError):
         manager.export_theme(str(root_dir), "my_theme", str(output))
+
+
+# ------------------------------------------------
+#  THEME LISTING
+# ------------------------------------------------
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_list_themes_returns_theme_names(manager, root_dir):
+    # When
+    result = manager.list_themes(str(root_dir))
+
+    # Then
+    assert result == ["my_theme"]
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_list_themes_ignores_files(manager, root_dir):
+    # Given
+    (root_dir / "readme.md").touch()
+    (root_dir / ".defaults").touch()
+
+    # When
+    result = manager.list_themes(str(root_dir))
+
+    # Then
+    assert result == ["my_theme"]

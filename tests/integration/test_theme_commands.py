@@ -25,6 +25,7 @@ def test_create_theme_with_minimal_args():
 
     # Then
     print("Exception:", repr(result.exception))
+    print("Output:", result.output)
     assert result.exit_code == 0
     assert result.output == ""
 
@@ -39,6 +40,7 @@ def test_create_theme_with_template():
 
     # Then
     print("Exception:", repr(result.exception))
+    print("Output:", result.output)
     assert result.exit_code == 0
     assert result.output == ""
 
@@ -61,6 +63,7 @@ def test_delete_theme_with_minimal_args():
 
     # Then
     print("Exception:", repr(result.exception))
+    print("Output:", result.output)
     assert result.exit_code == 0
     assert result.output == ""
 
@@ -75,6 +78,7 @@ def test_delete_theme_with_template():
 
     # Then
     print("Exception:", repr(result.exception))
+    print("Output:", result.output)
     assert result.exit_code == 0
     assert result.output == ""
 
@@ -97,6 +101,7 @@ def test_export_theme_with_minimal_args():
 
     # Then
     print("Exception:", repr(result.exception))
+    print("Output:", result.output)
     assert result.exit_code == 0
     assert result.output == ""
 
@@ -111,5 +116,37 @@ def test_export_theme_with_template():
 
     # Then
     print("Exception:", repr(result.exception))
+    print("Output:", result.output)
     assert result.exit_code == 0
     assert result.output == ""
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_list_themes_with_available_themes():
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(cli, ["list-themes"])
+
+    # Then
+    print("Exception:", repr(result.exception))
+    print("Output:", result.output)
+    assert result.exit_code == 0
+    assert "Available themes:\n" in result.output
+    assert "\tfake" in result.output
+
+
+@pytest.mark.usefixtures("project_dir")
+def test_list_themes_with_no_theme():
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(cli, ["list-themes"])
+
+    # Then
+    print("Exception:", repr(result.exception))
+    print("Output:", result.output)
+    assert result.exit_code == 0
+    assert "No theme available." in result.output
