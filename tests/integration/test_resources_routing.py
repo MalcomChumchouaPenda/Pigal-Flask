@@ -1,10 +1,10 @@
 import pytest
 from flask import Flask
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.mixins import AppSecurityMixin
+from pigal_flask.components.api import APISecurity
 
 
-class FakeSecurity(AppSecurityMixin):
+class FakeSecurity(APISecurity):
 
     def __init__(self):
         super().__init__()

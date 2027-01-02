@@ -1,10 +1,11 @@
 import json
 from pathlib import Path
+from abc import abstractmethod
 from flask import current_app, request, flash, url_for, redirect
 from flask_admin import BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
-from ..mixins import DBSecurityMixin, ProjectLoaderMixin, NameProviderMixin
+from ..mixins import AuthenticationMixin, ProjectLoaderMixin, NameProviderMixin
 
 
 class DBModel(NameProviderMixin, DeclarativeBase):
@@ -79,7 +80,14 @@ class DBSecurityView(BaseView):
         return redirect(url_for("admin.index"))
 
 
-class DBSecurity(DBSecurityMixin, ProjectLoaderMixin):
+class DBSecurity(AuthenticationMixin, ProjectLoaderMixin):
+
+    @abstractmethod
+    def init_security_options(self, options):
+        pass
+
+
+class LocalDBSecurity(DBSecurity):
 
     def __init__(self):
         super().__init__()

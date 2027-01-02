@@ -8,16 +8,14 @@ from .components.ui import UIThemeSolver, UINavigation, UIBlueprint
 from .components.api import APINamespace, APIService
 from .components.db import (
     DBModel,
-    DBModelView,
-    DBSecurityView,
-    DBSecurity,
+    DBModelView
 )
 from .mixins import (
     HTTPErrorHandlerMixin,
     RBACErrorHandlerMixin,
     ProjectCheckerMixin,
-    DBSecurityMixin,
-    AppSecurityMixin,
+    AuthenticationMixin,
+    AuthorizationMixin,
     ProjectLoaderMixin,
 )
 
@@ -78,7 +76,7 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectCheckerMixin, ProjectLoaderMixin)
 
     def load_security(self, app):
         service_path = "domains/auth/services"
-        service_classes = self.find_subclasses(service_path, AppSecurityMixin)
+        service_classes = self.find_subclasses(service_path, APISecurityMixin)
         if len(service_classes) > 0:
             service_cls = service_classes[0]
             self.security = service_cls()

@@ -1,7 +1,7 @@
 import inspect
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.mixins.security import DBSecurityMixin
+from pigal_flask.mixins.security import AuthenticationMixin
 
 
 # ---------------------------------------------------
@@ -12,28 +12,9 @@ from pigal_flask.mixins.security import DBSecurityMixin
 def test_cannot_be_instantiated():
     # Given / When / Then
     with pytest.raises(TypeError, match="abstract"):
-        DBSecurityMixin()
+        AuthenticationMixin()
 
 
-# ---------------------------------------------------
-#  CONFIGURATION
-# ----------------------------------------------------
-
-
-def test_init_security_options_as_abstract_method():
-    # Given
-    method = DBSecurityMixin.init_security_options
-
-    # When / Then
-    assert method.__isabstractmethod__ is True
-
-
-def test_init_security_options_requires_options():
-    # Given
-    signature = inspect.signature(DBSecurityMixin.init_security_options)
-
-    # When / Then
-    assert list(signature.parameters) == ["self", "options"]
 
 
 # ---------------------------------------------------
@@ -43,7 +24,7 @@ def test_init_security_options_requires_options():
 
 def test_create_default_user_as_abstract_method():
     # Given
-    method = DBSecurityMixin.create_default_user
+    method = AuthenticationMixin.create_default_user
 
     # When / Then
     assert method.__isabstractmethod__ is True
@@ -51,7 +32,7 @@ def test_create_default_user_as_abstract_method():
 
 def test_create_default_user_requires_user_id_and_password():
     # Given
-    signature = inspect.signature(DBSecurityMixin.create_default_user)
+    signature = inspect.signature(AuthenticationMixin.create_default_user)
 
     # When / Then
     assert list(signature.parameters) == ["self", "user_id", "password", "kwargs"]
@@ -64,7 +45,7 @@ def test_create_default_user_requires_user_id_and_password():
 
 def test_login_as_abstract_method():
     # Given
-    method = DBSecurityMixin.login
+    method = AuthenticationMixin.login
 
     # When / Then
     assert method.__isabstractmethod__ is True
@@ -72,7 +53,7 @@ def test_login_as_abstract_method():
 
 def test_login_requires_credentials():
     # Given
-    signature = inspect.signature(DBSecurityMixin.login)
+    signature = inspect.signature(AuthenticationMixin.login)
 
     # When / Then
     assert list(signature.parameters) == ["self", "credentials"]
@@ -80,7 +61,7 @@ def test_login_requires_credentials():
 
 def test_logout_as_abstract_method():
     # Given
-    method = DBSecurityMixin.logout
+    method = AuthenticationMixin.logout
 
     # When / Then
     assert method.__isabstractmethod__ is True
@@ -88,7 +69,7 @@ def test_logout_as_abstract_method():
 
 def test_logout_requires_nothing():
     # Given
-    signature = inspect.signature(DBSecurityMixin.logout)
+    signature = inspect.signature(AuthenticationMixin.logout)
 
     # When / Then
     assert list(signature.parameters) == ["self"]
@@ -96,7 +77,7 @@ def test_logout_requires_nothing():
 
 def test_get_current_user_as_abstract_method():
     # Given
-    method = DBSecurityMixin.get_current_user
+    method = AuthenticationMixin.get_current_user
 
     # When / Then
     assert method.__isabstractmethod__ is True
@@ -104,7 +85,7 @@ def test_get_current_user_as_abstract_method():
 
 def test_get_current_user_requires_nothing():
     # Given
-    signature = inspect.signature(DBSecurityMixin.get_current_user)
+    signature = inspect.signature(AuthenticationMixin.get_current_user)
 
     # When / Then
     assert list(signature.parameters) == ["self"]
@@ -112,7 +93,7 @@ def test_get_current_user_requires_nothing():
 
 def test_is_authenticated_as_abstract_method():
     # Given
-    method = DBSecurityMixin.is_authenticated
+    method = AuthenticationMixin.is_authenticated
 
     # When / Then
     assert method.__isabstractmethod__ is True
@@ -120,7 +101,7 @@ def test_is_authenticated_as_abstract_method():
 
 def test_is_authenticated_requires_user_id():
     # Given
-    signature = inspect.signature(DBSecurityMixin.is_authenticated)
+    signature = inspect.signature(AuthenticationMixin.is_authenticated)
 
     # When / Then
     assert list(signature.parameters) == ["self", "user_id"]
@@ -128,7 +109,7 @@ def test_is_authenticated_requires_user_id():
 
 def test_has_authenticated_user_check_current_user_status():
     # Given
-    class FakeSecurity(DBSecurityMixin):
+    class FakeSecurity(AuthenticationMixin):
         init_security_options = MagicMock()
         create_default_user = MagicMock()
         login = MagicMock()

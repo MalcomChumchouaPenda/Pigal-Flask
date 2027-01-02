@@ -162,9 +162,8 @@ class FakeSecurityMixin:
 
 
 @pytest.fixture
-def api_before_load(api, monkeypatch):
+def api_before_load(api):
     # Given
-    monkeypatch.setattr("pigal_flask.extensions.AppSecurityMixin", FakeSecurityMixin)
     api.add_namespace = MagicMock()
     api.load_domain_modules = MagicMock(return_value=[])
     api.find_instances = MagicMock(return_value=[])

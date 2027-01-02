@@ -104,14 +104,7 @@ class RBACAccessControllerMixin:
         return decorator
 
 
-class DBSecurityMixin(ABC):
-
-    #
-    # Configuration
-    #
-    @abstractmethod
-    def init_security_options(self, options):
-        pass
+class AuthenticationMixin(ABC):
 
     #
     # Default users
@@ -144,44 +137,7 @@ class DBSecurityMixin(ABC):
         return self.is_authenticated(user)
 
 
-class AppSecurityMixin(ABC):
-
-    #
-    # Configuration
-    #
-    @abstractmethod
-    def init_security_options(self, options):
-        pass
-
-    #
-    # Default users
-    #
-    @abstractmethod
-    def create_default_user(self, user_id, password, **kwargs):
-        pass
-
-    #
-    # Authentication methods
-    #
-    @abstractmethod
-    def login(self, credentials):
-        pass
-
-    @abstractmethod
-    def logout(self):
-        pass
-
-    @abstractmethod
-    def get_current_user(self):
-        pass
-
-    @abstractmethod
-    def is_authenticated(self, user_id):
-        pass
-
-    def has_authenticated_user(self):
-        user = self.get_current_user()
-        return self.is_authenticated(user)
+class AuthorizationMixin(ABC):
 
     #
     # Default roles/permissions

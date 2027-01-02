@@ -1,11 +1,11 @@
 from flask import session
 from werkzeug.security import check_password_hash, generate_password_hash
-from pigal_flask.mixins import AppSecurityMixin, ProjectLoaderMixin
+from pigal_flask.components.api import APISecurity, ProjectLoaderMixin
 from app.extensions import db
 from .models import User, Role, Permission
 
 
-class AppSecurity(AppSecurityMixin, ProjectLoaderMixin):
+class APISecurity(APISecurityMixin, ProjectLoaderMixin):
 
     SESSION_KEY = "user_id"
 

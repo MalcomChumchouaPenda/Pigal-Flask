@@ -1,6 +1,7 @@
+from abc import abstractmethod
 from blinker import ANY
 from flask_restx import Namespace
-from ..mixins import RBACAccessControllerMixin, NameProviderMixin
+from ..mixins import RBACAccessControllerMixin, NameProviderMixin, ProjectLoaderMixin, AuthorizationMixin, AuthenticationMixin
 
 
 class APINamespace(RBACAccessControllerMixin, NameProviderMixin, Namespace):
@@ -22,3 +23,11 @@ class APIService:
 
     def unsubscribe(self, signal, receiver, *, sender=ANY):
         return signal.disconnect(receiver, sender=sender)
+
+
+class APISecurity(AuthenticationMixin, AuthorizationMixin, ProjectLoaderMixin):
+
+    @abstractmethod
+    def init_security_options(self, options):
+        pass
+
