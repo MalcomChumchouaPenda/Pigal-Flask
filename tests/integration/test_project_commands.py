@@ -26,6 +26,7 @@ def test_create_project_with_minimal_args(root_dir):
     assert result.output == ""
     assert expected.exists()
 
+
 @pytest.mark.usefixtures("root_dir")
 def test_create_project_with_version():
     # Given
@@ -40,20 +41,22 @@ def test_create_project_with_version():
     assert result.exit_code == 0
     assert result.output == ""
 
+
 @pytest.mark.usefixtures("root_dir")
 def test_create_project_with_name():
     # Given
     runner = CliRunner()
 
     # When
-    result = runner.invoke(cli, ["create-project", "my_project", "--name", "MyCustomProject"])
+    result = runner.invoke(
+        cli, ["create-project", "my_project", "--name", "MyCustomProject"]
+    )
 
     # Then
     print("Exception:", repr(result.exception))
     print("Output:", result.output)
     assert result.exit_code == 0
     assert result.output == ""
-
 
 
 CONFIG_CODE = """

@@ -7,14 +7,6 @@ from sqlalchemy.orm import DeclarativeBase, declared_attr
 from ..mixins import AuthenticationServiceMixin, ProjectLoaderMixin, NameProviderMixin
 
 
-class DBAdmin(Admin):
-
-    def init_app(self, app, *args, **kwargs):
-        super().init_app(app, *args, **kwargs)
-        project_name = app.config["PIGAL_PROJECT_NAME"]
-        self.name = f"{project_name} Admin"
-
-
 class DBModel(NameProviderMixin, DeclarativeBase):
 
     @classmethod

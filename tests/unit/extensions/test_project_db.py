@@ -36,10 +36,6 @@ def test_extends_project_loader_mixin():
 # ----------------------------------------------------
 
 
-class FakeDBAdmin:
-    pass
-
-
 class FakeDBAuthentication:
     pass
 
@@ -48,14 +44,17 @@ class FakeDBAuthenticationView:
     pass
 
 
+class FakeAdmin:
+    pass
+
+
 @pytest.fixture
 def before_instanciation(monkeypatch):
     # Given
-    monkeypatch.setattr("pigal_flask.extensions.DBAdmin", FakeDBAdmin)
-    monkeypatch.setattr("pigal_flask.extensions.DBAuthentication", FakeDBAuthentication)
-    monkeypatch.setattr(
-        "pigal_flask.extensions.DBAuthenticationView", FakeDBAuthenticationView
-    )
+    root = "pigal_flask.extensions"
+    monkeypatch.setattr(root + ".Admin", FakeAdmin)
+    monkeypatch.setattr(root + ".DBAuthentication", FakeDBAuthentication)
+    monkeypatch.setattr(root + ".DBAuthenticationView", FakeDBAuthenticationView)
 
 
 @pytest.fixture
@@ -67,7 +66,7 @@ def db(before_instanciation):
 
 def test_has_db_admin(db):
     # When / Then
-    assert isinstance(db.admin, FakeDBAdmin)
+    assert isinstance(db.admin, FakeAdmin)
 
 
 def test_has_db_authentication(db):
@@ -314,6 +313,19 @@ def test_init_authentication_calls_admin_init_app(app, db_not_secured):
     admin.init_app.assert_called_once_with(app)
 
 
+def test_init_authentication_sets_admin_name(app, db_not_secured):
+    # Given
+    app.config["PIGAL_PROJECT_NAME"] = "MyDomain"
+    db = db_not_secured
+    admin = db.admin
+
+    # When
+    db.init_authentication(app)
+
+    # Then
+    assert admin.name == "MyDomain Admin"
+
+
 # ----------------------------------------------------
 #  APP INITIATORS
 # ----------------------------------------------------
@@ -322,9 +334,6 @@ def test_init_authentication_calls_admin_init_app(app, db_not_secured):
 @pytest.fixture
 def db_before_init(db, app):
     # Given
-    db.admin = MagicMock()
-    db.authentication = MagicMock()
-    db.authentication_view = MagicMock()
     db.assert_config_exists = MagicMock()
     db.init_project_dir = MagicMock()
     db.prepare_db_uri = MagicMock()

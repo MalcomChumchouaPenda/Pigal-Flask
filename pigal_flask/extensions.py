@@ -1,11 +1,11 @@
 from blinker import Namespace
 from flask import Blueprint
-from flask_restx import Api, Resource, fields
+from flask_admin import Admin
 from flask_sqlalchemy import SQLAlchemy
+from flask_restx import Api, Resource, fields
 from .components.ui import UIThemeSolver, UINavigation, UIBlueprint
 from .components.api import APINamespace, APIService
 from .components.db import (
-    DBAdmin,
     DBModel,
     DBModelView,
     DBAuthenticationView,
@@ -156,7 +156,7 @@ class ProjectDB(ProjectCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
     )
 
     def __init__(self, *args, **kwargs):
-        self.admin = DBAdmin()
+        self.admin = Admin()
         self.authentication = DBAuthentication()
         self.authentication_view = DBAuthenticationView()
         kwargs.setdefault("model_class", DBModel)
@@ -178,9 +178,11 @@ class ProjectDB(ProjectCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
         self.init_authentication(app)
 
     def init_authentication(self, app):
-        self.authentication.init_app(app)
+        project_name = app.config["PIGAL_PROJECT_NAME"]
+        self.admin.name = f"{project_name} Admin"
         self.admin.add_view(self.authentication_view)
         self.admin.init_app(app)
+        self.authentication.init_app(app)
 
     def prepare_db_uri(self, app):
         project_dir = self.project_dir
