@@ -203,4 +203,4 @@ def test_fails_outside_project(tmp_path, monkeypatch):
 
     # Then
     assert result.exit_code != 0
-    assert "create-domain must be executed from project dir" in result.output
+    assert "create-domain must be executed within project dir" in result.output

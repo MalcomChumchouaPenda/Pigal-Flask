@@ -20,6 +20,19 @@ def root_dir(tmp_path_factory, change_dir):
         yield test_dir
 
 
+def test_calls_theme_manager_to_ensure_in_project(theme_manager, root_dir):
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(use_theme, ["my_theme"])
+
+    # Then
+    print("Output:", result.output)
+    print("Exception:", repr(result.exception))
+    theme_manager.ensure_in_project.assert_called_with(str(root_dir), "use-theme")
+
+
 def test_calls_theme_manager_to_use_theme(theme_manager, root_dir):
     # Given
     runner = CliRunner()

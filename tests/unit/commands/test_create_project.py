@@ -20,6 +20,21 @@ def root_dir(tmp_path_factory, change_dir):
         yield test_dir
 
 
+def test_calls_domain_manager_to_ensure_outside_project(project_manager, root_dir):
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(create_project, ["my_project"])
+
+    # Then
+    print("Output:", result.output)
+    print("Exception:", repr(result.exception))
+    project_manager.ensure_outside_project.assert_called_with(
+        str(root_dir), "create-project"
+    )
+
+
 def test_calls_project_manager_to_create_project(project_manager, root_dir):
     # Given
     runner = CliRunner()

@@ -1,7 +1,11 @@
 import pytest
 from unittest.mock import MagicMock
 from pigal_flask.mixins.creation import ProjectCheckerMixin
-from pigal_flask.exceptions import InvalidAppConfig, InvalidProjectStructure
+from pigal_flask.exceptions import (
+    InvalidAppConfig,
+    InvalidProjectStructure,
+    InvalidCommandContext,
+)
 
 
 # -----------------------------------------------------
@@ -156,3 +160,54 @@ def test_check_project_dir_checks_required_files(mixin, tmp_path, required, expe
 
     # Then
     assert result == expected
+
+
+# -----------------------------------------------------
+#  COMMAND CONTEXT CHECKS
+# ----------------------------------------------------
+
+
+def test_ensure_in_project_checks_root_dir(mixin, tmp_path):
+    # Given
+    root_dir = tmp_path / "fake"
+    mixin.check_project_dir = MagicMock(return_value=True)
+
+    # When
+    mixin.ensure_in_project(root_dir, "my-command")
+
+    # Then
+    mixin.check_project_dir.assert_called_with(root_dir)
+
+
+def test_ensure_in_project_raises_error_if_not_project_dir(mixin, tmp_path):
+    # Given
+    root_dir = tmp_path / "fake"
+    mixin.check_project_dir = MagicMock(return_value=False)
+
+    # When / Then
+    match_ = "my-command must be executed within project dir"
+    with pytest.raises(InvalidCommandContext, match=match_):
+        mixin.ensure_in_project(root_dir, "my-command")
+
+
+def test_ensure_outside_project_checks_root_dir(mixin, tmp_path):
+    # Given
+    root_dir = tmp_path / "fake"
+    mixin.check_project_dir = MagicMock(return_value=False)
+
+    # When
+    mixin.ensure_outside_project(root_dir, "my-command")
+
+    # Then
+    mixin.check_project_dir.assert_called_with(root_dir)
+
+
+def test_ensure_outside_project_raises_error_if_project_dir(mixin, tmp_path):
+    # Given
+    root_dir = tmp_path / "fake"
+    mixin.check_project_dir = MagicMock(return_value=True)
+
+    # When / Then
+    match_ = "my-command must be executed outside project dir"
+    with pytest.raises(InvalidCommandContext, match=match_):
+        mixin.ensure_outside_project(root_dir, "my-command")

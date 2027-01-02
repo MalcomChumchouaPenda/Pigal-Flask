@@ -25,6 +25,14 @@ def test_extends_project_builder_mixin():
     assert issubclass(ProjectManager, ProjectBuilderMixin)
 
 
+def test_extends_project_builder_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectCheckerMixin
+
+    # When / Then
+    assert issubclass(ProjectManager, ProjectCheckerMixin)
+
+
 # ------------------------------------------------
 #  EXTRA-CONTEXT BUILDING
 # ------------------------------------------------

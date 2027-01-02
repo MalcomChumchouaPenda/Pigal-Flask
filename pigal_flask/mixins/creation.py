@@ -4,7 +4,11 @@ import inspect
 import importlib
 from pathlib import Path
 from cookiecutter.main import cookiecutter
-from ..exceptions import InvalidAppConfig, InvalidProjectStructure
+from ..exceptions import (
+    InvalidAppConfig,
+    InvalidProjectStructure,
+    InvalidCommandContext,
+)
 
 
 class ProjectCheckerMixin:
@@ -60,6 +64,16 @@ class ProjectCheckerMixin:
             if not os.path.isfile(file_path):
                 return False
         return True
+
+    def ensure_in_project(self, root_dir, command):
+        if not self.check_project_dir(root_dir):
+            msg = f"{command} must be executed within project dir"
+            raise InvalidCommandContext(msg)
+
+    def ensure_outside_project(self, root_dir, command):
+        if self.check_project_dir(root_dir):
+            msg = f"{command} must be executed outside project dir"
+            raise InvalidCommandContext(msg)
 
 
 class NameProviderMixin:

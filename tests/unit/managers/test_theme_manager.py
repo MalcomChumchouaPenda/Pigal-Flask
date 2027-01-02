@@ -3,7 +3,7 @@ import zipfile
 import pytest
 from unittest.mock import MagicMock
 from pigal_flask.managers import ThemeManager
-from pigal_flask.exceptions import InvalidCommandContext, InvalidTheme
+from pigal_flask.exceptions import InvalidTheme
 
 
 # ------------------------------------------------
@@ -59,7 +59,7 @@ def test_create_theme_makedir_within_root_dir(manager, root_dir):
 
 
 # ------------------------------------------------
-#  THEME EXTRACTION
+#  THEME IMPORT
 # ------------------------------------------------
 
 
@@ -83,12 +83,12 @@ def theme_zip(tmp_path):
     return zip_path
 
 
-def test_extract_theme_into_themes_dir(manager, project_dir, theme_zip):
+def test_import_theme_into_themes_dir(manager, project_dir, theme_zip):
     # Given
     expected_dir = project_dir / "themes/new"
 
     # When
-    manager._extract_theme(str(project_dir), str(theme_zip))
+    manager.import_theme(str(project_dir), str(theme_zip))
 
     # Then
     assert os.path.isfile(expected_dir / "theme.py")
@@ -96,7 +96,7 @@ def test_extract_theme_into_themes_dir(manager, project_dir, theme_zip):
     assert os.path.isfile(expected_dir / "templates/any.html")
 
 
-def test_extract_theme_fails_if_theme_zip_has_no_theme_file(manager, project_dir):
+def test_import_theme_fails_if_theme_zip_has_no_theme_file(manager, project_dir):
     # Given
     zip_path = project_dir / "bad_theme.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
@@ -106,10 +106,10 @@ def test_extract_theme_fails_if_theme_zip_has_no_theme_file(manager, project_dir
     # When / Then
     match_ = "bad_theme.zip has no theme.py file"
     with pytest.raises(InvalidTheme, match=match_):
-        manager._extract_theme(str(project_dir), str(zip_path))
+        manager.import_theme(str(project_dir), str(zip_path))
 
 
-def test_extract_theme_fails_if_theme_zip_has_no_static_dir(manager, project_dir):
+def test_import_theme_fails_if_theme_zip_has_no_static_dir(manager, project_dir):
     # Given
     zip_path = project_dir / "bad_theme.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
@@ -119,10 +119,10 @@ def test_extract_theme_fails_if_theme_zip_has_no_static_dir(manager, project_dir
     # When / Then
     match_ = "bad_theme.zip has no static folder"
     with pytest.raises(InvalidTheme, match=match_):
-        manager._extract_theme(str(project_dir), str(zip_path))
+        manager.import_theme(str(project_dir), str(zip_path))
 
 
-def test_extract_theme_fails_if_theme_zip_has_no_templates_dir(manager, project_dir):
+def test_import_theme_fails_if_theme_zip_has_no_templates_dir(manager, project_dir):
     # Given
     zip_path = project_dir / "bad_theme.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
@@ -132,46 +132,7 @@ def test_extract_theme_fails_if_theme_zip_has_no_templates_dir(manager, project_
     # When / Then
     match_ = "bad_theme.zip has no templates folder"
     with pytest.raises(InvalidTheme, match=match_):
-        manager._extract_theme(str(project_dir), str(zip_path))
-
-
-# ------------------------------------------------
-#  THEME IMPORT
-# ------------------------------------------------
-
-
-@pytest.fixture
-def manager_before_import(manager):
-    # Given
-    manager.check_project_dir = MagicMock()
-    manager._extract_theme = MagicMock()
-    return manager
-
-
-def test_import_theme_checks_root_dir_is_project_dir(manager_before_import):
-    # Given
-    manager = manager_before_import
-    manager.check_project_dir.return_value = False
-    theme_file = "C:/demos/any.zip"
-    root_dir = "C:/demos"
-
-    # When / Then
-    match_ = "import-theme must be executed from project dir"
-    with pytest.raises(InvalidCommandContext, match=match_):
-        manager.import_theme(root_dir, theme_file)
-
-
-def test_import_theme_extracts_theme(manager_before_import):
-    # Given
-    manager = manager_before_import
-    root_dir = "C:/demos"
-    theme_file = "C:/demos/any.zip"
-
-    # When
-    manager.import_theme(root_dir, theme_file)
-
-    # Then
-    manager._extract_theme.assert_called_with(root_dir, theme_file)
+        manager.import_theme(str(project_dir), str(zip_path))
 
 
 # ------------------------------------------------
@@ -183,20 +144,7 @@ def test_import_theme_extracts_theme(manager_before_import):
 def manager_before_use(manager, project_dir):
     # Given
     (project_dir / "themes/.defaults").write_text("{}")
-    manager.check_project_dir = MagicMock()
     return manager
-
-
-def test_use_theme_checks_root_dir_is_project_dir(manager_before_use):
-    # Given
-    manager = manager_before_use
-    manager.check_project_dir.return_value = False
-    root_dir = "C:/demos"
-
-    # When / Then
-    match_ = "use-theme must be executed from project dir"
-    with pytest.raises(InvalidCommandContext, match=match_):
-        manager.use_theme(root_dir, "any")
 
 
 def test_use_theme_save_new_defaults(manager_before_use, project_dir):

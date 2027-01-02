@@ -51,7 +51,7 @@ def test_fails_outside_project_dir(tmp_path, theme_zip, monkeypatch):
 
     # Then
     assert result.exit_code != 0
-    assert "import-theme must be executed from project dir" in result.output
+    assert "import-theme must be executed within project dir" in result.output
 
 
 def test_fails_if_theme_zip_has_no_static(project_dir):

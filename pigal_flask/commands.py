@@ -1,5 +1,6 @@
 import os
 import click
+from .exceptions import InvalidCommandContext
 from .managers import ProjectManager, DomainManager, ThemeManager
 
 
@@ -19,6 +20,7 @@ def create_project(directory, name, version, template):
     Create new project
     """
     root_dir = os.getcwd()
+    project_manager.ensure_outside_project(root_dir, "create-project")
     project_manager.create_project(
         root_dir,
         directory,
@@ -35,6 +37,7 @@ def create_project(directory, name, version, template):
 def create_domain(directory, name, template):
     """Create new module"""
     root_dir = os.getcwd()
+    domain_manager.ensure_in_project(root_dir, "create-domain")
     domain_manager.create_domain(root_dir, directory, name=name, template=template)
 
 
@@ -44,6 +47,7 @@ def create_domain(directory, name, template):
 def create_theme(directory, template):
     """Create new theme"""
     root_dir = os.getcwd()
+    theme_manager.ensure_in_project(root_dir, "create-theme")
     theme_manager.create_theme(root_dir, directory, template)
 
 
@@ -52,6 +56,7 @@ def create_theme(directory, template):
 def import_theme(path):
     """Import new theme"""
     root_dir = os.getcwd()
+    theme_manager.ensure_in_project(root_dir, "import-theme")
     theme_manager.import_theme(root_dir, path)
 
 
@@ -61,6 +66,7 @@ def import_theme(path):
 def use_theme(theme, domain):
     """Use new default theme"""
     root_dir = os.getcwd()
+    theme_manager.ensure_in_project(root_dir, "use-theme")
     if domain is None:
         theme_manager.use_theme(root_dir, theme)
         return
@@ -73,6 +79,7 @@ def use_theme(theme, domain):
 def export_theme(directory, output):
     """Create new theme"""
     root_dir = os.getcwd()
+    theme_manager.ensure_in_project(root_dir, "export-theme")
     theme_manager.export_theme(root_dir, directory, output)
 
 
@@ -82,6 +89,7 @@ def export_theme(directory, output):
 def delete_theme(directory, backup):
     """Create new theme"""
     root_dir = os.getcwd()
+    theme_manager.ensure_in_project(root_dir, "delete-theme")
     theme_manager.delete_theme(root_dir, directory, backup)
 
 
@@ -89,6 +97,7 @@ def delete_theme(directory, backup):
 def list_themes():
     """Create new theme"""
     root_dir = os.getcwd()
+    theme_manager.ensure_in_project(root_dir, "list-themes")
     themes = theme_manager.list_themes(root_dir)
     if not themes:
         click.echo("No theme available.")

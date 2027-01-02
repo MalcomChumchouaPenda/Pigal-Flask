@@ -2,7 +2,6 @@ import os
 import pytest
 from unittest.mock import MagicMock
 from pigal_flask.managers import DomainManager
-from pigal_flask.exceptions import InvalidCommandContext
 
 
 # ------------------------------------------------
@@ -81,22 +80,9 @@ def test_create_context_generates_default_name(manager):
 @pytest.fixture
 def manager_before_creation(manager):
     # Given
-    manager.check_project_dir = MagicMock()
     manager._create_context = MagicMock()
     manager.makedir = MagicMock()
     return manager
-
-
-def test_create_domain_checks_root_dir_is_project_dir(manager_before_creation):
-    # Given
-    manager = manager_before_creation
-    manager.check_project_dir.return_value = False
-    root_dir = "C:/demos"
-
-    # When / Then
-    match_ = "create-domain must be executed from project dir"
-    with pytest.raises(InvalidCommandContext, match=match_):
-        manager.create_domain(root_dir, "any", name="Some")
 
 
 def test_create_domain_creates_extra_context(manager_before_creation):

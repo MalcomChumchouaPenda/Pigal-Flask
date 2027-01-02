@@ -3,11 +3,11 @@ import json
 import shutil
 import zipfile as zpf
 from pathlib import Path
-from .exceptions import InvalidCommandContext, InvalidTheme
+from .exceptions import InvalidTheme
 from .mixins import NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
 
 
-class ProjectManager(NameProviderMixin, ProjectBuilderMixin):
+class ProjectManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin):
 
     def create_project(
         self,
@@ -44,9 +44,6 @@ class DomainManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin)
     }
 
     def create_domain(self, root_dir, directory, name=None, template="basic"):
-        if not self.check_project_dir(root_dir):
-            msg = "create-domain must be executed from project dir"
-            raise InvalidCommandContext(msg)
         domains_dir = os.path.join(root_dir, "domains")
         extra_context = self._create_context(root_dir, directory, name=name)
         for template_name in self.templates_map[template]:
@@ -68,9 +65,6 @@ class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
         self.makedir(themes_dir, f"theme-{template}", extra_context)
 
     def use_theme(self, root_dir, theme_name, domain_name=None):
-        if not self.check_project_dir(root_dir):
-            msg = "use-theme must be executed from project dir"
-            raise InvalidCommandContext(msg)
         key = "ui" if domain_name is None else domain_name
         data = self._load_defaults(root_dir)
         data[key] = theme_name
@@ -88,12 +82,6 @@ class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
             json.dump(data, f)
 
     def import_theme(self, root_dir, theme_file):
-        if not self.check_project_dir(root_dir):
-            msg = "import-theme must be executed from project dir"
-            raise InvalidCommandContext(msg)
-        self._extract_theme(root_dir, theme_file)
-
-    def _extract_theme(self, root_dir, theme_file):
         with zpf.ZipFile(theme_file, "r") as archive:
             self._assert_zip_contains_file(archive, "theme.py")
             for required in ("static", "templates"):

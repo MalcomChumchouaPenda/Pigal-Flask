@@ -13,14 +13,27 @@ def domain_manager(monkeypatch):
 
 
 @pytest.fixture
-def project_dir(tmp_path_factory, change_dir):
+def root_dir(tmp_path_factory, change_dir):
     # Given
     test_dir = tmp_path_factory.mktemp("test")
     with change_dir(test_dir):
         yield test_dir
 
 
-def test_calls_domain_manager_to_create_domain(domain_manager, project_dir):
+def test_calls_domain_manager_to_ensure_in_project(domain_manager, root_dir):
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(create_domain, ["my_domain"])
+
+    # Then
+    print("Output:", result.output)
+    print("Exception:", repr(result.exception))
+    domain_manager.ensure_in_project.assert_called_with(str(root_dir), "create-domain")
+
+
+def test_calls_domain_manager_to_create_domain(domain_manager, root_dir):
     # Given
     runner = CliRunner()
 
@@ -31,14 +44,14 @@ def test_calls_domain_manager_to_create_domain(domain_manager, project_dir):
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
     domain_manager.create_domain.assert_called_with(
-        str(project_dir),
+        str(root_dir),
         "my_domain",
         name=None,
         template="basic",
     )
 
 
-def test_calls_domain_manager_with_name(domain_manager, project_dir):
+def test_calls_domain_manager_with_name(domain_manager, root_dir):
     # Given
     runner = CliRunner()
 
@@ -49,14 +62,14 @@ def test_calls_domain_manager_with_name(domain_manager, project_dir):
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
     domain_manager.create_domain.assert_called_with(
-        str(project_dir),
+        str(root_dir),
         "my_domain",
         name="MyProject",
         template="basic",
     )
 
 
-def test_calls_domain_manager_with_template(domain_manager, project_dir):
+def test_calls_domain_manager_with_template(domain_manager, root_dir):
     # Given
     runner = CliRunner()
 
@@ -67,7 +80,7 @@ def test_calls_domain_manager_with_template(domain_manager, project_dir):
     print("Output:", result.output)
     print("Exception:", repr(result.exception))
     domain_manager.create_domain.assert_called_with(
-        str(project_dir),
+        str(root_dir),
         "my_domain",
         name=None,
         template="demo",
