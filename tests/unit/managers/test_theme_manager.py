@@ -59,76 +59,6 @@ def test_create_theme_makedir_within_root_dir(manager, root_dir):
 
 
 # ------------------------------------------------
-#  THEME CLEANNING
-# ------------------------------------------------
-
-
-@pytest.fixture
-def theme_dir(root_dir):
-    # Given
-    theme_dir = root_dir / "themes" / "my_theme"
-    theme_dir.mkdir(parents=True)
-    (theme_dir / "style.css").write_text("body {}")
-    return theme_dir
-
-
-def test_delete_theme_removes_theme_dir(manager, root_dir, theme_dir):
-    # When
-    manager.delete_theme(str(root_dir), "my_theme")
-
-    # Then
-    assert not theme_dir.exists()
-
-
-def test_delete_theme_runs_with_backup(manager, root_dir, theme_dir):
-    # Given
-    backup_dir = root_dir / "backups" / "my_theme"
-
-    # When
-    manager.delete_theme(str(root_dir), "my_theme", str(backup_dir))
-
-    # Then
-    assert not theme_dir.exists()
-    assert backup_dir.exists()
-    assert (backup_dir / "style.css").read_text() == "body {}"
-
-
-def test_delete_theme_fails_for_nonexistent_theme(manager, root_dir):
-    # When / Then
-    with pytest.raises(FileNotFoundError):
-        manager.delete_theme(str(root_dir), "my_theme")
-
-
-def test_delete_theme_stops_process_is_backup_already_exist(
-    manager, root_dir, theme_dir
-):
-    # Given
-    backup_dir = root_dir / "backups" / "my_theme"
-    backup_dir.mkdir(parents=True)
-
-    # When / Then
-    with pytest.raises(FileExistsError):
-        manager.delete_theme(str(root_dir), "my_theme", str(backup_dir))
-    assert theme_dir.exists()
-
-
-def test_delete_theme_preserves_theme_if_backup_fails(
-    manager, root_dir, theme_dir, monkeypatch
-):
-    # Given
-    def fail_backup(*args, **kwargs):
-        raise OSError("Backup failed")
-
-    backup_dir = root_dir / "backup"
-    monkeypatch.setattr("pigal_flask.managers.shutil.copytree", fail_backup)
-
-    # When / Then
-    with pytest.raises(OSError, match="Backup failed"):
-        manager.delete_theme(str(root_dir), "my_theme", str(backup_dir))
-    assert theme_dir.exists()
-
-
-# ------------------------------------------------
 #  THEME EXTRACTION
 # ------------------------------------------------
 
@@ -308,3 +238,118 @@ def test_use_theme_stores_with_domain_name(manager_before_use, project_dir):
 
     # Then
     assert '"demo": "any"' in defaults.read_text()
+
+
+# ------------------------------------------------
+#  THEME CLEANING
+# ------------------------------------------------
+
+
+@pytest.fixture
+def theme_dir(root_dir):
+    # Given
+    theme_dir = root_dir / "themes" / "my_theme"
+    theme_dir.mkdir(parents=True)
+    (theme_dir / "style.css").write_text("body {}")
+    return theme_dir
+
+
+def test_delete_theme_removes_theme_dir(manager, root_dir, theme_dir):
+    # When
+    manager.delete_theme(str(root_dir), "my_theme")
+
+    # Then
+    assert not theme_dir.exists()
+
+
+def test_delete_theme_runs_with_backup(manager, root_dir, theme_dir):
+    # Given
+    backup_dir = root_dir / "backups" / "my_theme"
+
+    # When
+    manager.delete_theme(str(root_dir), "my_theme", str(backup_dir))
+
+    # Then
+    assert not theme_dir.exists()
+    assert backup_dir.exists()
+    assert (backup_dir / "style.css").read_text() == "body {}"
+
+
+def test_delete_theme_fails_for_nonexistent_theme(manager, root_dir):
+    # When / Then
+    with pytest.raises(FileNotFoundError):
+        manager.delete_theme(str(root_dir), "my_theme")
+
+
+def test_delete_theme_stops_process_is_backup_already_exist(
+    manager, root_dir, theme_dir
+):
+    # Given
+    backup_dir = root_dir / "backups" / "my_theme"
+    backup_dir.mkdir(parents=True)
+
+    # When / Then
+    with pytest.raises(FileExistsError):
+        manager.delete_theme(str(root_dir), "my_theme", str(backup_dir))
+    assert theme_dir.exists()
+
+
+def test_delete_theme_preserves_theme_if_backup_fails(
+    manager, root_dir, theme_dir, monkeypatch
+):
+    # Given
+    def fail_backup(*args, **kwargs):
+        raise OSError("Backup failed")
+
+    backup_dir = root_dir / "backup"
+    monkeypatch.setattr("pigal_flask.managers.shutil.copytree", fail_backup)
+
+    # When / Then
+    with pytest.raises(OSError, match="Backup failed"):
+        manager.delete_theme(str(root_dir), "my_theme", str(backup_dir))
+    assert theme_dir.exists()
+
+
+# ------------------------------------------------
+#  THEME EXPORT
+# ------------------------------------------------
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_export_theme_creates_zipfile(manager, root_dir):
+    # Given
+    output = root_dir / "result" / "my_theme.zip"
+
+    # When
+    manager.export_theme(str(root_dir), "my_theme", str(output))
+
+    # Then
+    with zipfile.ZipFile(output) as archive:
+        assert "my_theme/style.css" in archive.namelist()
+        assert archive.read("my_theme/style.css") == b"body {}"
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_export_theme_runs_with_default_output(manager, root_dir):
+    # When
+    manager.export_theme(str(root_dir), "my_theme")
+
+    # Then
+    assert (root_dir / "my_theme.zip").is_file()
+
+
+def test_export_theme_fails_for_nonexistent_theme(manager, root_dir):
+    # When / Then
+    with pytest.raises(FileNotFoundError):
+        manager.export_theme(str(root_dir), "my_theme")
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_export_theme_stops_process_is_ouput_already_exist(manager, root_dir):
+    # Given
+    output = root_dir / "my_theme.zip"
+    output.touch()
+
+    # When / Then
+    with pytest.raises(FileExistsError):
+        manager.export_theme(str(root_dir), "my_theme", str(output))

@@ -77,3 +77,39 @@ def test_delete_theme_with_template():
     print("Exception:", repr(result.exception))
     assert result.exit_code == 0
     assert result.output == ""
+
+
+@pytest.fixture
+def theme_dir(project_dir):
+    # Given
+    theme_dir = project_dir / "themes" / "fake"
+    theme_dir.mkdir(parents=True)
+    return theme_dir
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_export_theme_with_minimal_args():
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(cli, ["export-theme", "fake"])
+
+    # Then
+    print("Exception:", repr(result.exception))
+    assert result.exit_code == 0
+    assert result.output == ""
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_export_theme_with_template():
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(cli, ["export-theme", "fake", "--output", "./foo.zip"])
+
+    # Then
+    print("Exception:", repr(result.exception))
+    assert result.exit_code == 0
+    assert result.output == ""

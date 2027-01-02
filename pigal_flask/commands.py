@@ -67,6 +67,15 @@ def use_theme(theme, domain):
     theme_manager.use_theme(root_dir, theme, domain_name=domain)
 
 
+@click.command("export-theme")
+@click.argument("directory")
+@click.option("-o", "--output", default=None)
+def export_theme(directory, output):
+    """Create new theme"""
+    root_dir = os.getcwd()
+    theme_manager.export_theme(root_dir, directory, output)
+
+
 @click.command("delete-theme")
 @click.argument("directory")
 @click.option("--backup", default=None)

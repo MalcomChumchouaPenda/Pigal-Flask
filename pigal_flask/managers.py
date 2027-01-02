@@ -154,3 +154,44 @@ class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
             if backup.exists():
                 shutil.rmtree(backup)
             raise
+
+    def export_theme(self, root_dir, theme_name, output=None):
+        root_dir = Path(root_dir).resolve()
+        theme_dir = self._find_theme_before_export(root_dir, theme_name)
+        output = self._prepare_output_path(output, root_dir, theme_name)
+        self._compress_theme_files(theme_dir, output)
+
+    def _find_theme_before_export(self, root_dir, theme_name):
+        themes_dir = root_dir / "themes"
+        if theme_name in (".", ".."):
+            raise ValueError("Invalid theme name.")
+        theme_dir = (themes_dir / theme_name).resolve()
+        if theme_dir.parent != themes_dir:
+            raise ValueError("Theme must be inside the themes directory.")
+        if not theme_dir.is_dir():
+            raise FileNotFoundError(f"Theme '{theme_name}' does not exist.")
+        return theme_dir
+
+    def _prepare_output_path(self, output, root_dir, theme_name):
+        if output is None:
+            output = root_dir / f"{theme_name}.zip"
+        output = Path(output).resolve()
+        if output.exists():
+            raise FileExistsError(f"Output already exists: {output}")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        return output
+
+    def _compress_theme_files(self, theme_dir, output):
+        try:
+            with zpf.ZipFile(output, "w", compression=zpf.ZIP_DEFLATED) as archive:
+                for filepath in theme_dir.rglob("*"):
+                    if filepath.is_symlink():
+                        msg = f"Symbolic links are not supported: {filepath}"
+                        raise ValueError(msg)
+                    if filepath.is_file():
+                        arcname = filepath.relative_to(theme_dir.parent)
+                        archive.write(filepath, arcname)
+        except Exception:
+            output.unlink(missing_ok=True)
+            raise
+        return output
