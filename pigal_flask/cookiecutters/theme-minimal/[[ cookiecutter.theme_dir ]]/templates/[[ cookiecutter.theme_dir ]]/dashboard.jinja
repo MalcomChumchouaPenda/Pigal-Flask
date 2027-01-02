@@ -1,0 +1,67 @@
+{% extends "[[ cookiecutter.theme_dir ]]/_base.jinja" %}
+
+{% block _body_content %}
+<div class="dashboard-layout">
+
+    <!-- Header -->
+    <header class="dashboard-header">
+
+        <div class="dashboard-header-inner">
+
+            <a class="site-brand"
+               href="{{ url_for('home.index') }}">
+                {{ config.PIGAL_PROJECT_NAME }}
+            </a>
+
+            <div class="dashboard-user">
+
+                <span class="dashboard-user-name">
+                    {{ api.current_user.name }}
+                </span>
+
+                <a href="{{ url_for('auth.logout') }}"
+                   class="button button-outline dashboard-logout">
+                    Déconnexion
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- Dashboard body -->
+    <div class="dashboard-body">
+
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+
+            <div class="dashboard-sidebar-title">
+                Navigation
+            </div>
+
+            <nav class="dashboard-navigation">
+
+                <ul class="dashboard-nav">
+                    {{ render_menus(ui.visible_menus('dashboard_primary_nav'), active_id) }}
+                    {{ render_menus(ui.visible_menus('dashboard_secondary_nav'), active_id) }}
+                    {{ render_menus(ui.visible_menus('dashboard_utility_nav'), active_id) }}
+                </ul>
+
+            </nav>
+
+        </aside>
+
+        <!-- Main content -->
+        <main class="dashboard-main">
+
+            {{ render_messages() }}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+{% endblock %}

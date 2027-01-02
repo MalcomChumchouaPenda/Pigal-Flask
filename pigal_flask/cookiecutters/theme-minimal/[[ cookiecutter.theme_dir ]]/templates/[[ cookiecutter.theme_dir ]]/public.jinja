@@ -1,0 +1,75 @@
+{% extends "[[ cookiecutter.theme_dir ]]/_base.jinja" %}
+
+{% block _body_content %}
+
+    <div class="site-layout">
+
+        <!-- Navigation -->
+        <header class="site-header">
+            <nav class="site-navbar">
+
+                <div class="site-container site-navbar-inner">
+
+                    <a class="site-brand"
+                       href="{{ url_for('home.index') }}">
+                        {{ config.PIGAL_PROJECT_NAME }}
+                    </a>
+
+                    <input type="checkbox"
+                           id="site-menu-toggle"
+                           class="site-menu-toggle">
+
+                    <label for="site-menu-toggle"
+                           class="site-menu-button"
+                           aria-label="Ouvrir ou fermer le menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </label>
+
+                    <div class="site-nav-content">
+
+                        <ul class="site-nav">
+                            {{ render_menus(ui.visible_menus('public_primary_nav'), active_id) }}
+                            {{ render_menus(ui.visible_menus('public_secondary_nav'), active_id) }}
+                            {{ render_menus(ui.visible_menus('public_utility_nav'), active_id) }}
+
+                            {% if api.authentication.has_authenticated_user() %}
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       href="{{ url_for('auth.logout') }}">
+                                        Déconnexion
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       href="{{ url_for('auth.login') }}">
+                                        Connexion
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+
+                    </div>
+
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main content -->
+        <main class="site-container site-main">
+            {{ render_messages() }}
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <div class="site-container">
+                <small>Powered by Pigal-Flask</small>
+            </div>
+        </footer>
+
+    </div>
+{% endblock %}
+

@@ -1,0 +1,66 @@
+{% macro render_menus(root, active_id=None) %}
+    {% for item in root.children %}
+        {% if item.children %}
+            {{ render_menu(item, active_id) }}
+        {% else %}
+            {{ render_link(item, active_id) }}
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
+
+
+{% macro render_menu(menu, active_id=None) %}
+    <li class="nav-item nav-menu">
+        <span class="nav-link nav-menu-label">
+            {{ menu.label }}
+        </span>
+
+        <ul class="nav-submenu">
+            {{ render_menus(menu, active_id) }}
+        </ul>
+    </li>
+{% endmacro %}
+
+
+{% macro render_link(link, active_id=None) %}
+    <li class="nav-item">
+        <a class="nav-link {{ 'active' if link.id == active_id else '' }}"
+           href="{{ url_for(link.endpoint) if link.endpoint else link.url | default('#') }}">
+            {{ link.label }}
+        </a>
+    </li>
+{% endmacro %}
+
+
+{% macro render_messages() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    {% set alert_type = {
+                        'message': 'info',
+                        'error': 'danger',
+                        'success': 'success',
+                        'warning': 'warning',
+                        'info': 'info',
+                        'danger': 'danger'
+                    }.get(category, 'info') %}
+
+                    <div class="flash-message flash-{{ alert_type }}"
+                         role="alert">
+
+                        <span>{{ message }}</span>
+
+                        <button type="button"
+                                class="flash-close"
+                                aria-label="Fermer"
+                                onclick="this.parentElement.remove()">
+                            &times;
+                        </button>
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+{% endmacro %}

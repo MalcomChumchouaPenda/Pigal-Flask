@@ -38,6 +38,16 @@ def create_domain(directory, name, template):
     domain_manager.create_domain(root_dir, directory, name=name, template=template)
 
 
+
+@click.command("create-theme")
+@click.argument("directory")
+@click.option("-t", "--template", default="minimal")
+def create_theme(directory, template):
+    """Create new theme"""
+    root_dir = os.getcwd()
+    theme_manager.create_theme(root_dir, directory, template)
+
+
 @click.command("import-theme")
 @click.argument("path")
 def import_theme(path):

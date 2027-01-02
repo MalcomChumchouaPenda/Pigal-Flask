@@ -1,0 +1,56 @@
+{% extends "[[ cookiecutter.theme_dir ]]/_base.jinja" %}
+
+{% block _body_content %}
+<div class="site-layout">
+
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="site-navbar">
+
+            <div class="site-container site-navbar-inner">
+
+                <a class="site-brand"
+                   href="{{ url_for('home.index') }}">
+                    {{ config.PIGAL_PROJECT_NAME }}
+                </a>
+
+                <input type="checkbox"
+                       id="site-menu-toggle"
+                       class="site-menu-toggle">
+
+                <label for="site-menu-toggle"
+                       class="site-menu-button"
+                       aria-label="Ouvrir ou fermer le menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </label>
+
+                <div class="site-nav-content">
+
+                    <ul class="site-nav">
+                        {{ render_menus(ui.visible_menus('auth_primary_nav')) }}
+                        {{ render_menus(ui.visible_menus('auth_utility_nav')) }}
+                    </ul>
+
+                </div>
+
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main content -->
+    <main class="site-container site-main">
+        {{ render_messages() }}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="site-container">
+            <small>Powered by PIGAL-Flask</small>
+        </div>
+    </footer>
+
+</div>
+{% endblock %}

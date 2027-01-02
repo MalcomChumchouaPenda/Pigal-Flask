@@ -60,7 +60,12 @@ class DomainManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin)
         }
 
 
-class ThemeManager(ProjectCheckerMixin):
+class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
+
+    def create_theme(self, root_dir, directory, template):
+        themes_dir = os.path.join(root_dir, "themes")
+        extra_context = {"theme_dir":directory}
+        self.makedir(themes_dir, f"theme-{template}", extra_context)
 
     def use_theme(self, root_dir, theme_name, domain_name=None):
         if not self.check_project_dir(root_dir):

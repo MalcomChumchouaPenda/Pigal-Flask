@@ -19,6 +19,14 @@ def test_extends_project_checker_mixin():
     assert issubclass(ThemeManager, ProjectCheckerMixin)
 
 
+def test_extends_project_builder_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectBuilderMixin
+
+    # When / Then
+    assert issubclass(ThemeManager, ProjectBuilderMixin)
+
+
 # ------------------------------------------------
 #  PROPERTIES
 # ------------------------------------------------
@@ -27,6 +35,27 @@ def test_extends_project_checker_mixin():
 @pytest.fixture
 def manager():
     return ThemeManager()
+
+
+# ------------------------------------------------
+#  THEME CREATION
+# ------------------------------------------------
+
+
+
+def test_create_theme_makedir_within_root_dir(manager):
+    # Given
+    manager.makedir = MagicMock()
+    root_dir = os.path.abspath("C:/demos")
+    themes_dir = os.path.join(root_dir, "themes")
+
+    # When
+    manager.create_theme(root_dir, "any", "some")
+
+    # Then
+    manager.makedir.assert_any_call(themes_dir, "theme-some", {"theme_dir": "any"})
+
+
 
 
 # ------------------------------------------------
