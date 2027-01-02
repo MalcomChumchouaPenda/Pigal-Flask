@@ -74,8 +74,7 @@ def model_view(db, model_cls):
 
 
 def test_is_accessible_calls_get_current_user_from_authentication(
-    model_view,
-    authentication,
+    model_view, authentication
 ):
     # When
     model_view.is_accessible()
@@ -85,8 +84,7 @@ def test_is_accessible_calls_get_current_user_from_authentication(
 
 
 def test_is_accessible_calls_is_authenticated_from_authentication(
-    model_view,
-    authentication,
+    model_view, authentication
 ):
     # Given
     user = MagicMock()
@@ -100,8 +98,7 @@ def test_is_accessible_calls_is_authenticated_from_authentication(
 
 
 def test_is_accessible_returns_is_authenticated_from_authentication(
-    model_view,
-    authentication,
+    model_view, authentication
 ):
     # When
     result = model_view.is_accessible()
@@ -135,10 +132,7 @@ def redirect(monkeypatch):
 
 
 def test_inaccessible_callback_redirects_to_authentication_view(
-    model_view,
-    redirect,
-    url_for,
-    request_,
+    model_view, redirect, url_for, request_
 ):
     # When
     result = model_view.inaccessible_callback(name="any")
