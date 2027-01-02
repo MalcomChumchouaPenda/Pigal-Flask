@@ -50,3 +50,6 @@ class InvalidTheme(ClickException):
     - a ``examples`` folder
 
     """
+    
+class InvalidDomain(ClickException):
+    pass

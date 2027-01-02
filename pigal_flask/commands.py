@@ -30,6 +30,10 @@ def create_project(directory, name, version, template):
     )
 
 
+#
+#  Domain commands
+#
+
 @click.command("create-domain")
 @click.argument("directory")
 @click.option("-n", "--name", default=None)
@@ -40,6 +44,51 @@ def create_domain(directory, name, template):
     domain_manager.ensure_in_project(root_dir, "create-domain")
     domain_manager.create_domain(root_dir, directory, name=name, template=template)
 
+
+@click.command("import-domain")
+@click.argument("path")
+def import_domain(path):
+    """Import new domain"""
+    root_dir = os.getcwd()
+    domain_manager.ensure_in_project(root_dir, "import-domain")
+    domain_manager.import_domain(root_dir, path)
+
+@click.command("export-domain")
+@click.argument("directory")
+@click.option("-o", "--output", default=None)
+def export_domain(directory, output):
+    """Create new domain"""
+    root_dir = os.getcwd()
+    domain_manager.ensure_in_project(root_dir, "export-domain")
+    domain_manager.export_domain(root_dir, directory, output)
+
+
+@click.command("delete-domain")
+@click.argument("directory")
+@click.option("--backup", default=None)
+def delete_domain(directory, backup):
+    """Create new domain"""
+    root_dir = os.getcwd()
+    domain_manager.ensure_in_project(root_dir, "delete-domain")
+    domain_manager.delete_domain(root_dir, directory, backup)
+
+
+@click.command("list-domains")
+def list_domains():
+    """Create new domain"""
+    root_dir = os.getcwd()
+    domain_manager.ensure_in_project(root_dir, "list-domains")
+    domains = domain_manager.list_domains(root_dir)
+    if not domains:
+        click.echo("No domain available.")
+        return
+    click.echo("Available domains:\n")
+    for domain in domains:
+        click.echo(f"\t{domain}")
+
+#
+#  Theme commands
+#
 
 @click.command("create-theme")
 @click.argument("directory")

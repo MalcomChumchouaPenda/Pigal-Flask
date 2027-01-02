@@ -8,7 +8,12 @@ def cli():
 
 
 cli.add_command(commands.create_project)
+
 cli.add_command(commands.create_domain)
+cli.add_command(commands.import_domain)
+cli.add_command(commands.export_domain)
+cli.add_command(commands.delete_domain)
+cli.add_command(commands.list_domains)
 
 
 cli.add_command(commands.create_theme)

@@ -3,7 +3,7 @@ import json
 import shutil
 import zipfile as zpf
 from pathlib import Path
-from .exceptions import InvalidTheme
+from .exceptions import InvalidTheme, InvalidDomain
 from .mixins import NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
 
 
@@ -56,6 +56,107 @@ class DomainManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin)
             "project_name": os.path.basename(root_dir),
         }
 
+    def import_domain(self, root_dir, domain_file):
+        with zpf.ZipFile(domain_file, "r") as archive:
+            for required in ("static", "templates"):
+                self._assert_zip_contains_folder(archive, required)
+            domains_dir = os.path.join(root_dir, "domains")
+            archive.extractall(domains_dir)
+
+    @classmethod
+    def _assert_zip_contains_folder(cls, archive, required):
+        for name in archive.namelist():
+            if required in name:
+                return
+        basename = os.path.basename(archive.filename)
+        msg = f"{basename} has no {required} folder"
+        raise InvalidDomain(msg)
+
+    def delete_domain(self, root_dir, domain_name, backup=None):
+        root_dir = Path(root_dir).resolve()
+        domain_dir = self._find_domain_before_remove(root_dir, domain_name)
+        if backup is not None:
+            self._backup_domain_before_remove(backup, domain_dir)
+        shutil.rmtree(domain_dir)
+
+    def _find_domain_before_remove(self, root_dir, domain_name):
+        domains_dir = root_dir / "domains"
+        if domain_name in (".", ".."):
+            raise ValueError("Invalid domain name.")
+        # Prevent directory traversal and symlink escapes.
+        domain_dir = (domains_dir / domain_name).resolve()
+        if domain_dir.parent != domains_dir:
+            raise ValueError("Theme must be inside the domains directory.")
+        if not domain_dir.is_dir():
+            raise FileNotFoundError(f"Theme '{domain_name}' does not exist.")
+        return domain_dir
+
+    def _backup_domain_before_remove(self, backup, domain_dir):
+        backup = Path(backup).resolve()
+        # Prevent recursive copies and accidental deletion of backups.
+        if backup == domain_dir or backup in domain_dir.parents:
+            raise ValueError("Invalid backup path.")
+        if domain_dir in backup.parents:
+            raise ValueError("Backup cannot be inside the domain directory.")
+        if backup.exists():
+            raise FileExistsError(f"Backup path already exists: {backup}")
+        try:
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(domain_dir, backup)
+        except Exception:
+            if backup.exists():
+                shutil.rmtree(backup)
+            raise
+
+    def export_domain(self, root_dir, domain_name, output=None):
+        root_dir = Path(root_dir).resolve()
+        domain_dir = self._find_domain_before_export(root_dir, domain_name)
+        output = self._prepare_output_path(output, root_dir, domain_name)
+        self._compress_domain_files(domain_dir, output)
+
+    def _find_domain_before_export(self, root_dir, domain_name):
+        domains_dir = root_dir / "domains"
+        if domain_name in (".", ".."):
+            raise ValueError("Invalid domain name.")
+        domain_dir = (domains_dir / domain_name).resolve()
+        if domain_dir.parent != domains_dir:
+            raise ValueError("Theme must be inside the domains directory.")
+        if not domain_dir.is_dir():
+            raise FileNotFoundError(f"Theme '{domain_name}' does not exist.")
+        return domain_dir
+
+    def _prepare_output_path(self, output, root_dir, domain_name):
+        if output is None:
+            output = root_dir / f"{domain_name}.zip"
+        output = Path(output).resolve()
+        if output.exists():
+            raise FileExistsError(f"Output already exists: {output}")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        return output
+
+    def _compress_domain_files(self, domain_dir, output):
+        try:
+            with zpf.ZipFile(output, "w", compression=zpf.ZIP_DEFLATED) as archive:
+                for filepath in domain_dir.rglob("*"):
+                    if filepath.is_symlink():
+                        msg = f"Symbolic links are not supported: {filepath}"
+                        raise ValueError(msg)
+                    if filepath.is_file():
+                        arcname = filepath.relative_to(domain_dir.parent)
+                        archive.write(filepath, arcname)
+        except Exception:
+            output.unlink(missing_ok=True)
+            raise
+        return output
+
+    def list_domains(self, root_dir):
+        domains_dir = Path(root_dir) / "domains"
+        return sorted(
+            path.name
+            for path in domains_dir.iterdir()
+            if path.is_dir() and not path.is_symlink()
+        )
+    
 
 class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
 
