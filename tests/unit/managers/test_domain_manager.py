@@ -102,12 +102,12 @@ def test_create_domain_creates_extra_context(manager_before_creation):
 @pytest.mark.parametrize(
     "template, expected",
     [
-        ("basic", "ui"),
-        ("standard", "db"),
-        ("api", "api"),
-        ("full", "ui"),
-        ("full", "db"),
-        ("full", "api"),
+        ("basic", "domain-ui"),
+        ("standard", "domain-db"),
+        ("api", "domain-api"),
+        ("full", "domain-ui"),
+        ("full", "domain-db"),
+        ("full", "domain-api"),
     ],
 )
 def test_create_domain_creates_module_dir(manager_before_creation, template, expected):

@@ -20,8 +20,8 @@ class ProjectManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
         theme_context = {"theme_dir": "base"}
         extra_context = self.create_context(directory, version, name=name)
         self.makedir(root_dir, f"project-{template}", extra_context)
-        self.makedir(domains_dir, "auth", extra_context, replace=True)
-        self.makedir(domains_dir, "home", extra_context, replace=True)
+        self.makedir(domains_dir, "domain-auth", extra_context, replace=True)
+        self.makedir(domains_dir, "domain-home", extra_context, replace=True)
         self.makedir(themes_dir, "theme-bootstrap", theme_context, replace=True)
 
     def create_context(self, directory, version, name=None):
@@ -45,10 +45,10 @@ class ProjectManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
 class DomainManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin):
 
     templates_map = {
-        "basic": ["ui"],
-        "standard": ["db"],
-        "api": ["api"],
-        "full": ["ui", "db", "api"],
+        "basic": ["domain-ui"],
+        "standard": ["domain-db"],
+        "api": ["domain-api"],
+        "full": ["domain-ui", "domain-db", "domain-api"],
     }
 
     def create_domain(self, root_dir, directory, name=None, template="basic"):

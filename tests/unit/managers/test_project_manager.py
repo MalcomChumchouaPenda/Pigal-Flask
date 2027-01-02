@@ -124,7 +124,7 @@ def test_create_project_makedir_with_factory_template(manager_before_creation):
     manager.makedir.assert_any_call(root_dir, "project-factory", {"x": 0})
 
 
-@pytest.mark.parametrize("domain", ["auth", "home"])
+@pytest.mark.parametrize("domain", ["domain-auth", "domain-home"])
 def test_create_project_makedir_for_default_domains(manager_before_creation, domain):
     # Given
     manager = manager_before_creation
