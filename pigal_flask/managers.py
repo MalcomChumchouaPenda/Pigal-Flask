@@ -3,7 +3,7 @@ import json
 import shutil
 import zipfile as zpf
 from cookiecutter.main import cookiecutter
-from .exceptions import InvalidCommandContext, InvalidThemeFile
+from .exceptions import InvalidCommandContext, InvalidTheme
 from .mixins import NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
 
 
@@ -103,7 +103,7 @@ class ThemeManager(ProjectCheckerMixin):
                 return
         basename = os.path.basename(archive.filename)
         msg = f"{basename} has no {required} file"
-        raise InvalidThemeFile(msg)
+        raise InvalidTheme(msg)
 
     @classmethod
     def _assert_zip_contains_folder(cls, archive, required):
@@ -112,4 +112,4 @@ class ThemeManager(ProjectCheckerMixin):
                 return
         basename = os.path.basename(archive.filename)
         msg = f"{basename} has no {required} folder"
-        raise InvalidThemeFile(msg)
+        raise InvalidTheme(msg)

@@ -34,7 +34,7 @@ class InvalidCommandContext(ClickException):
     """
 
 
-class InvalidThemeFile(ClickException):
+class InvalidTheme(ClickException):
     """This exception is raised if a theme file does not contains one of
     the following folders or files:
 

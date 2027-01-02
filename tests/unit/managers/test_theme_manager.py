@@ -3,7 +3,7 @@ import zipfile
 import pytest
 from unittest.mock import MagicMock
 from pigal_flask.managers import ThemeManager
-from pigal_flask.exceptions import InvalidCommandContext, InvalidThemeFile
+from pigal_flask.exceptions import InvalidCommandContext, InvalidTheme
 
 
 # ------------------------------------------------
@@ -76,7 +76,7 @@ def test_extract_theme_fails_if_theme_zip_has_no_theme_file(manager, project_dir
 
     # When / Then
     match_ = "bad_theme.zip has no theme.py file"
-    with pytest.raises(InvalidThemeFile, match=match_):
+    with pytest.raises(InvalidTheme, match=match_):
         manager._extract_theme(str(project_dir), str(zip_path))
 
 
@@ -89,7 +89,7 @@ def test_extract_theme_fails_if_theme_zip_has_no_static_dir(manager, project_dir
 
     # When / Then
     match_ = "bad_theme.zip has no static folder"
-    with pytest.raises(InvalidThemeFile, match=match_):
+    with pytest.raises(InvalidTheme, match=match_):
         manager._extract_theme(str(project_dir), str(zip_path))
 
 
@@ -102,7 +102,7 @@ def test_extract_theme_fails_if_theme_zip_has_no_templates_dir(manager, project_
 
     # When / Then
     match_ = "bad_theme.zip has no templates folder"
-    with pytest.raises(InvalidThemeFile, match=match_):
+    with pytest.raises(InvalidTheme, match=match_):
         manager._extract_theme(str(project_dir), str(zip_path))
 
 
