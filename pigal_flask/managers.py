@@ -2,7 +2,7 @@ import os
 import json
 import shutil
 import zipfile as zpf
-from cookiecutter.main import cookiecutter
+from pathlib import Path
 from .exceptions import InvalidCommandContext, InvalidTheme
 from .mixins import NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
 
@@ -64,7 +64,7 @@ class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
 
     def create_theme(self, root_dir, directory, template):
         themes_dir = os.path.join(root_dir, "themes")
-        extra_context = {"theme_dir":directory}
+        extra_context = {"theme_dir": directory}
         self.makedir(themes_dir, f"theme-{template}", extra_context)
 
     def use_theme(self, root_dir, theme_name, domain_name=None):
@@ -118,3 +118,39 @@ class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
         basename = os.path.basename(archive.filename)
         msg = f"{basename} has no {required} folder"
         raise InvalidTheme(msg)
+
+    def delete_theme(self, root_dir, theme_name, backup=None):
+        root_dir = Path(root_dir).resolve()
+        theme_dir = self._find_theme_before_remove(root_dir, theme_name)
+        if backup is not None:
+            self._backup_theme_before_remove(backup, theme_dir)
+        shutil.rmtree(theme_dir)
+
+    def _find_theme_before_remove(self, root_dir, theme_name):
+        themes_dir = root_dir / "themes"
+        if theme_name in (".", ".."):
+            raise ValueError("Invalid theme name.")
+        # Prevent directory traversal and symlink escapes.
+        theme_dir = (themes_dir / theme_name).resolve()
+        if theme_dir.parent != themes_dir:
+            raise ValueError("Theme must be inside the themes directory.")
+        if not theme_dir.is_dir():
+            raise FileNotFoundError(f"Theme '{theme_name}' does not exist.")
+        return theme_dir
+
+    def _backup_theme_before_remove(self, backup, theme_dir):
+        backup = Path(backup).resolve()
+        # Prevent recursive copies and accidental deletion of backups.
+        if backup == theme_dir or backup in theme_dir.parents:
+            raise ValueError("Invalid backup path.")
+        if theme_dir in backup.parents:
+            raise ValueError("Backup cannot be inside the theme directory.")
+        if backup.exists():
+            raise FileExistsError(f"Backup path already exists: {backup}")
+        try:
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(theme_dir, backup)
+        except Exception:
+            if backup.exists():
+                shutil.rmtree(backup)
+            raise

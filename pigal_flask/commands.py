@@ -38,7 +38,6 @@ def create_domain(directory, name, template):
     domain_manager.create_domain(root_dir, directory, name=name, template=template)
 
 
-
 @click.command("create-theme")
 @click.argument("directory")
 @click.option("-t", "--template", default="minimal")
@@ -66,3 +65,12 @@ def use_theme(theme, domain):
         theme_manager.use_theme(root_dir, theme)
         return
     theme_manager.use_theme(root_dir, theme, domain_name=domain)
+
+
+@click.command("delete-theme")
+@click.argument("directory")
+@click.option("--backup", default=None)
+def delete_theme(directory, backup):
+    """Create new theme"""
+    root_dir = os.getcwd()
+    theme_manager.delete_theme(root_dir, directory, backup)

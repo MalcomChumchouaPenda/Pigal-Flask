@@ -1,4 +1,3 @@
-
 import pytest
 from click.testing import CliRunner
 from pigal_flask.__main__ import cli
@@ -16,7 +15,6 @@ def project_dir(tmp_path, monkeypatch):
     return project_dir
 
 
-
 @pytest.mark.usefixtures("project_dir")
 def test_create_theme_with_minimal_args():
     # Given
@@ -26,10 +24,9 @@ def test_create_theme_with_minimal_args():
     result = runner.invoke(cli, ["create-theme", "any"])
 
     # Then
+    print("Exception:", repr(result.exception))
     assert result.exit_code == 0
     assert result.output == ""
-
-
 
 
 @pytest.mark.usefixtures("project_dir")
@@ -41,5 +38,42 @@ def test_create_theme_with_template():
     result = runner.invoke(cli, ["create-theme", "any", "--template", "bootstrap"])
 
     # Then
+    print("Exception:", repr(result.exception))
+    assert result.exit_code == 0
+    assert result.output == ""
+
+
+@pytest.fixture
+def theme_dir(project_dir):
+    # Given
+    theme_dir = project_dir / "themes" / "fake"
+    theme_dir.mkdir(parents=True)
+    return theme_dir
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_delete_theme_with_minimal_args():
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(cli, ["delete-theme", "fake"])
+
+    # Then
+    print("Exception:", repr(result.exception))
+    assert result.exit_code == 0
+    assert result.output == ""
+
+
+@pytest.mark.usefixtures("theme_dir")
+def test_delete_theme_with_template():
+    # Given
+    runner = CliRunner()
+
+    # When
+    result = runner.invoke(cli, ["delete-theme", "fake", "--backup", "./foo"])
+
+    # Then
+    print("Exception:", repr(result.exception))
     assert result.exit_code == 0
     assert result.output == ""
