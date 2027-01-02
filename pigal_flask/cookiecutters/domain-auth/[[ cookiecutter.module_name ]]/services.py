@@ -1,15 +1,16 @@
 from flask import session
 from werkzeug.security import check_password_hash, generate_password_hash
-from pigal_flask.mixins import AppSecurityMixin
+from pigal_flask.mixins import AppSecurityMixin, ProjectLoaderMixin
 from app.extensions import db
 from .models import User, Role, Permission
 
 
-class AppSecurity(AppSecurityMixin):
+class AppSecurity(AppSecurityMixin, ProjectLoaderMixin):
 
     SESSION_KEY = "user_id"
 
-    # Default user
+    def init_security_options(self, options):
+        pass
 
     def create_default_user(self, user_id, password, **kwargs):
         user = db.session.get(User, user_id)
