@@ -153,3 +153,43 @@ def test_create_project_makedir_for_base_theme(manager_before_creation):
     manager.makedir.assert_any_call(
         themes_dir, "theme-bootstrap", {"theme_dir": "base"}, replace=True
     )
+
+
+# ------------------------------------------------
+#  DB USER CREATION
+# ------------------------------------------------
+
+CONFIG_CODE = """
+    \nclass Config:
+    \n    PIGAL_DB_AUTHENTICATION_CLASS = "security.DBSecurity"
+"""
+
+SECURITY_CODE = """
+    \nclass DBSecurity:
+    \n    def create_default_user(self, name, pwd):
+    \n        return name, pwd, "success"
+"""
+
+
+@pytest.fixture
+def project_dir(tmp_path, monkeypatch):
+    # Given
+    project_dir = tmp_path / "project"
+    project_dir.mkdir()
+    (project_dir / "app").mkdir()
+    (project_dir / "__init__.py").touch()
+    (project_dir / "app/config.py").write_text(CONFIG_CODE)
+    (project_dir / "security.py").write_text(SECURITY_CODE)
+    monkeypatch.syspath_prepend(str(project_dir))
+    return project_dir
+
+
+def test_create_dbuser_by_using_configured_db_auth(manager, project_dir):
+    # Given
+    manager.project_dir = project_dir
+
+    # When
+    result = manager.create_dbuser("admin", "secret")
+
+    # Then
+    assert result == ("admin", "secret", "success")

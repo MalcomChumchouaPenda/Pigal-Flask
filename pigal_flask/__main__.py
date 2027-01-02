@@ -8,6 +8,7 @@ def cli():
 
 
 cli.add_command(commands.create_project)
+cli.add_command(commands.create_dbuser)
 
 cli.add_command(commands.create_domain)
 cli.add_command(commands.import_domain)

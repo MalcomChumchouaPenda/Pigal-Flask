@@ -1,8 +1,11 @@
 import os
+import sys
 import json
 import shutil
 import zipfile as zpf
 from pathlib import Path
+from importlib import import_module
+from werkzeug.utils import import_string
 from .exceptions import InvalidTheme, InvalidDomain
 from .mixins import NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
 
@@ -10,12 +13,7 @@ from .mixins import NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
 class ProjectManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin):
 
     def create_project(
-        self,
-        root_dir,
-        directory,
-        version,
-        name=None,
-        template="instance",
+        self, root_dir, directory, version, name=None, template="instance"
     ):
         domains_dir = os.path.join(root_dir, directory, "domains")
         themes_dir = os.path.join(root_dir, directory, "themes")
@@ -32,6 +30,16 @@ class ProjectManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
             "project_name": name or self.to_camel_case(directory),
             "project_version": version,
         }
+
+    def create_dbuser(self, name, password):
+        project_dir = self.project_dir
+        if project_dir not in sys.path:
+            sys.path.append(project_dir)
+        config_module = import_module("app.config")
+        config = config_module.Config()
+        auth_class = import_string(config.PIGAL_DB_AUTHENTICATION_CLASS)
+        auth = auth_class()
+        return auth.create_default_user(name, password)
 
 
 class DomainManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin):
@@ -156,7 +164,7 @@ class DomainManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin)
             for path in domains_dir.iterdir()
             if path.is_dir() and not path.is_symlink()
         )
-    
+
 
 class ThemeManager(ProjectCheckerMixin, ProjectBuilderMixin):
 

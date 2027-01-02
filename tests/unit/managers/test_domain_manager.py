@@ -129,7 +129,6 @@ def test_create_domain_creates_module_dir(manager_before_creation, template, exp
 # ------------------------------------------------
 
 
-
 @pytest.fixture
 def root_dir(tmp_path, monkeypatch):
     # Given
@@ -159,7 +158,6 @@ def test_import_domain_into_domains_dir(manager, root_dir, domain_zip):
     # Then
     assert os.path.isfile(expected_dir / "static/any.css")
     assert os.path.isfile(expected_dir / "templates/any.html")
-
 
 
 def test_import_domain_fails_if_domain_zip_has_no_static_dir(manager, root_dir):

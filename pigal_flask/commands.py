@@ -9,6 +9,8 @@ project_manager = ProjectManager()
 domain_manager = DomainManager()
 theme_manager = ThemeManager()
 
+# Project commands
+
 
 @click.command("create-project")
 @click.argument("directory")
@@ -30,9 +32,23 @@ def create_project(directory, name, version, template):
     )
 
 
+@click.command("create-dbuser")
+@click.argument("name")
+@click.argument("password")
+def create_dbuser(name, password):
+    """
+    Create new project
+    """
+    root_dir = os.getcwd()
+    project_manager.project_dir = root_dir
+    project_manager.ensure_in_project(root_dir, "create-dbuser")
+    project_manager.create_dbuser(name, password)
+
+
 #
 #  Domain commands
 #
+
 
 @click.command("create-domain")
 @click.argument("directory")
@@ -52,6 +68,7 @@ def import_domain(path):
     root_dir = os.getcwd()
     domain_manager.ensure_in_project(root_dir, "import-domain")
     domain_manager.import_domain(root_dir, path)
+
 
 @click.command("export-domain")
 @click.argument("directory")
@@ -86,9 +103,11 @@ def list_domains():
     for domain in domains:
         click.echo(f"\t{domain}")
 
+
 #
 #  Theme commands
 #
+
 
 @click.command("create-theme")
 @click.argument("directory")

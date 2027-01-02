@@ -135,5 +135,3 @@ def test_list_domains_with_available_domains():
     assert result.exit_code == 0
     assert "Available domains:\n" in result.output
     assert "\tfake" in result.output
-
-
