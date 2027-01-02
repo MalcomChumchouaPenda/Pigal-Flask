@@ -21,7 +21,7 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
         credentials = {"name": username, "password": password}
-        if not api.authentication.login(credentials):
+        if not api.security.login(credentials):
             flash("invalid username or password", "danger")
             return render_template("auth/login.jinja")
         next_url = request.args.get("next")
@@ -31,5 +31,5 @@ def login():
 
 @bp.route("/logout")
 def logout():
-    api.authentication.logout()
+    api.security.logout()
     return redirect(url_for("auth.login"))

@@ -8,6 +8,6 @@ from .security import (
     RBACAccessControllerMixin,
     RBACErrorHandlerMixin,
     HTTPErrorHandlerMixin,
-    AuthenticationServiceMixin,
-    AuthorizationServiceMixin,
+    DBSecurityMixin,
+    AppSecurityMixin,
 )

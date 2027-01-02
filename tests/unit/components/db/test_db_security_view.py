@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from pigal_flask.components.db import DBAuthenticationView
+from pigal_flask.components.db import DBSecurityView
 
 
 # ---------------------------------------------------
@@ -13,7 +13,7 @@ def test_extends_sqla_model_view():
     from flask_admin import BaseView
 
     # When / Then
-    assert issubclass(DBAuthenticationView, BaseView)
+    assert issubclass(DBSecurityView, BaseView)
 
 
 # ---------------------------------------------------
@@ -24,7 +24,7 @@ def test_extends_sqla_model_view():
 @pytest.fixture
 def view():
     # Given
-    return DBAuthenticationView()
+    return DBSecurityView()
 
 
 def test_has_default_name(view):
@@ -34,7 +34,7 @@ def test_has_default_name(view):
 
 def test_has_default_endpoint(view):
     # When / Then
-    assert view.endpoint == "db_authentication_view"
+    assert view.endpoint == "db_security_view"
 
 
 def test_has_default_url(view):
@@ -87,7 +87,7 @@ def test_index_redirects_to_admin_index_with_authenticated_user(
     url_for,
 ):
     # Given
-    db.authentication.has_authenticated_user.return_value = True
+    db.security.has_authenticated_user.return_value = True
 
     # When
     with app.app_context():
@@ -107,14 +107,14 @@ def test_index_redirects_to_login_endpoint_with_unauthenticated_user(
     url_for,
 ):
     # Given
-    db.authentication.has_authenticated_user.return_value = False
+    db.security.has_authenticated_user.return_value = False
 
     # When
     with app.app_context():
         html = view.index()
 
     # Then
-    url_for.assert_called_once_with("db_authentication_view.login")
+    url_for.assert_called_once_with("db_security_view.login")
     redirect.assert_called_with(url_for.return_value)
     assert redirect.return_value is html
 
@@ -156,7 +156,7 @@ def test_login_redirects_to_admin_index_if_login_success(
 ):
     # Given
     request_.method = "POST"
-    db.authentication.login.return_value = True
+    db.security.login.return_value = True
 
     # When
     with app.app_context():
@@ -186,7 +186,7 @@ def test_login_renders_admin_login_html_if_login_fails(
     # Given
     view.render = MagicMock()
     request_.method = "POST"
-    db.authentication.login.return_value = False
+    db.security.login.return_value = False
 
     # When
     with app.app_context():
@@ -205,14 +205,14 @@ def test_login_renders_admin_login_html_if_login_fails(
 
 def test_logout_redirects_to_admin_index(view, app, db, redirect, url_for):
     # Given
-    authentication = db.authentication
+    security = db.security
 
     # When
     with app.app_context():
         html = view.logout()
 
     # Then
-    authentication.logout.assert_called_once()
+    security.logout.assert_called_once()
     url_for.assert_called_once_with("admin.index")
     redirect.assert_called_with(url_for.return_value)
     assert redirect.return_value is html

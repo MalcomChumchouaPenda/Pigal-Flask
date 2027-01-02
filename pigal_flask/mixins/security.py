@@ -53,9 +53,9 @@ class RBACAccessControllerMixin:
         @wraps(func)
         def wrapper(*args, **kwargs):
             extensions = current_app.extensions
-            authentication = extensions["api"].authentication
-            user = authentication.get_current_user()
-            if not authentication.is_authenticated(user):
+            security = extensions["api"].security
+            user = security.get_current_user()
+            if not security.is_authenticated(user):
                 error_handler = extensions[self.rbac_error_handler_id]
                 return error_handler.handle_unauthenticated()
             return func(*args, **kwargs)
@@ -68,13 +68,12 @@ class RBACAccessControllerMixin:
             @wraps(func)
             def wrapper(*args, **kwargs):
                 extensions = current_app.extensions
-                authentication = extensions["api"].authentication
-                user = authentication.get_current_user()
-                if not authentication.is_authenticated(user):
+                security = extensions["api"].security
+                user = security.get_current_user()
+                if not security.is_authenticated(user):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
-                authorization = extensions["api"].authorization
-                if not authorization.has_roles(user, *roles):
+                if not security.has_roles(user, *roles):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
@@ -89,13 +88,12 @@ class RBACAccessControllerMixin:
             @wraps(func)
             def wrapper(*args, **kwargs):
                 extensions = current_app.extensions
-                authentication = extensions["api"].authentication
-                user = authentication.get_current_user()
-                if not authentication.is_authenticated(user):
+                security = extensions["api"].security
+                user = security.get_current_user()
+                if not security.is_authenticated(user):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_unauthenticated()
-                authorization = extensions["api"].authorization
-                if not authorization.has_permissions(user, *permissions):
+                if not security.has_permissions(user, *permissions):
                     error_handler = extensions[self.rbac_error_handler_id]
                     return error_handler.handle_access_denied()
                 return func(*args, **kwargs)
@@ -106,7 +104,7 @@ class RBACAccessControllerMixin:
         return decorator
 
 
-class AuthenticationServiceMixin(ABC):
+class DBSecurityMixin(ABC):
 
     #
     # Default users
@@ -139,7 +137,37 @@ class AuthenticationServiceMixin(ABC):
         return self.is_authenticated(user)
 
 
-class AuthorizationServiceMixin(ABC):
+class AppSecurityMixin(ABC):
+
+    #
+    # Default users
+    #
+    @abstractmethod
+    def create_default_user(self, user_id, password, **kwargs):
+        pass
+
+    #
+    # Authentication methods
+    #
+    @abstractmethod
+    def login(self, credentials):
+        pass
+
+    @abstractmethod
+    def logout(self):
+        pass
+
+    @abstractmethod
+    def get_current_user(self):
+        pass
+
+    @abstractmethod
+    def is_authenticated(self, user_id):
+        pass
+
+    def has_authenticated_user(self):
+        user = self.get_current_user()
+        return self.is_authenticated(user)
 
     #
     # Default roles/permissions

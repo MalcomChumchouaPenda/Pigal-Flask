@@ -62,7 +62,7 @@ def test_require_login_allows_authenticated_user(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
     api = current_app.extensions["api"]
-    api.authentication.is_authenticated.return_value = True
+    api.security.is_authenticated.return_value = True
 
     # When
     @mixin.require_login
@@ -77,7 +77,7 @@ def test_require_login_rejects_anonymous(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
     api = current_app.extensions["api"]
-    api.authentication.is_authenticated.return_value = False
+    api.security.is_authenticated.return_value = False
     error_handler = current_app.extensions["err_handler"]
     error_handler.handle_unauthenticated.return_value = "Login please"
 
@@ -107,8 +107,8 @@ def test_accept_roles_allows_authorized_user(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
     api = current_app.extensions["api"]
-    api.authentication.is_authenticated.return_value = True
-    api.authorization.has_roles.return_value = True
+    api.security.is_authenticated.return_value = True
+    api.security.has_roles.return_value = True
     error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 
@@ -125,8 +125,8 @@ def test_accept_roles_rejects_missing_role(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
     api = current_app.extensions["api"]
-    api.authentication.is_authenticated.return_value = True
-    api.authorization.has_roles.return_value = False
+    api.security.is_authenticated.return_value = True
+    api.security.has_roles.return_value = False
     error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 
@@ -156,8 +156,8 @@ def test_accept_permissions_allows_authorized_user(configured_mixin, current_app
     # Given
     mixin = configured_mixin
     api = current_app.extensions["api"]
-    api.authentication.is_authenticated.return_value = True
-    api.authorization.has_permissions.return_value = True
+    api.security.is_authenticated.return_value = True
+    api.security.has_permissions.return_value = True
     error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 
@@ -174,8 +174,8 @@ def test_accept_permissions_rejects_missing_role(configured_mixin, current_app):
     # Given
     mixin = configured_mixin
     api = current_app.extensions["api"]
-    api.authentication.is_authenticated.return_value = True
-    api.authorization.has_permissions.return_value = False
+    api.security.is_authenticated.return_value = True
+    api.security.has_permissions.return_value = False
     error_handler = current_app.extensions["err_handler"]
     error_handler.handle_access_denied.return_value = "No permission"
 

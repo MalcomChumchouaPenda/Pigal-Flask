@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
 from flask import current_app, request, flash, url_for, redirect
-from flask_admin import Admin, BaseView, expose
+from flask_admin import BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from sqlalchemy.orm import DeclarativeBase, declared_attr
-from ..mixins import AuthenticationServiceMixin, ProjectLoaderMixin, NameProviderMixin
+from ..mixins import DBSecurityMixin, ProjectLoaderMixin, NameProviderMixin
 
 
 class DBModel(NameProviderMixin, DeclarativeBase):
@@ -37,27 +37,27 @@ class DBModelView(ModelView):
 
     def is_accessible(self):
         db = current_app.extensions["db"]
-        user = db.authentication.get_current_user()
-        return db.authentication.is_authenticated(user)
+        user = db.security.get_current_user()
+        return db.security.is_authenticated(user)
 
     def inaccessible_callback(self, name, **kwargs):
-        return redirect(url_for("db_authentication_view.login", next=request.url))
+        return redirect(url_for("db_security_view.login", next=request.url))
 
 
-class DBAuthenticationView(BaseView):
+class DBSecurityView(BaseView):
 
     def __init__(self, **kwargs):
         kwargs["name"] = ".."
-        kwargs["endpoint"] = "db_authentication_view"
+        kwargs["endpoint"] = "db_security_view"
         kwargs["url"] = "/admin/auth"
         super().__init__(**kwargs)
 
     @expose("/")
     def index(self):
         db = current_app.extensions["db"]
-        if db.authentication.has_authenticated_user():
+        if db.security.has_authenticated_user():
             return redirect(url_for("admin.index"))
-        return redirect(url_for("db_authentication_view.login"))
+        return redirect(url_for("db_security_view.login"))
 
     @expose("/login", methods=("GET", "POST"))
     def login(self):
@@ -66,7 +66,7 @@ class DBAuthenticationView(BaseView):
             password = request.form.get("password", "")
             credentials = {"user_id": username, "password": password}
             db = current_app.extensions["db"]
-            if not db.authentication.login(credentials):
+            if not db.security.login(credentials):
                 flash("Invalid username or password.", "danger")
                 return self.render("admin/login.html")
             return redirect(url_for("admin.index"))
@@ -75,11 +75,11 @@ class DBAuthenticationView(BaseView):
     @expose("/logout")
     def logout(self):
         db = current_app.extensions["db"]
-        db.authentication.logout()
+        db.security.logout()
         return redirect(url_for("admin.index"))
 
 
-class DBAuthentication(AuthenticationServiceMixin, ProjectLoaderMixin):
+class DBSecurity(DBSecurityMixin, ProjectLoaderMixin):
 
     def __init__(self):
         super().__init__()
@@ -89,7 +89,7 @@ class DBAuthentication(AuthenticationServiceMixin, ProjectLoaderMixin):
 
     def init_app(self, app):
         self.init_project_dir(app)
-        options = app.config["PIGAL_DB_AUTHENTICATION_OPTIONS"]
+        options = app.config["PIGAL_DB_SECURITY_OPTIONS"]
         if options["path"].startswith("/"):
             self.store_path = Path(self.project_dir) / options["path"][1:]
         else:

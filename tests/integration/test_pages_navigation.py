@@ -1,10 +1,10 @@
 import pytest
 from flask import Flask
 from pigal_flask.extensions import ProjectUI, ProjectAPI
-from pigal_flask.mixins import AuthenticationServiceMixin, AuthorizationServiceMixin
+from pigal_flask.mixins import AppSecurityMixin
 
 
-class FakeAuthentication(AuthenticationServiceMixin):
+class FakeSecurity(AppSecurityMixin):
 
     def __init__(self):
         super().__init__()
@@ -28,9 +28,6 @@ class FakeAuthentication(AuthenticationServiceMixin):
 
     def is_authenticated(self, user):
         return user is not None
-
-
-class FakeAuthorization(AuthorizationServiceMixin):
 
     def create_default_role(self, role_id, **kwargs):
         return super().create_default_role(role_id, **kwargs)
@@ -57,8 +54,7 @@ class FakeAuthorization(AuthorizationServiceMixin):
 def api():
     # Given
     api = ProjectAPI()
-    api.authentication = FakeAuthentication()
-    api.authorization = FakeAuthorization()
+    api.security = FakeSecurity()
     return api
 
 
@@ -102,11 +98,11 @@ def bp(ui):
 @pytest.fixture
 def user(api):
     # Given
-    user = api.authentication.create_default_user("user_1", "0000")
-    user = api.authorization.assign_default_role(user, "role_a")
-    user = api.authorization.assign_default_role(user, "role_b")
-    user = api.authorization.assign_default_permission(user, "do_x")
-    user = api.authorization.assign_default_permission(user, "do_y")
+    user = api.security.create_default_user("user_1", "0000")
+    user = api.security.assign_default_role(user, "role_a")
+    user = api.security.assign_default_role(user, "role_b")
+    user = api.security.assign_default_permission(user, "do_x")
+    user = api.security.assign_default_permission(user, "do_y")
     return user
 
 
@@ -136,7 +132,7 @@ def test_get_visible_menus_if_authenticated_user(app, bp, api, user, nav):
     # When
     app.register_blueprint(bp)
     credentials = dict(user_id=user["id"])
-    api.authentication.login(credentials)
+    api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menus("main")
 
@@ -171,7 +167,7 @@ def test_get_visible_menus_if_authorized_user(app, bp, api, user, nav):
     # When
     app.register_blueprint(bp)
     credentials = dict(user_id=user["id"])
-    api.authentication.login(credentials)
+    api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menus("main")
 
@@ -190,7 +186,7 @@ def test_get_hidden_menu_if_unauthorized_user(app, bp, api, user, nav):
     # When
     app.register_blueprint(bp)
     credentials = dict(user_id=user["id"])
-    api.authentication.login(credentials)
+    api.security.login(credentials)
     with app.app_context():
         menu = nav.visible_menus("main")
 

@@ -37,7 +37,7 @@ class ProjectManager(NameProviderMixin, ProjectBuilderMixin, ProjectCheckerMixin
             sys.path.append(project_dir)
         config_module = import_module("app.config")
         config = config_module.Config()
-        auth_class = import_string(config.PIGAL_DB_AUTHENTICATION_CLASS)
+        auth_class = import_string(config.PIGAL_DB_SECURITY_CLASS)
         auth = auth_class()
         return auth.create_default_user(name, password)
 

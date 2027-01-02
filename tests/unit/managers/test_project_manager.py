@@ -161,7 +161,7 @@ def test_create_project_makedir_for_base_theme(manager_before_creation):
 
 CONFIG_CODE = """
     \nclass Config:
-    \n    PIGAL_DB_AUTHENTICATION_CLASS = "security.DBSecurity"
+    \n    PIGAL_DB_SECURITY_CLASS = "security.DBSecurity"
 """
 
 SECURITY_CODE = """

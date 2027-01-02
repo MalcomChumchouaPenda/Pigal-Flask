@@ -26,6 +26,14 @@ def test_extends_project_loader_mixin():
     assert issubclass(ProjectAPI, ProjectLoaderMixin)
 
 
+def test_is_config_checker_mixin():
+    # Given
+    from pigal_flask.mixins import ProjectCheckerMixin
+
+    # Then
+    assert issubclass(ProjectAPI, ProjectCheckerMixin)
+
+
 # ----------------------------------------------------
 #  PROPERTIES
 # ----------------------------------------------------
@@ -89,25 +97,25 @@ def test_has_private_preconfigured_rest_api(api):
     assert api._rest_api.app is api.blueprint
 
 
-def test_has_api_authentication(api):
+def test_has_api_security(api):
     # Then
-    assert api.authentication is None
+    assert api.security is None
 
 
 def test_has_api_authorization(api):
     # Then
-    assert api.authorization is None
+    assert api.security is None
 
 
-def test_exposes_current_user_from_api_authentication(api):
+def test_exposes_current_user_from_api_security(api):
     # Given
-    api.authentication = MagicMock()
+    api.security = MagicMock()
 
     # When
     user = api.current_user
 
     # Then
-    assert user is api.authentication.get_current_user()
+    assert user is api.security.get_current_user()
 
 
 def test_calls_init_rbac_error_handlers(api):
@@ -154,23 +162,14 @@ def test_signal_returns_different_instances_for_different_names(api):
 # ----------------------------------------------------
 
 
-class FakeAuthenticationMixin:
-    pass
-
-
-class FakeAuthorizationMixin:
+class FakeSecurityMixin:
     pass
 
 
 @pytest.fixture
 def api_before_load(api, monkeypatch):
     # Given
-    monkeypatch.setattr(
-        "pigal_flask.extensions.AuthenticationServiceMixin", FakeAuthenticationMixin
-    )
-    monkeypatch.setattr(
-        "pigal_flask.extensions.AuthorizationServiceMixin", FakeAuthorizationMixin
-    )
+    monkeypatch.setattr("pigal_flask.extensions.AppSecurityMixin", FakeSecurityMixin)
     api.add_namespace = MagicMock()
     api.load_domain_modules = MagicMock(return_value=[])
     api.find_instances = MagicMock(return_value=[])
@@ -202,58 +201,29 @@ def test_load_namespaces_adds_api_namespaces(api_before_load, app):
     api.add_namespace.assert_any_call(ns)
 
 
-def test_load_authentication_finds_project_app_authentication(api_before_load, app):
+def test_load_security_finds_project_app_security(api_before_load, app):
     # Given
     api = api_before_load
     pattern = "domains/auth/services"
 
     # When
-    api.load_authentication(app)
+    api.load_security(app)
 
     # Then
-    api.find_subclasses.assert_called_with(pattern, FakeAuthenticationMixin)
+    api.find_subclasses.assert_called_with(pattern, FakeSecurityMixin)
 
 
-def test_load_authentication_creates_authentication_with_found_classes(
-    api_before_load, app
-):
+def test_load_security_creates_security_with_found_classes(api_before_load, app):
     # Given
     api = api_before_load
-    authentication_cls = MagicMock()
-    api.find_subclasses.return_value = [authentication_cls]
+    security_cls = MagicMock()
+    api.find_subclasses.return_value = [security_cls]
 
     # When
-    api.load_authentication(app)
+    api.load_security(app)
 
     # Then
-    assert api.authentication is authentication_cls.return_value
-
-
-def test_load_authorization_finds_project_app_authorization(api_before_load, app):
-    # Given
-    api = api_before_load
-    pattern = "domains/auth/services"
-
-    # When
-    api.load_authorization(app)
-
-    # Then
-    api.find_subclasses.assert_called_with(pattern, FakeAuthorizationMixin)
-
-
-def test_load_authorization_creates_authorization_with_found_classes(
-    api_before_load, app
-):
-    # Given
-    api = api_before_load
-    authorization_cls = MagicMock()
-    api.find_subclasses.return_value = [authorization_cls]
-
-    # When
-    api.load_authorization(app)
-
-    # Then
-    assert api.authorization is authorization_cls.return_value
+    assert api.security is security_cls.return_value
 
 
 # ----------------------------------------------------
@@ -303,9 +273,10 @@ def app():
 @pytest.fixture
 def api_before_init(api):
     # Given
+    api.assert_config_exists = MagicMock()
     api.init_project_dir = MagicMock()
     api.load_namespaces = MagicMock()
-    api.load_authentication = MagicMock()
+    api.load_security = MagicMock()
     api.load_authorization = MagicMock()
     api._rest_api = MagicMock()
     api.blueprint = MagicMock()
@@ -321,6 +292,21 @@ def test_init_app_inits_project_dir(app, api_before_init):
 
     # Then
     api.init_project_dir.assert_called_with(app)
+
+
+def test_init_app_checks_app_config(app, api_before_init):
+    # Given
+    api = api_before_init
+    required = (
+        "PIGAL_APP_SECURITY_CLASS",
+        "PIGAL_APP_SECURITY_OPTIONS",
+    )
+
+    # When
+    api.init_app(app)
+
+    # Then
+    api.assert_config_exists.assert_called_with(app, required)
 
 
 def test_init_app_updates_rest_api_title_and_version(app, api_before_init):
@@ -346,7 +332,7 @@ def test_init_app_loads_namespaces(app, api_before_init):
     api.load_namespaces.assert_called_once_with(app)
 
 
-def test_init_app_loads_authentication(app, api_before_init):
+def test_init_app_loads_security(app, api_before_init):
     # Given
     api = api_before_init
 
@@ -354,7 +340,7 @@ def test_init_app_loads_authentication(app, api_before_init):
     api.init_app(app)
 
     # Then
-    api.load_authentication.assert_called_once_with(app)
+    api.load_security.assert_called_once_with(app)
 
 
 def test_init_app_loads_authorization(app, api_before_init):

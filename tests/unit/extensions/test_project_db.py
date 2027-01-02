@@ -36,11 +36,11 @@ def test_extends_project_loader_mixin():
 # ----------------------------------------------------
 
 
-class FakeDBAuthentication:
+class FakeDBSecurity:
     pass
 
 
-class FakeDBAuthenticationView:
+class FakeDBSecurityView:
     pass
 
 
@@ -53,8 +53,8 @@ def before_instanciation(monkeypatch):
     # Given
     root = "pigal_flask.extensions"
     monkeypatch.setattr(root + ".Admin", FakeAdmin)
-    monkeypatch.setattr(root + ".DBAuthentication", FakeDBAuthentication)
-    monkeypatch.setattr(root + ".DBAuthenticationView", FakeDBAuthenticationView)
+    monkeypatch.setattr(root + ".DBSecurity", FakeDBSecurity)
+    monkeypatch.setattr(root + ".DBSecurityView", FakeDBSecurityView)
 
 
 @pytest.fixture
@@ -69,25 +69,25 @@ def test_has_db_admin(db):
     assert isinstance(db.admin, FakeAdmin)
 
 
-def test_has_db_authentication(db):
+def test_has_db_security(db):
     # When / Then
-    assert isinstance(db.authentication, FakeDBAuthentication)
+    assert isinstance(db.security, FakeDBSecurity)
 
 
-def test_has_db_authentication_view(db):
+def test_has_db_security_view(db):
     # When / Then
-    assert isinstance(db.authentication_view, FakeDBAuthenticationView)
+    assert isinstance(db.security_view, FakeDBSecurityView)
 
 
-def test_exposes_current_user_from_db_authentication(db):
+def test_exposes_current_user_from_db_security(db):
     # Given
-    db.authentication = MagicMock()
+    db.security = MagicMock()
 
     # When
     user = db.current_user
 
     # Then
-    assert user is db.authentication.get_current_user()
+    assert user is db.security.get_current_user()
 
 
 # ----------------------------------------------------
@@ -162,7 +162,7 @@ def app():
     app.config = {
         "PIGAL_PROJECT_NAME": "demo",
         "PIGAL_DB_URI_TEMPLATE": "sqlite:///{project_dir}/{module_id}.db",
-        "PIGAL_DB_AUTHENTICATION_OPTIONS": {"foo": "bar"},
+        "PIGAL_DB_SECURITY_OPTIONS": {"foo": "bar"},
     }
     return app
 
@@ -271,56 +271,56 @@ def test_load_project_adds_db_model_views_to_db_admin(app, db_before_load):
 def db_not_secured(db):
     # Given
     db.admin = MagicMock()
-    db.authentication = MagicMock()
-    db.authentication_view = MagicMock()
+    db.security = MagicMock()
+    db.security_view = MagicMock()
     return db
 
 
-def test_init_authentication_binds_authentication_view_to_admin(app, db_not_secured):
+def test_init_security_binds_security_view_to_admin(app, db_not_secured):
     # Given
     db = db_not_secured
     admin = db.admin
-    authentication_view = db.authentication_view
+    security_view = db.security_view
 
     # When
-    db.init_authentication(app)
+    db.init_security(app)
 
     # Then
-    admin.add_view.assert_any_call(authentication_view)
+    admin.add_view.assert_any_call(security_view)
 
 
-def test_init_authentication_calls_authentication_init_app(app, db_not_secured):
+def test_init_security_calls_security_init_app(app, db_not_secured):
     # Given
     db = db_not_secured
-    authentication = db.authentication
+    security = db.security
 
     # When
-    db.init_authentication(app)
+    db.init_security(app)
 
     # Then
-    authentication.init_app.assert_called_with(app)
+    security.init_app.assert_called_with(app)
 
 
-def test_init_authentication_calls_admin_init_app(app, db_not_secured):
+def test_init_security_calls_admin_init_app(app, db_not_secured):
     # Given
     db = db_not_secured
     admin = db.admin
 
     # When
-    db.init_authentication(app)
+    db.init_security(app)
 
     # Then
     admin.init_app.assert_called_once_with(app)
 
 
-def test_init_authentication_sets_admin_name(app, db_not_secured):
+def test_init_security_sets_admin_name(app, db_not_secured):
     # Given
     app.config["PIGAL_PROJECT_NAME"] = "MyDomain"
     db = db_not_secured
     admin = db.admin
 
     # When
-    db.init_authentication(app)
+    db.init_security(app)
 
     # Then
     assert admin.name == "MyDomain Admin"
@@ -338,7 +338,7 @@ def db_before_init(db, app):
     db.init_project_dir = MagicMock()
     db.prepare_db_uri = MagicMock()
     db.load_project = MagicMock()
-    db.init_authentication = MagicMock()
+    db.init_security = MagicMock()
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
     return db
 
@@ -349,7 +349,8 @@ def test_init_app_checks_app_config(app, db_before_init):
     required = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
-        "PIGAL_DB_AUTHENTICATION_OPTIONS",
+        "PIGAL_DB_SECURITY_CLASS",
+        "PIGAL_DB_SECURITY_OPTIONS",
     )
 
     # When
@@ -392,7 +393,7 @@ def test_init_app_loads_project(app, db_before_init):
     db.load_project.assert_called_with(app)
 
 
-def test_init_app_inits_authentication(app, db_before_init):
+def test_init_app_inits_security(app, db_before_init):
     # Given
     db = db_before_init
 
@@ -400,7 +401,7 @@ def test_init_app_inits_authentication(app, db_before_init):
     db.init_app(app)
 
     # Then
-    db.init_authentication.assert_called_with(app)
+    db.init_security.assert_called_with(app)
 
 
 def test_init_app_registers_db_as_extension(app, db_before_init):

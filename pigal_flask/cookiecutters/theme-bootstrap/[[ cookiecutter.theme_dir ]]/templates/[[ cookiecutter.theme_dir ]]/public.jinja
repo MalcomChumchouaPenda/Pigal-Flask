@@ -50,7 +50,7 @@
                         {{ render_menus(ui.visible_menus('public_secondary_nav'), active_id) }}
                         {{ render_menus(ui.visible_menus('public_utility_nav'), active_id) }}
 
-                        {% if api.authentication.has_authenticated_user() %}
+                        {% if api.security.has_authenticated_user() %}
                             <li class="nav-item">
                                 <a class="nav-link"
                                     href="{{ url_for('auth.logout') }}">

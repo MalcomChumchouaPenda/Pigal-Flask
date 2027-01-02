@@ -59,12 +59,12 @@ def current_app(monkeypatch):
 
 
 @pytest.fixture
-def authentication(current_app):
+def security(current_app):
     # Given
     db = MagicMock()
-    db.authentication = MagicMock()
+    db.security = MagicMock()
     current_app.extensions = {"db": db}
-    return db.authentication
+    return db.security
 
 
 @pytest.fixture(scope="module")
@@ -73,38 +73,32 @@ def model_view(db, model_cls):
     return DBModelView(model_cls, db.session)
 
 
-def test_is_accessible_calls_get_current_user_from_authentication(
-    model_view, authentication
-):
+def test_is_accessible_calls_get_current_user_from_security(model_view, security):
     # When
     model_view.is_accessible()
 
     # Then
-    authentication.get_current_user.assert_called_with()
+    security.get_current_user.assert_called_with()
 
 
-def test_is_accessible_calls_is_authenticated_from_authentication(
-    model_view, authentication
-):
+def test_is_accessible_calls_is_authenticated_from_security(model_view, security):
     # Given
     user = MagicMock()
-    authentication.get_current_user.return_value = user
+    security.get_current_user.return_value = user
 
     # When
     model_view.is_accessible()
 
     # Then
-    authentication.is_authenticated.assert_called_with(user)
+    security.is_authenticated.assert_called_with(user)
 
 
-def test_is_accessible_returns_is_authenticated_from_authentication(
-    model_view, authentication
-):
+def test_is_accessible_returns_is_authenticated_from_security(model_view, security):
     # When
     result = model_view.is_accessible()
 
     # Then
-    assert result is authentication.is_authenticated.return_value
+    assert result is security.is_authenticated.return_value
 
 
 @pytest.fixture
@@ -131,13 +125,13 @@ def redirect(monkeypatch):
     return mock_redirect
 
 
-def test_inaccessible_callback_redirects_to_authentication_view(
+def test_inaccessible_callback_redirects_to_security_view(
     model_view, redirect, url_for, request_
 ):
     # When
     result = model_view.inaccessible_callback(name="any")
 
     # Then
-    url_for.assert_called_with("db_authentication_view.login", next=request_.url)
+    url_for.assert_called_with("db_security_view.login", next=request_.url)
     redirect.assert_called_with(url_for.return_value)
     assert result is redirect.return_value

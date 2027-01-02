@@ -61,7 +61,7 @@ def test_create_project_with_name():
 
 CONFIG_CODE = """
     \nclass Config:
-    \n    PIGAL_DB_AUTHENTICATION_CLASS = "app.security.DBAuth"
+    \n    PIGAL_DB_SECURITY_CLASS = "app.security.DBAuth"
 """
 
 SECURITY_CODE = """

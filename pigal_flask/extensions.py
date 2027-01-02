@@ -8,25 +8,29 @@ from .components.api import APINamespace, APIService
 from .components.db import (
     DBModel,
     DBModelView,
-    DBAuthenticationView,
-    DBAuthentication,
+    DBSecurityView,
+    DBSecurity,
 )
 from .mixins import (
     HTTPErrorHandlerMixin,
     RBACErrorHandlerMixin,
     ProjectCheckerMixin,
-    AuthenticationServiceMixin,
-    AuthorizationServiceMixin,
+    DBSecurityMixin,
+    AppSecurityMixin,
     ProjectLoaderMixin,
 )
 
 
-class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
+class ProjectAPI(RBACErrorHandlerMixin, ProjectCheckerMixin, ProjectLoaderMixin):
+
+    REQUIRED_CONFIG = (
+        "PIGAL_APP_SECURITY_CLASS",
+        "PIGAL_APP_SECURITY_OPTIONS",
+    )
 
     def __init__(self, app=None, **kwargs):
         super().__init__()
-        self.authentication = None
-        self.authorization = None
+        self.security = None
         self.init_rbac_error_handlers()
         self.Service = APIService
         self.Namespace = APINamespace
@@ -40,9 +44,10 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
 
     @property
     def current_user(self):
-        return self.authentication.get_current_user()
+        return self.security.get_current_user()
 
     def init_app(self, app):
+        self.assert_config_exists(app, self.REQUIRED_CONFIG)
         self.load_project(app)
         rest_api = self._rest_api
         rest_api.title = app.config["PIGAL_PROJECT_NAME"] + " API"
@@ -54,7 +59,7 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
     def load_project(self, app):
         self.init_project_dir(app)
         self.load_namespaces(app)
-        self.load_authentication(app)
+        self.load_security(app)
         self.load_authorization(app)
 
     def load_namespaces(self, app):
@@ -62,19 +67,12 @@ class ProjectAPI(RBACErrorHandlerMixin, ProjectLoaderMixin):
             self.add_namespace(ns)
             app.logger.info(f"Register api namespace: {ns.name}")
 
-    def load_authentication(self, app):
+    def load_security(self, app):
         service_path = "domains/auth/services"
-        service_classes = self.find_subclasses(service_path, AuthenticationServiceMixin)
+        service_classes = self.find_subclasses(service_path, AppSecurityMixin)
         if len(service_classes) > 0:
             service_cls = service_classes[0]
-            self.authentication = service_cls()
-
-    def load_authorization(self, app):
-        service_path = "domains/auth/services"
-        service_classes = self.find_subclasses(service_path, AuthorizationServiceMixin)
-        if len(service_classes) > 0:
-            service_cls = service_classes[0]
-            self.authorization = service_cls()
+            self.security = service_cls()
 
     def add_namespace(self, ns):
         self._rest_api.add_namespace(ns, path=ns.path)
@@ -90,7 +88,7 @@ class ProjectUI(
     ProjectLoaderMixin,
 ):
 
-    required_config = (
+    REQUIRED_CONFIG = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_PROJECT_VERSION",
     )
@@ -118,7 +116,7 @@ class ProjectUI(
     def init_app(self, app):
         app.extensions["ui"] = self
         app.jinja_env.globals.update(ui=self)
-        self.assert_config_exists(app, self.required_config)
+        self.assert_config_exists(app, self.REQUIRED_CONFIG)
         self.load_project(app)
         self.navigation.init_app(app)
         self.theme_solver.init_app(app)
@@ -149,40 +147,41 @@ class ProjectUI(
 class ProjectDB(ProjectCheckerMixin, ProjectLoaderMixin, SQLAlchemy):
 
     ModelView = DBModelView
-    required_config = (
+    REQUIRED_CONFIG = (
         "PIGAL_PROJECT_NAME",
         "PIGAL_DB_URI_TEMPLATE",
-        "PIGAL_DB_AUTHENTICATION_OPTIONS",
+        "PIGAL_DB_SECURITY_CLASS",
+        "PIGAL_DB_SECURITY_OPTIONS",
     )
 
     def __init__(self, *args, **kwargs):
         self.admin = Admin()
-        self.authentication = DBAuthentication()
-        self.authentication_view = DBAuthenticationView()
+        self.security = DBSecurity()
+        self.security_view = DBSecurityView()
         kwargs.setdefault("model_class", DBModel)
         super().__init__(*args, **kwargs)
 
     @property
     def current_user(self):
-        return self.authentication.get_current_user()
+        return self.security.get_current_user()
 
     def init_app(self, app):
         app.logger.debug("looking for databases...")
         app.extensions["db"] = self
         app.jinja_env.globals.update(db=self)
-        self.assert_config_exists(app, self.required_config)
+        self.assert_config_exists(app, self.REQUIRED_CONFIG)
         self.init_project_dir(app)
         self.prepare_db_uri(app)
         super().init_app(app)
         self.load_project(app)
-        self.init_authentication(app)
+        self.init_security(app)
 
-    def init_authentication(self, app):
+    def init_security(self, app):
         project_name = app.config["PIGAL_PROJECT_NAME"]
         self.admin.name = f"{project_name} Admin"
-        self.admin.add_view(self.authentication_view)
+        self.admin.add_view(self.security_view)
         self.admin.init_app(app)
-        self.authentication.init_app(app)
+        self.security.init_app(app)
 
     def prepare_db_uri(self, app):
         project_dir = self.project_dir

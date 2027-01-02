@@ -1,10 +1,10 @@
 import pytest
 from flask import Flask
 from pigal_flask.extensions import ProjectAPI
-from pigal_flask.mixins import AuthenticationServiceMixin, AuthorizationServiceMixin
+from pigal_flask.mixins import AppSecurityMixin
 
 
-class FakeAuthentication(AuthenticationServiceMixin):
+class FakeSecurity(AppSecurityMixin):
 
     def __init__(self):
         super().__init__()
@@ -28,9 +28,6 @@ class FakeAuthentication(AuthenticationServiceMixin):
 
     def is_authenticated(self, user):
         return user is not None
-
-
-class FakeAuthorization(AuthorizationServiceMixin):
 
     def create_default_role(self, role_id, **kwargs):
         return super().create_default_role(role_id, **kwargs)
@@ -57,8 +54,7 @@ class FakeAuthorization(AuthorizationServiceMixin):
 def api():
     # Given
     api = ProjectAPI()
-    api.authentication = FakeAuthentication()
-    api.authorization = FakeAuthorization()
+    api.security = FakeSecurity()
     return api
 
 
@@ -116,9 +112,9 @@ def secured_ns(api):
 @pytest.fixture
 def user(api):
     # Given
-    user = api.authentication.create_default_user("user_1", "0000")
-    user = api.authorization.assign_default_role(user, "role_a")
-    user = api.authorization.assign_default_role(user, "role_b")
+    user = api.security.create_default_user("user_1", "0000")
+    user = api.security.assign_default_role(user, "role_a")
+    user = api.security.assign_default_role(user, "role_b")
     return user
 
 
@@ -134,7 +130,7 @@ def test_get_success_if_authenticated_user(app, api, secured_ns, client, user):
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
     credentials = dict(user_id=user["id"])
-    api.authentication.login(credentials)
+    api.security.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -172,7 +168,7 @@ def test_get_success_response_if_access(app, api, secured_ns, client, user):
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
     credentials = dict(user_id=user["id"])
-    api.authentication.login(credentials)
+    api.security.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then
@@ -192,7 +188,7 @@ def test_get_error_reponse_if_access_denied(app, api, secured_ns, client, user):
     api.add_namespace(secured_ns)
     app.register_blueprint(api.blueprint)
     credentials = dict(user_id=user["id"])
-    api.authentication.login(credentials)
+    api.security.login(credentials)
     response = client.get("/api/demo/hello")
 
     # Then
